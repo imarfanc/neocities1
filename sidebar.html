@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sidebar · neocities1</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#faf9f6, #191919);
+    --ink: light-dark(#252523, #efefeb);
+    --muted: light-dark(#6b6963, #b6b5ac);
+    --rule: light-dark(#dfded7, #383838);
+    --accent: light-dark(#b43f19, #ff9a70);
+    --footer: calc(76px + env(safe-area-inset-bottom));
+    font: 14px/1.4 system-ui, sans-serif; color: var(--ink); background: var(--paper);
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; display: flex; height: 100dvh; overflow: hidden }
+  aside { display: flex; flex-direction: column; width: clamp(278px, 24vw, 360px); background: var(--paper); border-right: 1px solid var(--rule) }
+  header { padding: 18px 16px 14px; border-bottom: 1px solid var(--rule) }
+  header div, a, label, nav, #pages button { display: flex; align-items: center; gap: 8px }
+  header div { justify-content: space-between; margin-bottom: 15px }
+  a { font-weight: 650; color: inherit; text-decoration: none }
+  a:hover, svg { color: var(--accent) }
+  #cycle { color: var(--accent); font-size: 13px; gap: 5px }
+  #cycle:hover { text-decoration: underline }
+  label { padding: 8px 10px; border: 1px solid var(--rule); background: Canvas; border-radius: 9px }
+  label svg { color: var(--muted); flex: none }
+  input, button { color: inherit; font: inherit; background: none; border: 0; padding: 0 }
+  input { min-width: 0; width: 100%; outline: none }
+  button { cursor: pointer }
+  button:focus-visible, a:focus-visible, label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px }
+  #pages { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 10px 10px; scroll-padding: 42px 0 8px }
+  h2 { position: sticky; top: 0; margin: 0; padding: 13px 8px 7px; background: var(--paper); font: 600 12px/18px ui-monospace, monospace; color: var(--muted); overflow-wrap: anywhere }
+  #pages button { font-size: 13.5px; width: 100%; text-align: left; padding: 8px 10px; border-radius: 7px; overflow-wrap: anywhere }
+  #pages button::before { content: '</>'; font: 11px ui-monospace, monospace; letter-spacing: -1px; color: var(--muted); flex: none }
+  #pages button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent) }
+  #pages [aria-current] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); font-weight: 650 }
+  #pages [aria-current]::before { color: inherit }
+  nav { height: var(--footer); padding: 0 14px env(safe-area-inset-bottom); border-top: 1px solid var(--rule); gap: 10px }
+  nav > button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; background: #242423; color: white; border: 1px solid #ffffff42; border-radius: 50% }
+  nav > button svg { color: inherit }
+  #next { background: #bd471f }
+  nav > button:hover { filter: brightness(1.18) }
+  nav > button:active { transform: scale(.95) }
+  button:disabled { opacity: .4; cursor: default }
+  #toggle { flex: 1; min-width: 0; background: none; color: inherit; width: auto; border: none; border-radius: 6px; display: block }
+  span, small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  span { font-size: 13px; font-weight: 600 }
+  small { color: var(--muted); font: 11px ui-monospace, monospace; margin-top: 3px }
+  main { flex: 1; min-width: 0 }
+  iframe { border: 0; width: 100%; height: 100%; display: block; background: white }
+  p { text-align: center; padding: 10vh 16px }
+  [hidden] { display: none }
+  @media (max-width: 720px) {
+    aside { position: fixed; inset: auto 0 0; width: 100%; border: 0 }
+    main { margin-bottom: var(--footer) }
+    aside:not(.open) :is(header, #pages) { display: none }
+    aside.open { height: 100dvh }
+    nav { padding-inline: 5vw }
+    #toggle span::before { content: '☰  '; color: var(--accent) }
+    input { font-size: 16px }
+    #pages button { min-height: 44px }
+  }
+</style>
+</head>
+<body>
+<aside aria-label="Page browser">
+  <header>
+    <div>
+      <a id="back" href="./" title="Back to page index (Esc)">
+        <svg width="19" height="19" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M1 1h7v7H1zm9 0h7v7h-7zM1 10h7v7H1zm9 0h7v7h-7z"/></svg>
+        Page index
+      </a>
+      <a id="cycle" href="./viewer.html" title="Open this page in the full-screen viewer">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg>
+        Cycle pages
+      </a>
+    </div>
+    <label>
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+      <input id="filter" type="search" placeholder="Search files and folders" aria-label="Search files and folders">
+    </label>
+  </header>
+  <div id="pages"></div>
+  <nav aria-label="Page navigation">
+    <button id="prev" aria-label="Previous page" title="Previous page (←)" disabled>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+    </button>
+    <button id="toggle" aria-controls="pages" aria-expanded="false" title="Show current page in list">
+      <span>Page list</span><small></small>
+    </button>
+    <button id="next" aria-label="Next page" title="Next page (→)" disabled>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+    </button>
+  </nav>
+</aside>
+<main>
+  <p role="status">Loading pages…</p>
+  <iframe title="Page preview" hidden></iframe>
+</main>
+<script type="module" src="./viewer.js"></script>
+</body>
+</html>
