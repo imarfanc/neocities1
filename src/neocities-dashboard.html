@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Neocities - Dashboard · arfanc · December 22, 2026</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; font: 300 15px/1.5 'Lucida Grande', Verdana, sans-serif; color: #2c3e50; background: #cee887 }
+  .wide { max-width: 1200px; padding-inline: 6%; margin: auto }
+  .nav, .toolbar { display: flex; align-items: center; color: #fff; background: linear-gradient(#6ba8b4, #5e95a1); text-shadow: 0 1px 1px #0003 }
+  .nav { position: sticky; top: 0; z-index: 1; gap: 24px; padding: 8px 18px; min-height: 46px; border-bottom: 6px solid #e93250; box-shadow: inset 0 -1px #ffffff59; flex-wrap: wrap }
+  .account { margin-left: auto }
+  .moon { color: #f0d36a; font-size: 19px; line-height: 1 }
+  header { color: #fafafa; background: linear-gradient(#263840, #38515b); box-shadow: inset 0 7px 10px #0001 }
+  header .wide { display: flex; gap: 22px; align-items: center; min-height: 218px }
+  .preview { align-self: flex-end; padding: 20px; height: 205px; background: linear-gradient(#42616e, #2e444d); border: 1px solid #ffffff14; border-radius: 6px 6px 0 0; box-shadow: 1px 2px 12px 2px #0002 }
+  .preview::before { content: 'Links'; display: block; text-align: center; font: bold 6px Georgia,serif; padding-top: 7px; width: 249px; height: 156px; box-sizing: border-box; background: #292c35; border: 6px solid white }
+  h1 { font: bold 28px/1.4 Georgia,serif; margin: 0 0 6px; text-shadow: 0 1px 1px #0006 }
+  p { margin: 0 }
+  .details { font-size: 12px; line-height: 22.5px }
+  .url { font-size: 18px; margin-bottom: 9px }
+  .pink { color: #e93250 }
+  .badge { display: inline-flex; align-items: center; gap: 10px; font-weight: 400; line-height: 1; padding: 8px 20px; border-radius: 5px; border: 1px solid #0002; color: #f8f8f8; background: linear-gradient(#ee405c, #b51f38); box-shadow: 0 1px 2px #0003; text-shadow: 0 1px 1px #0004 }
+  .url .badge { margin-left: 10px; padding: 7px 15px; font-size: 12px; vertical-align: middle }
+  .url .badge::before { content: '↗' }
+  main { background: #f7f1e8; min-height: 500px; padding: 27px 0 50px }
+  .files { background: #f0e7dc; border: 1px solid #dfd2c0; border-radius: 6px; overflow: hidden; box-shadow: 0 5px 20px #38251410 }
+  .toolbar { padding: 10px 20px 10px 17px; gap: 15px; flex-wrap: wrap }
+  .toolbar strong { margin-right: auto }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px }
+  .actions .badge::before { content: ''; width: 16px; height: 15px; background: currentColor }
+  .actions .badge:first-child::before { content: '☑'; background: none }
+  .actions .badge:nth-child(2)::before { clip-path: polygon(14% 0, 62% 0, 86% 26%, 86% 100%, 14% 100%) }
+  .actions .badge:nth-child(3)::before { clip-path: polygon(0 8%, 40% 8%, 53% 20%, 100% 20%, 100% 92%, 0 92%) }
+  .actions .badge:last-child::before { content: '↑'; color: #b51f38; text-shadow: none; text-align: center; border-radius: 50%; background: #fff }
+  .views { display: flex; border-radius: 5px; overflow: hidden; background: #77abb8; box-shadow: 0 0 5px #0003 }
+  .views input { appearance: none; margin: 0; width: 42px; height: 31px; display: grid; place-items: center; border: 1px solid #0001; cursor: pointer; color: white }
+  .views input:checked { background: #4f727b; box-shadow: inset 0 1px 3px #0003 }
+  .views input:focus-visible { outline: 2px solid white; outline-offset: -3px }
+  .views input::before { content: ''; width: 14px; height: 14px; border-radius: 2px; filter: drop-shadow(0 1px 1px #0005) }
+  #grid::before { background: repeating-linear-gradient(90deg, white 0 2px, transparent 2px 4px), repeating-linear-gradient(white 0 2px, transparent 2px 4px) }
+  #list::before { height: 12px; background: repeating-linear-gradient(white 0 2px, transparent 2px 5px); clip-path: polygon(0 0, 100% 0, 100% 100%, 32% 100%, 32% 0, 18% 0, 18% 100%, 0 100%) }
+  ul { list-style: none; margin: 18px 20px; padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, 135px); border: 3px dashed #f8f1e8; border-radius: 6px }
+  li { min-width: 0; padding: 10px 0 0 10px; height: 107px; font-size: 10px; font-weight: 700; color: #666; text-align: center }
+  .name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .icon { height: 63px; margin: 0 auto 4px; display: grid; place-items: end center; filter: drop-shadow(1px 2px 2px #0003) }
+  .icon::before { content: ''; display: block; box-sizing: border-box }
+  .folder .icon::before { width: 90px; aspect-ratio: 90/59; background: linear-gradient(#8bbcc8 9%, #6fa4b0); clip-path: polygon(0 8.5%, 10% 8.5%, 12% 0, 36% 0, 38% 8.5%, 100% 8.5%, 99% 100%, 1% 100%) }
+  .file .icon::before { content: 'html'; width: 49px; height: 63px; padding-top: 33px; color: #aaa; font-size: 13px; background: linear-gradient(45deg, #ddd 50%, transparent 50%) top right / 14px 14px no-repeat, white; clip-path: polygon(0 0, 72% 0, 100% 22%, 100% 100%, 0 100%) }
+  .size, .age, .ops { display: none }
+  .files:has(#list:checked) ul { display: block; margin: 0; padding: 0; border: 0 }
+  .files:has(#list:checked) li {
+    display: grid; grid-template-columns: 23px calc(30% + 9px) 13% 13% 1fr; align-items: center;
+    height: 43.5px; padding: 0 20px; font-size: 14px; text-align: left;
+  }
+  .files:has(#list:checked) .icon { height: 23px; place-items: center; margin: 0; filter: drop-shadow(0 1px 1px #0002) }
+  .files:has(#list:checked) .folder .icon::before { width: 22px }
+  .files:has(#list:checked) .file .icon::before {
+    content: ''; width: 23px; height: 23px; clip-path: none; padding: 0;
+    background:
+      linear-gradient(var(--bar, #e3e7eb) 0 0) top / 100% 2px no-repeat,
+      repeating-linear-gradient(to bottom, var(--line, #e1e4e8) 0 1px, transparent 1px 4px) 2px 4px / 35% 70% no-repeat,
+      linear-gradient(var(--panel, #f3f3f3) 0 0) 12px 5px / 40% 52% no-repeat,
+      var(--paper, #fff);
+  }
+  .aamna { --bar: #ebf8ff; --panel: #cfe5ef }
+  .bookmarks { --bar: #282977; --paper: #f7f7f7; --panel: #fff }
+  .orange { --bar: #ffac72; --paper: #ffac72; --line: white; --panel: #fff }
+  .gray { --bar: #efefef; --paper: #efefef; --line: #d1d1d1 }
+  .blue { --bar: #338ec2; --panel: #d5eaf7 }
+  .pink-page { --bar: #ffabca; --paper: #ffc2b7; --panel: #ffd6b4 }
+  #home { --paper: #292c35; --bar: #292c35; --panel: #292c35; --line: #40434a }
+  .files:has(#list:checked) .name { margin-left: 9px }
+  .files:has(#list:checked) :is(.size, .age) { display: block; font-size: 13px; color: #2c3e50; font-weight: 400; text-align: center }
+  .files:has(#list:checked) .ops { display: flex; gap: 16px; justify-content: end; padding-right: 8px; color: #e93250; font: 400 12px 'Lucida Grande', Verdana, sans-serif }
+  .ops span { display: inline-flex; align-items: center; gap: 6px }
+  .ops span::before { content: ''; width: 12px; height: 12px; background: currentColor }
+  .ops span:first-child::before { clip-path: polygon(0 18%, 10% 9%, 49% 9%, 41% 18%, 10% 18%, 10% 90%, 80% 90%, 80% 59%, 90% 49%, 90% 90%, 80% 100%, 10% 100%, 0 90%, 0 18%, 25% 69%, 30% 49%, 80% 0, 100% 20%, 49% 70%, 25% 74%, 25% 69%) }
+  .ops span:nth-child(2)::before { clip-path: polygon(12% 0, 56% 0, 56% 31%, 87% 31%, 56% 0, 87% 31%, 87% 100%, 12% 100%) }
+  .ops span:last-child:not(:first-child)::before { clip-path: polygon(0 12%, 30% 12%, 36% 0, 64% 0, 70% 12%, 100% 12%, 100% 24%, 0 24%, 0 12%, 12% 34%, 88% 34%, 88% 100%, 67% 100%, 67% 44%, 57% 44%, 57% 100%, 43% 100%, 43% 44%, 33% 44%, 33% 100%, 12% 100%, 12% 34%) }
+  .tools { color: #5c5a55; font-size: 90%; margin: 20px 0 0 }
+  footer { color: #5e5b56; padding: 20px 0; font-size: 13px }
+  @media (max-width: 960px) {
+    .wide { padding-inline: 3% }
+    .nav { gap: 14px; font-size: 13px }
+    .actions .badge { padding: 8px 12px; font-size: 13px }
+    ul { margin: 12px 10px; padding: 6px; justify-content: center }
+    .files:has(#list:checked) .ops { gap: 8px; padding: 0 }
+  }
+  @media (max-width: 780px) {
+    .nav .links, header .details, .preview, .actions .badge::before { display: none }
+    header .wide { min-height: 120px }
+    .toolbar { padding: 10px }
+    .actions { gap: 5px }
+    .actions .badge { padding: 8px 6px; font-size: 12px }
+    ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)) }
+    li { padding-left: 0 }
+    .files:has(#list:checked) li { grid-template-columns: 23px 1fr 95px 110px; padding: 0 10px }
+    .files:has(#list:checked) .ops { display: none }
+  }
+  @media (max-width: 510px) {
+    .actions { width: 100% }
+    .files:has(#list:checked) li { grid-template-columns: 23px 1fr 98px }
+    .files:has(#list:checked) .size { display: none }
+  }
+</style>
+</head>
+<body>
+<div class="nav">
+  <strong>Neocities.org</strong>
+  <span class="links">Websites</span><span class="links">Search</span><span class="links">Activity</span><span class="links">Learn</span><span class="links">Upgrade to Supporter</span>
+  <span class="account">arfanc　▾</span><span class="moon" aria-hidden="true">☾</span>
+</div>
+<header>
+  <div class="wide">
+    <div class="preview" aria-hidden="true"></div>
+    <div>
+      <h1>Link Viewer</h1>
+      <p class="url"><strong class="pink">arfanc.neocities.org</strong> <span class="badge">Share</span></p>
+      <div class="details">
+        <p>Last updated <strong>1 week ago</strong></p>
+        <p>Using <strong>0.5% (5.01 MB)</strong> of your <strong>1 GB</strong> storage.</p>
+        <p>Used 4.67 MB of bandwidth this month.</p>
+        <p>Need more space? <span class="pink">Become a Supporter!</span></p>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="wide">
+    <section class="files" aria-label="Dashboard">
+      <div class="toolbar">
+        <div class="views" role="radiogroup" aria-label="Directory view">
+          <input type="radio" name="view" id="grid" aria-label="Icon view" title="Icon View" checked>
+          <input type="radio" name="view" id="list" aria-label="List view" title="List View">
+        </div>
+        <strong>Home</strong>
+        <div class="actions">
+          <span class="badge">Select</span><span class="badge">New File</span><span class="badge">New Folder</span><span class="badge">Upload</span>
+        </div>
+      </div>
+      <ul aria-label="Home directory">
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">25.10</span><span class="size"></span><span class="age">1 year ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">25.6.15</span><span class="size"></span><span class="age">1 year ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">25.7</span><span class="size"></span><span class="age">1 year ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">26.1</span><span class="size"></span><span class="age">11 months ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">26.12</span><span class="size"></span><span class="age">1 week ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">26.1_test6</span><span class="size"></span><span class="age">11 months ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">26.4</span><span class="size"></span><span class="age">8 months ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">ARCHIVE</span><span class="size"></span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">ASSETS</span><span class="size"></span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">MAIN</span><span class="size"></span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">TOOLS</span><span class="size"></span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">bookmarks_t1</span><span class="size"></span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">hm</span><span class="size"></span><span class="age">1 year ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">reformat</span><span class="size"></span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">test-25.2.2</span><span class="size"></span><span class="age">1 year ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">tests</span><span class="size"></span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">the-socratic-circle</span><span class="size"></span><span class="age">1 year ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">tools_old</span><span class="size"></span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="folder"><i class="icon" aria-hidden="true"></i><span class="name">tradingView</span><span class="size"></span><span class="age">1 year ago</span><span class="ops" aria-hidden="true"><span>Manage</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file"><i class="icon aamna" aria-hidden="true"></i><span class="name">Aamna.html</span><span class="size">22.07 KB</span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file"><i class="icon bookmarks" aria-hidden="true"></i><span class="name">bookmarks-x1.html</span><span class="size">83.92 KB</span><span class="age">1 year ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file"><i class="icon bookmarks" aria-hidden="true"></i><span class="name">bookmarks-x2-25.7.17.html</span><span class="size">109.9 KB</span><span class="age">1 year ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file"><i class="icon orange" aria-hidden="true"></i><span class="name">bookmarks.html</span><span class="size">19.43 KB</span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file"><i class="icon gray" aria-hidden="true"></i><span class="name">bookmarks2.html</span><span class="size">25.95 KB</span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file"><i class="icon" aria-hidden="true"></i><span class="name">bookmarks3.html</span><span class="size">22.03 KB</span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file"><i class="icon blue" aria-hidden="true"></i><span class="name">business.html</span><span class="size">24 KB</span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file"><i class="icon gray" aria-hidden="true"></i><span class="name">copy_1.html</span><span class="size">2.38 KB</span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file"><i class="icon pink-page" aria-hidden="true"></i><span class="name">copy_2.html</span><span class="size">6.32 KB</span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file"><i class="icon pink-page" aria-hidden="true"></i><span class="name">copy_3.html</span><span class="size">39.67 KB</span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file" id="home"><i class="icon" aria-hidden="true"></i><span class="name">index.html</span><span class="size">62.03 KB</span><span class="age">1 year ago</span><span class="ops" aria-hidden="true"><span>Edit</span></span></li>
+        <li class="file"><i class="icon" aria-hidden="true"></i><span class="name">not_found.html</span><span class="size">347 B</span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+        <li class="file"><i class="icon" aria-hidden="true"></i><span class="name">test_1.html</span><span class="size">5.84 KB</span><span class="age">2 years ago</span><span class="ops" aria-hidden="true"><span>Edit</span><span>Rename</span><span>Delete</span></span></li>
+      </ul>
+    </section>
+    <p class="tools">Allowed file types | Download entire site | SFTP and WebDAV Info</p>
+  </div>
+</main>
+<footer class="wide">Neocities · arfanc.neocities.org · <time datetime="2026-12-22">December 22, 2026</time></footer>
+</body>
+</html>

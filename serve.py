@@ -21,7 +21,7 @@ def pages():
         for file in files:
             path = Path(folder, file)
             if (not file.startswith('.') and path.suffix.lower() in ('.html', '.htm')
-                    and str(path) not in ('index.html', 'viewer.html', 'sidebar.html') and not path.is_symlink()):
+                    and str(path) not in ('index.html', 'src/viewer.html', 'src/sidebar.html') and not path.is_symlink()):
                 yield str(path)
 
 

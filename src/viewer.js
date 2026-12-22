@@ -7,6 +7,7 @@ const search = document.querySelector('#filter');
 const list = document.querySelector('#pages');
 const toggle = document.querySelector('#toggle');
 const url = new URL(location.href);
+const root = new URL('../', import.meta.url);
 const order = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const folder = path => path.substring(0, path.lastIndexOf('/')) || '.';
 let pages = [];
@@ -64,12 +65,12 @@ function show(i) {
     current = path;
     frame.title = path;
     const src = './' + path.split('/').map(encodeURIComponent).join('/');
-    frame.contentWindow.location.replace(new URL(src, location.href).href);
+    frame.contentWindow.location.replace(new URL(src, root).href);
   }
 }
 
 async function start() {
-  const response = await fetch('./_pages.json');
+  const response = await fetch(new URL('_pages.json', root));
   if (!response.ok) throw Error(response.status);
   const all = (await response.json()).sort((a, b) => order.compare(folder(a), folder(b)) || order.compare(a, b));
   function filter(value) {
