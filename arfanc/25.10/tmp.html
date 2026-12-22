@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="black">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Problem Solver</title>
+    
+    <!-- Google Fonts: Poppins for a clean, modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS & DaisyUI -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Config for Fonts and Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        neonBlue: '#00f3ff',
+                        neonPurple: '#bc13fe',
+                    },
+                    boxShadow: {
+                        'neon': '0 0 10px rgba(0, 243, 255, 0.5), 0 0 20px rgba(0, 243, 255, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            /* Subtle animated gradient background */
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #0f172a);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Card Container -->
+    <div class="card w-full max-w-lg bg-base-100/80 backdrop-blur-md shadow-neon border border-neonBlue/30 m-4">
+        <div class="card-body items-center text-center p-10">
+            
+            <!-- Icon / Header -->
+            <div class="mb-4 text-neonBlue">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-12 h-12 mx-auto animate-pulse">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                </svg>
+            </div>
+
+            <!-- Dynamic Content Area -->
+            <div id="app" class="w-full">
+                <!-- Javascript will inject content here -->
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Logic Script -->
+    <script>
+        const app = document.getElementById('app');
+
+        // State Machine Definitions
+        const steps = {
+            start: {
+                text: "Do you have a problem in life?",
+                yes: "solve",
+                no: "worry"
+            },
+            solve: {
+                text: "Can you do something about it?",
+                yes: "worry",
+                no: "worry"
+            },
+            worry: {
+                text: "Then why worry?",
+                isFinal: true
+            }
+        };
+
+        // Render Function
+        function renderStep(stepKey) {
+            const step = steps[stepKey];
+            app.innerHTML = ''; // Clear current content
+
+            const container = document.createElement('div');
+            container.className = 'fade-in flex flex-col items-center gap-6';
+
+            // Question / Statement
+            const title = document.createElement('h2');
+            title.className = step.isFinal 
+                ? "text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-neonBlue to-neonPurple" 
+                : "text-2xl font-bold text-white";
+            title.innerText = step.text;
+            container.appendChild(title);
+
+            // Button Container
+            const btnGroup = document.createElement('div');
+            btnGroup.className = 'flex gap-4 mt-2';
+
+            if (step.isFinal) {
+                // Reset Button for Final State
+                const resetBtn = document.createElement('button');
+                resetBtn.className = "btn btn-outline btn-info hover:shadow-neon transition-all duration-300";
+                resetBtn.innerText = "Start Over";
+                resetBtn.onclick = () => renderStep('start');
+                btnGroup.appendChild(resetBtn);
+            } else {
+                // Yes / No Options
+                const yesBtn = document.createElement('button');
+                yesBtn.className = "btn btn-primary w-24 bg-neonBlue border-none text-black hover:bg-white hover:scale-105 transition-transform";
+                yesBtn.innerText = "YES";
+                yesBtn.onclick = () => renderStep(step.yes);
+
+                const noBtn = document.createElement('button');
+                noBtn.className = "btn btn-secondary w-24 bg-neonPurple border-none text-white hover:bg-white hover:text-black hover:scale-105 transition-transform";
+                noBtn.innerText = "NO";
+                noBtn.onclick = () => renderStep(step.no);
+
+                btnGroup.appendChild(yesBtn);
+                btnGroup.appendChild(noBtn);
+            }
+
+            container.appendChild(btnGroup);
+            app.appendChild(container);
+        }
+
+        // Initialize
+        renderStep('start');
+    </script>
+</body>
+</html>

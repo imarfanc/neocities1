@@ -1,0 +1,112 @@
+/* styles.css */
+
+/* Use a mobile-first approach and media queries as needed */
+
+/* Theme Variables */
+:root {
+    --bg-color: #ffffff;
+    --text-color: #000000;
+    --accent-color: #000000;
+    font-family: 'Oswald', sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  /* Light Theme (default) */
+  .theme-light {
+    --bg-color: #ffffff;
+    --text-color: #000000;
+    --accent-color: #000000;
+  }
+  
+  /* Dark Themes, Seasonal Themes, etc. */
+  .theme-dark {
+    --bg-color: #000000;
+    --text-color: #ffffff;
+    --accent-color: #ffffff;
+  }
+  .theme-dark-midnight {
+    --bg-color: #1b1b1b;
+    --text-color: #ffffff;
+    --accent-color: #c0392b;
+  }
+  /* ... etc ... */
+  
+  /* Basic Layout */
+  body {
+    display: flex;
+    height: 100vh;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+  }
+  
+  #sidebarContainer,
+  #controlsContainer {
+    width: 300px;
+    padding: 20px;
+    overflow-y: auto;
+    background-color: var(--bg-color);
+    border-right: 5px solid var(--accent-color);
+  }
+  
+  #controlsContainer {
+    border-left: 5px solid var(--accent-color);
+  }
+  
+  #mainContentContainer {
+    flex-grow: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background-color: var(--bg-color);
+  }
+  
+  /* Drop area styles */
+  .drop-area {
+    border: 5px solid var(--accent-color);
+    text-align: center;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  
+  .drop-area.hover {
+    background-color: #e2e6ea;
+  }
+  
+  /* Utility classes, form elements, etc. */
+  .form-control {
+    border: 3px solid var(--accent-color);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    border-radius: 0;
+    font-size: 1.1em;
+  }
+  
+  /* Buttons */
+  .btn {
+    border: 3px solid var(--accent-color);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    border-radius: 0;
+    font-weight: 700;
+  }
+  .btn:hover {
+    background-color: var(--accent-color);
+    color: var(--bg-color);
+  }
+  
+  /* Table */
+  .table {
+    border: 3px solid var(--accent-color);
+    border-radius: 0;
+  }
+  .table th,
+  .table td {
+    border: 2px solid var(--accent-color);
+    padding: 15px;
+  }
+  .table thead th {
+    background-color: #f1f1f1;
+  }
+  
+  /* Additional styling can go here */

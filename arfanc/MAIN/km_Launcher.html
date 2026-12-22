@@ -1,0 +1,846 @@
+<!doctype html>
+<html>
+    <head>
+        <base href="/" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>km_Launcher</title>
+        <link
+            rel="icon"
+            type="image/png"
+            href="https://arfanc.neocities.org/ASSETS/b5.png"
+            sizes="32x32"
+        />
+        <link
+            href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+            rel="stylesheet"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+        <style>
+            body {
+                background: linear-gradient(
+                    90deg,
+                    #fca4cbee 0%,
+                    #fcd4a4ee 100%
+                );
+                font-family: monospace;
+                padding: 40px 10px;
+                font-size: 12pt;
+                position: relative;
+            }
+            h1,
+            a {
+                color: #ff0073;
+            }
+            .inline-toma {
+                vertical-align: bottom;
+            }
+            .silly-button {
+                background: rgba(255, 255, 255, 0.5);
+                width: 70%;
+                height: 48px;
+                display: flex;
+                justify-content: left;
+                align-items: center;
+                padding-left: 20px;
+            }
+            .tiny-link {
+                color: #007bff;
+                text-decoration: none;
+                font-size: 0.8rem;
+                font-style: italic;
+                margin-bottom: 2px;
+                display: inline-block;
+            }
+            .exit-button,
+            .settings-button,
+            .reset-button {
+                position: fixed;
+                background: #3182ce;
+                color: white;
+                width: 40px;
+                height: 40px;
+                border: none;
+                border-radius: 50%;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+                transition:
+                    background 0.3s,
+                    transform 0.3s;
+                z-index: 1000;
+            }
+            .exit-button {
+                top: 16px;
+                right: 16px;
+                background: #e53e3e;
+            }
+            .exit-button:hover {
+                background: #c53030;
+                transform: scale(1.1);
+            }
+            .settings-button {
+                bottom: 16px;
+                left: 16px;
+            }
+            .settings-button:hover {
+                background: #2b6cb0;
+                transform: scale(1.1);
+            }
+            .reset-button {
+                bottom: 16px;
+                left: 70px; /* Positioned next to the settings button */
+                background: #4a5568;
+            }
+            .reset-button:hover {
+                background: #2d3748;
+                transform: scale(1.1);
+            }
+            .settings-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 999;
+            }
+            .settings-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1rem;
+            }
+            .clicked-link {
+                opacity: 0.5;
+            }
+            .disabled-link {
+                pointer-events: none;
+                color: gray;
+                opacity: 0.6;
+            }
+            .dynamic-link {
+                color: #c71585;
+                font-size: 1.2rem;
+                font-style: italic;
+                font-family: monospace;
+                text-decoration: none;
+                margin-bottom: 2px;
+                display: inline-block;
+                position: relative;
+                transition: color 0.3s;
+            }
+            .dynamic-link:hover {
+                color: #d870a0;
+            }
+            .visited-link {
+                color: gray !important;
+            }
+            .spinner {
+                display: inline-block;
+                width: 14px;
+                height: 14px;
+                border: 2px solid rgba(0, 0, 0, 0.2);
+                border-top-color: #c71585;
+                border-radius: 50%;
+                animation: spin 0.6s linear infinite;
+                margin-left: 5px;
+                vertical-align: middle;
+            }
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            .links-header {
+                display: flex;
+                align-items: center;
+            }
+            .hidden {
+                display: none;
+            }
+        </style>
+        <script>
+            document.documentElement.classList.add("hidden");
+            window.addEventListener("load", function () {
+                document.documentElement.classList.remove("hidden");
+                feather.replace(); // Initialize Feather icons
+            });
+        </script>
+    </head>
+    <body class="max-w-3xl mx-auto">
+        <div id="app"></div>
+        <script>
+            // Initialize the application once the DOM is loaded
+            document.addEventListener("DOMContentLoaded", function () {
+                // Utility Functions
+                const parseLinksFromText = (text) => {
+                    const lines = text.split("\n");
+                    const categories = {};
+
+                    lines.forEach((line) => {
+                        const parsed = parseLine(line);
+                        if (!parsed) {
+                            return; // Skip empty lines and comments
+                        }
+                        const { category, subcategory, linkText, fullText } =
+                            parsed;
+
+                        const catName = category || "Uncategorized";
+
+                        if (!categories[catName]) {
+                            categories[catName] = {
+                                name: catName,
+                                subcategories: {},
+                                items: [],
+                            };
+                        }
+
+                        if (subcategory) {
+                            const subcatName = subcategory;
+                            if (
+                                !categories[catName].subcategories[subcatName]
+                            ) {
+                                categories[catName].subcategories[subcatName] =
+                                    {
+                                        name: subcatName,
+                                        items: [],
+                                    };
+                            }
+                            categories[catName].subcategories[
+                                subcatName
+                            ].items.push({
+                                linkText,
+                                fullText,
+                            });
+                        } else {
+                            categories[catName].items.push({
+                                linkText,
+                                fullText,
+                            });
+                        }
+                    });
+
+                    // Convert categories object to array for ordering
+                    const categoriesArray = [];
+
+                    for (const catName in categories) {
+                        const category = categories[catName];
+                        const subcategoriesArray = [];
+
+                        for (const subcatName in category.subcategories) {
+                            subcategoriesArray.push({
+                                name: subcatName,
+                                items: category.subcategories[subcatName].items,
+                            });
+                        }
+
+                        categoriesArray.push({
+                            name: category.name,
+                            subcategories: subcategoriesArray,
+                            items: category.items,
+                        });
+                    }
+
+                    return categoriesArray;
+                };
+
+                const parseLine = (line) => {
+                    const trimmedLine = line.trim();
+                    if (!trimmedLine || trimmedLine.startsWith("#")) {
+                        return null; // Ignore empty lines and comments
+                    }
+
+                    const fullText = trimmedLine; // For URL
+                    let category = null;
+                    let subcategory = null;
+                    let linkText = null;
+
+                    if (trimmedLine.startsWith("[")) {
+                        const closingBracketIndex = trimmedLine.indexOf("]");
+                        if (closingBracketIndex !== -1) {
+                            // Extract category and optional subcategory
+                            const categorySubcategory = trimmedLine.substring(
+                                1,
+                                closingBracketIndex,
+                            );
+                            let afterBracket = trimmedLine.substring(
+                                closingBracketIndex + 1,
+                            );
+
+                            // Ignore the character immediately after ']' (if it's a space or '_')
+                            if (
+                                afterBracket.length > 0 &&
+                                (afterBracket[0] === " " ||
+                                    afterBracket[0] === "_")
+                            ) {
+                                afterBracket = afterBracket.substring(1);
+                            }
+
+                            linkText = afterBracket;
+
+                            // Split category and subcategory
+                            const parts = categorySubcategory.split(",");
+                            category = parts[0] || null;
+                            subcategory = parts[1] || null;
+                        } else {
+                            // No closing ']', treat as uncategorized
+                            category = "Uncategorized";
+                            linkText = trimmedLine;
+                        }
+                    } else {
+                        // Uncategorized
+                        category = "Uncategorized";
+                        linkText = trimmedLine;
+                    }
+
+                    return {
+                        category,
+                        subcategory,
+                        linkText,
+                        fullText,
+                    };
+                };
+
+                // Application State
+                let links = [];
+                let expandedCategories = {};
+                let expandedSubcategories = {};
+                let showSettings = false;
+                let disabledLinks = {};
+                let externalLinksUrl =
+                    localStorage.getItem("externalLinksUrl") ||
+                    "https://arfanc.neocities.org/ASSETS/links.txt";
+                let visitedLinks =
+                    JSON.parse(localStorage.getItem("visitedLinks")) || {};
+
+                // DOM Elements
+                const app = document.getElementById("app");
+
+                // Create Elements
+                const exitButton = createButton(
+                    "exit-button",
+                    "Exit",
+                    () => {
+                        window.close();
+                    },
+                    `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="skewX(-10)">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                `,
+                );
+
+                const settingsButton = createButton(
+                    "settings-button",
+                    "Settings",
+                    () => {
+                        showSettings = true;
+                        render();
+                    },
+                    `
+                    <i data-feather="box"></i>
+                `,
+                );
+
+                const resetButton = createButton(
+                    "reset-button",
+                    "Reset Visited",
+                    () => {
+                        if (
+                            confirm(
+                                "Are you sure you want to reset all visited links?",
+                            )
+                        ) {
+                            visitedLinks = {};
+                            localStorage.setItem(
+                                "visitedLinks",
+                                JSON.stringify(visitedLinks),
+                            );
+                            render();
+                        }
+                    },
+                    `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <polyline points="1 20 1 14 7 14"></polyline>
+                        <path d="M3.51 9a9 9 0 0114.18-3.36L23 10"></path>
+                        <path d="M20.49 15a9 9 0 01-14.18 3.36L1 14"></path>
+                    </svg>
+                `,
+                );
+
+                // Append Buttons to Body
+                document.body.appendChild(exitButton);
+                document.body.appendChild(settingsButton);
+                document.body.appendChild(resetButton);
+
+                // Create Silly Button
+                const sillyButton = document.createElement("div");
+                sillyButton.className = "silly-button mt-4";
+                const sillyLink = document.createElement("a");
+                sillyLink.href = "https://silly.city";
+                const sillySpan = document.createElement("span");
+                sillySpan.className = "h96";
+                sillySpan.textContent = "0 links"; // Will update later
+                sillyLink.appendChild(sillySpan);
+                sillyButton.appendChild(sillyLink);
+                app.appendChild(sillyButton);
+
+                // Create Links Hierarchy Container
+                const linksHierarchy = document.createElement("div");
+                linksHierarchy.className =
+                    "links-hierarchy border border-black p-4 mt-4";
+                app.appendChild(linksHierarchy);
+
+                // Create Links Header
+                const linksHeader = document.createElement("div");
+                linksHeader.className = "links-header";
+                const linksTitle = document.createElement("h2");
+                linksTitle.className = "text-xl font-bold mb-2 inline-block";
+                linksTitle.textContent = "Links";
+                linksHeader.appendChild(linksTitle);
+                linksHierarchy.appendChild(linksHeader);
+
+                // Create Tiny Links Section
+                const tinyLinks = document.createElement("div");
+                tinyLinks.className = "tiny-links mb-4";
+                linksHierarchy.appendChild(tinyLinks);
+
+                // Create Toggle All Button
+                const toggleAllButton = document.createElement("button");
+                toggleAllButton.className =
+                    "bg-blue-500 text-white px-4 py-2 rounded mb-4";
+                toggleAllButton.textContent = "Expand All";
+                toggleAllButton.addEventListener("click", () => {
+                    const shouldExpand = !areAllExpanded();
+                    toggleAll(shouldExpand);
+                });
+                linksHierarchy.appendChild(toggleAllButton);
+
+                // Create Categories List
+                const categoriesList = document.createElement("ul");
+                linksHierarchy.appendChild(categoriesList);
+
+                // Create Settings Modal Elements
+                const settingsModal = document.createElement("div");
+                settingsModal.className = "settings-overlay hidden";
+                settingsModal.addEventListener("click", () => {
+                    showSettings = false;
+                    render();
+                });
+                const settingsContent = document.createElement("div");
+                settingsContent.className =
+                    "bg-white p-8 rounded-lg max-w-2xl w-full";
+                settingsContent.addEventListener("click", (e) =>
+                    e.stopPropagation(),
+                );
+
+                // Settings Header
+                const settingsHeader = document.createElement("div");
+                settingsHeader.className = "settings-header";
+                const settingsTitle = document.createElement("h3");
+                settingsTitle.className = "text-2xl font-bold";
+                settingsTitle.textContent = "Settings";
+                const closeSettingsButton = createButton(
+                    "exit-button2",
+                    "Close Settings",
+                    () => {
+                        showSettings = false;
+                        render();
+                    },
+                    `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="skewX(-10)">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                `,
+                );
+                settingsHeader.appendChild(settingsTitle);
+                settingsHeader.appendChild(closeSettingsButton);
+                settingsContent.appendChild(settingsHeader);
+
+                // External Links Source Section
+                const externalLinksSection = document.createElement("div");
+                externalLinksSection.className = "mb-4";
+                const externalLinksTitle = document.createElement("h4");
+                externalLinksTitle.className =
+                    "text-xl font-semibold mb-2 inline-block";
+                externalLinksTitle.textContent = "External Links Source";
+                externalLinksSection.appendChild(externalLinksTitle);
+
+                const externalLinksTextarea =
+                    document.createElement("textarea");
+                externalLinksTextarea.className =
+                    "w-full p-2 border rounded resize-y";
+                externalLinksTextarea.placeholder = "Enter links file URL";
+                externalLinksTextarea.rows = 3;
+                externalLinksTextarea.style.minHeight = "60px";
+                externalLinksTextarea.style.overflowY = "auto";
+                externalLinksTextarea.value = externalLinksUrl;
+                externalLinksTextarea.addEventListener("input", (e) => {
+                    externalLinksUrl = e.target.value;
+                });
+                externalLinksSection.appendChild(externalLinksTextarea);
+
+                const refreshLinksButton = document.createElement("button");
+                refreshLinksButton.className =
+                    "bg-blue-500 text-white px-4 py-2 rounded mt-2";
+                refreshLinksButton.textContent = "Refresh External Links";
+                refreshLinksButton.addEventListener("click", () => {
+                    fetchLinks();
+                });
+                externalLinksSection.appendChild(refreshLinksButton);
+
+                settingsContent.appendChild(externalLinksSection);
+                settingsModal.appendChild(settingsContent);
+                app.appendChild(settingsModal);
+
+                // Function to create buttons with icons or SVGs
+                function createButton(
+                    className,
+                    ariaLabel,
+                    onClick,
+                    innerHTML,
+                ) {
+                    const button = document.createElement("button");
+                    button.className = className;
+                    button.setAttribute("aria-label", ariaLabel);
+                    button.innerHTML = innerHTML;
+                    button.addEventListener("click", onClick);
+                    return button;
+                }
+
+                // Function to fetch and parse links
+                function fetchLinks() {
+                    fetch(externalLinksUrl)
+                        .then((response) => {
+                            if (!response.ok) {
+                                throw new Error(
+                                    `HTTP error! status: ${response.status}`,
+                                );
+                            }
+                            return response.text();
+                        })
+                        .then((text) => {
+                            links = parseLinksFromText(text);
+                            expandAllCategories();
+                            updateSillyButton();
+                            renderTinyLinks();
+                            renderCategories();
+                        })
+                        .catch((error) => {
+                            alert(`Failed to fetch links: ${error.message}`);
+                        });
+                }
+
+                // Function to expand all categories and subcategories
+                function expandAllCategories() {
+                    expandedCategories = {};
+                    expandedSubcategories = {};
+
+                    links.forEach((category) => {
+                        if (category.name.toLowerCase() === "x") return; // Exclude 'x' category
+                        expandedCategories[category.name] = true;
+                        if (category.subcategories.length > 0) {
+                            expandedSubcategories[category.name] = {};
+                            category.subcategories.forEach((subcategory) => {
+                                expandedSubcategories[category.name][
+                                    subcategory.name
+                                ] = true;
+                            });
+                        }
+                    });
+                }
+
+                // Function to toggle a category's expansion
+                function toggleCategory(categoryName) {
+                    expandedCategories[categoryName] =
+                        !expandedCategories[categoryName];
+                    renderCategories();
+                }
+
+                // Function to toggle a subcategory's expansion
+                function toggleSubcategory(categoryName, subcategoryName) {
+                    if (!expandedSubcategories[categoryName]) {
+                        expandedSubcategories[categoryName] = {};
+                    }
+                    expandedSubcategories[categoryName][subcategoryName] =
+                        !expandedSubcategories[categoryName][subcategoryName];
+                    renderCategories();
+                }
+
+                // Function to toggle all categories and subcategories
+                function toggleAll(expand) {
+                    links.forEach((category) => {
+                        if (category.name.toLowerCase() === "x") return; // Exclude 'x' category
+                        expandedCategories[category.name] = expand;
+                        if (category.subcategories.length > 0) {
+                            if (!expandedSubcategories[category.name]) {
+                                expandedSubcategories[category.name] = {};
+                            }
+                            category.subcategories.forEach((subcategory) => {
+                                expandedSubcategories[category.name][
+                                    subcategory.name
+                                ] = expand;
+                            });
+                        }
+                    });
+                    renderCategories();
+                }
+
+                // Function to check if all categories are expanded
+                function areAllExpanded() {
+                    return links.every(
+                        (category) =>
+                            category.name.toLowerCase() === "x" ||
+                            expandedCategories[category.name],
+                    );
+                }
+
+                // Function to get total link count excluding 'x' category
+                function getLinkCount() {
+                    let count = 0;
+                    links.forEach((category) => {
+                        if (category.name.toLowerCase() === "x") return; // Exclude 'x' category
+                        count += category.items.length;
+                        category.subcategories.forEach((subcategory) => {
+                            count += subcategory.items.length;
+                        });
+                    });
+                    return count;
+                }
+
+                // Function to update the silly button's link count
+                function updateSillyButton() {
+                    const linkCount = getLinkCount();
+                    sillyButton.querySelector("span").textContent =
+                        `${linkCount} links`;
+                }
+
+                // Function to render tiny links
+                function renderTinyLinks() {
+                    tinyLinks.innerHTML = ""; // Clear existing
+                    const xCategories = links.filter(
+                        (category) => category.name.toLowerCase() === "x",
+                    );
+                    xCategories.forEach((category) => {
+                        category.items.forEach((item, index, array) => {
+                            const link = document.createElement("a");
+                            link.href = `kmtrigger://macro=${encodeURIComponent(item.fullText)}`;
+                            link.className = `tiny-link ${disabledLinks[item.fullText] ? "disabled-link" : ""} ${visitedLinks[item.fullText] ? "visited-link" : ""}`;
+                            link.textContent = item.linkText;
+                            link.addEventListener("click", (e) =>
+                                handleLinkClick(e, item),
+                            );
+                            tinyLinks.appendChild(link);
+                            if (index < array.length - 1) {
+                                tinyLinks.appendChild(
+                                    document.createTextNode(" | "),
+                                );
+                            }
+                        });
+                    });
+                }
+
+                // Function to render categories and links
+                function renderCategories() {
+                    categoriesList.innerHTML = ""; // Clear existing
+                    links.forEach((category) => {
+                        if (category.name.toLowerCase() === "x") return; // Exclude 'x' category
+
+                        const categoryItem = document.createElement("li");
+                        const categoryName = document.createElement("span");
+                        categoryName.className = "cursor-pointer font-semibold";
+                        categoryName.textContent = category.name;
+                        categoryName.addEventListener("click", () =>
+                            toggleCategory(category.name),
+                        );
+                        categoryItem.appendChild(categoryName);
+
+                        if (expandedCategories[category.name]) {
+                            const categorySubList =
+                                document.createElement("ul");
+
+                            // Items directly under category
+                            category.items.forEach((item) => {
+                                const itemLi = document.createElement("li");
+                                const link = document.createElement("a");
+                                link.href = `kmtrigger://macro=${encodeURIComponent(item.fullText)}`;
+                                link.className = `dynamic-link ${disabledLinks[item.fullText] ? "disabled-link" : ""} ${visitedLinks[item.fullText] ? "visited-link" : ""}`;
+                                link.textContent = item.linkText;
+                                link.addEventListener("click", (e) =>
+                                    handleLinkClick(e, item),
+                                );
+                                itemLi.appendChild(link);
+                                if (disabledLinks[item.fullText]) {
+                                    const spinner =
+                                        document.createElement("span");
+                                    spinner.className = "spinner";
+                                    itemLi.appendChild(spinner);
+                                }
+                                categorySubList.appendChild(itemLi);
+                            });
+
+                            // Subcategories
+                            category.subcategories.forEach((subcategory) => {
+                                const subcatLi = document.createElement("li");
+                                subcatLi.style.marginLeft = "20px";
+
+                                const subcatName =
+                                    document.createElement("span");
+                                subcatName.className =
+                                    "cursor-pointer font-semibold";
+                                subcatName.textContent = subcategory.name;
+                                subcatName.addEventListener("click", () =>
+                                    toggleSubcategory(
+                                        category.name,
+                                        subcategory.name,
+                                    ),
+                                );
+                                subcatLi.appendChild(subcatName);
+
+                                if (
+                                    expandedSubcategories[category.name] &&
+                                    expandedSubcategories[category.name][
+                                        subcategory.name
+                                    ]
+                                ) {
+                                    const subcatSubList =
+                                        document.createElement("ul");
+                                    subcategory.items.forEach((item) => {
+                                        const itemLi =
+                                            document.createElement("li");
+                                        const link =
+                                            document.createElement("a");
+                                        link.href = `kmtrigger://macro=${encodeURIComponent(item.fullText)}`;
+                                        link.className = `dynamic-link ${disabledLinks[item.fullText] ? "disabled-link" : ""} ${visitedLinks[item.fullText] ? "visited-link" : ""}`;
+                                        link.textContent = item.linkText;
+                                        link.addEventListener("click", (e) =>
+                                            handleLinkClick(e, item),
+                                        );
+                                        itemLi.appendChild(link);
+                                        if (disabledLinks[item.fullText]) {
+                                            const spinner =
+                                                document.createElement("span");
+                                            spinner.className = "spinner";
+                                            itemLi.appendChild(spinner);
+                                        }
+                                        subcatSubList.appendChild(itemLi);
+                                    });
+                                    subcatLi.appendChild(subcatSubList);
+                                }
+
+                                categorySubList.appendChild(subcatLi);
+                            });
+
+                            categoryItem.appendChild(categorySubList);
+                        }
+
+                        categoriesList.appendChild(categoryItem);
+                    });
+
+                    feather.replace(); // Re-render Feather icons if any
+                }
+
+                // Function to handle link clicks
+                function handleLinkClick(e, item) {
+                    if (disabledLinks[item.fullText]) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    // Mark as visited
+                    visitedLinks[item.fullText] = true;
+                    localStorage.setItem(
+                        "visitedLinks",
+                        JSON.stringify(visitedLinks),
+                    );
+                    renderTinyLinks();
+                    renderCategories();
+
+                    // Disable link temporarily
+                    disabledLinks[item.fullText] = true;
+                    renderTinyLinks();
+                    renderCategories();
+
+                    setTimeout(() => {
+                        disabledLinks[item.fullText] = false;
+                        renderTinyLinks();
+                        renderCategories();
+                    }, 5000);
+                }
+
+                // Function to render the entire app
+                function render() {
+                    // Update Silly Button
+                    updateSillyButton();
+
+                    // Render Tiny Links
+                    renderTinyLinks();
+
+                    // Render Categories
+                    renderCategories();
+
+                    // Render Settings Modal
+                    if (showSettings) {
+                        settingsModal.classList.remove("hidden");
+                        externalLinksTextarea.value = externalLinksUrl;
+                    } else {
+                        settingsModal.classList.add("hidden");
+                    }
+
+                    // Update Feather icons
+                    feather.replace();
+                }
+
+                // Function to create a button with inner HTML
+                function createButton(
+                    className,
+                    ariaLabel,
+                    onClick,
+                    innerHTML,
+                ) {
+                    const button = document.createElement("button");
+                    button.className = className;
+                    button.setAttribute("aria-label", ariaLabel);
+                    button.innerHTML = innerHTML;
+                    button.addEventListener("click", onClick);
+                    return button;
+                }
+
+                // Load visited links from localStorage
+                function loadVisitedLinks() {
+                    visitedLinks =
+                        JSON.parse(localStorage.getItem("visitedLinks")) || {};
+                }
+
+                // Initialize the app
+                function init() {
+                    loadVisitedLinks();
+                    fetchLinks();
+                }
+
+                // Listen for changes in externalLinksUrl and save to localStorage
+                externalLinksTextarea.addEventListener("change", () => {
+                    localStorage.setItem("externalLinksUrl", externalLinksUrl);
+                });
+
+                // Prevent default context menu interference
+                document.addEventListener("contextmenu", function (e) {
+                    // Allow context menu on links
+                    if (e.target.tagName.toLowerCase() === "a") {
+                        return;
+                    }
+                    // Otherwise, prevent if necessary
+                });
+
+                // Start the application
+                init();
+            });
+        </script>
+    </body>
+</html>

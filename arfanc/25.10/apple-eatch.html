@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Location Notes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #000;
+            color: #fff;
+            padding: 12px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            height: 100%;
+        }
+
+        h1 {
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .location-section {
+            background: #1c1c1e;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .location-label {
+            font-size: 12px;
+            color: #8e8e93;
+            margin-bottom: 6px;
+        }
+
+        .location-data {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        button {
+            background: #0a84ff;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:active {
+            opacity: 0.7;
+        }
+
+        button:disabled {
+            background: #3a3a3c;
+            color: #8e8e93;
+        }
+
+        .note-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        textarea {
+            flex: 1;
+            background: #1c1c1e;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+        }
+
+        textarea::placeholder {
+            color: #8e8e93;
+        }
+
+        .status {
+            font-size: 11px;
+            color: #8e8e93;
+            text-align: center;
+            min-height: 16px;
+        }
+
+        .error {
+            color: #ff453a;
+        }
+
+        .success {
+            color: #32d74b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Location Notes</h1>
+
+        <div class="location-section">
+            <div class="location-label">Current Location</div>
+            <div class="location-data" id="locationData">
+                Click button to record location
+            </div>
+        </div>
+
+        <button id="getLocationBtn">Get Location</button>
+
+        <div class="status" id="status"></div>
+
+        <div class="note-section">
+            <div class="location-label">Note</div>
+            <textarea id="noteInput" placeholder="Add your note here..."></textarea>
+        </div>
+    </div>
+
+    <script>
+        const getLocationBtn = document.getElementById('getLocationBtn');
+        const locationData = document.getElementById('locationData');
+        const status = document.getElementById('status');
+        const noteInput = document.getElementById('noteInput');
+
+        let currentLocation = null;
+
+        getLocationBtn.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                showStatus('Geolocation not supported', 'error');
+                return;
+            }
+
+            getLocationBtn.disabled = true;
+            showStatus('Getting location...', '');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    currentLocation = {
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude,
+                        accuracy: position.coords.accuracy,
+                        timestamp: new Date().toLocaleString()
+                    };
+
+                    locationData.innerHTML = `
+                        Lat: ${currentLocation.latitude.toFixed(6)}<br>
+                        Lon: ${currentLocation.longitude.toFixed(6)}<br>
+                        Accuracy: ${currentLocation.accuracy.toFixed(0)}m<br>
+                        Time: ${currentLocation.timestamp}
+                    `;
+
+                    showStatus('Location recorded!', 'success');
+                    getLocationBtn.disabled = false;
+                },
+                (error) => {
+                    let errorMsg = 'Error getting location';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMsg = 'Location permission denied';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMsg = 'Location unavailable';
+                            break;
+                        case error.TIMEOUT:
+                            errorMsg = 'Location request timeout';
+                            break;
+                    }
+                    showStatus(errorMsg, 'error');
+                    getLocationBtn.disabled = false;
+                }
+            );
+        });
+
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = 'status ' + type;
+            if (message) {
+                setTimeout(() => {
+                    status.textContent = '';
+                    status.className = 'status';
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>

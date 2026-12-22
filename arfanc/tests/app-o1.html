@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en" hidden>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Favicon using Twemoji (heart beat) -->
+    <link
+      rel="icon"
+      href="https://cdn.jsdelivr.net/npm/twemoji@11.3.0/2/svg/1f493.svg"
+      type="image/svg+xml"
+    />
+
+    <!-- Tailwind CSS Play CDN (Dev/Prototype usage only) -->
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+
+    <!-- jsPDF UMD (Updated integrity to match actual content) -->
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+      integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+
+    <!-- Google Places Autocomplete
+         Replace "YOUR_API_KEY" with your valid Google API Key. 
+         Key must have "Places API" enabled in Google Cloud Console. -->
+    <script
+      src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBiMLuAokXy9C-T5kE4FRATkuHDNRCUzhA&libraries=places&callback=initAutocomplete"
+      async
+      defer
+    ></script>
+
+    <style type="text/tailwindcss">
+      /*
+       * Example custom theme config or CSS variables here.
+       * The "Play CDN" is not recommended for production.
+       */
+      @theme {
+        --primary-color: #1f2937;
+        --secondary-color: #6366f1;
+        --accent-color: #d946ef;
+      }
+
+      /* Hide the page until everything is loaded to avoid potential FOUC. */
+      [data-page-ready="true"] {
+        display: block !important;
+      }
+    </style>
+
+    <title>Employee Application</title>
+
+    <script>
+      /**
+       * initAutocomplete() – Called by the Google Maps Places script once loaded.
+       * Attaches an autocomplete to the Address input.
+       */
+      function initAutocomplete() {
+        const addressInput = document.getElementById("employeeAddressInput");
+        if (!addressInput) return;
+        new google.maps.places.Autocomplete(addressInput, { types: ["geocode"] });
+
+        // Once everything is ready, show the page to avoid FOUC:
+        document.documentElement.removeAttribute("hidden");
+        document.documentElement.setAttribute("data-page-ready", "true");
+      }
+    </script>
+  </head>
+  <body class="bg-gray-50 min-h-screen p-4">
+    <!-- Main Wrapper: Sidebar + Content -->
+    <div class="flex flex-col md:flex-row max-w-6xl mx-auto bg-white shadow-md rounded-lg overflow-hidden">
+      <!-- Sidebar -->
+      <nav class="md:w-1/4 bg-gray-100 border-r border-gray-200 p-4">
+        <h1 class="text-xl font-bold mb-4">Sections</h1>
+        <ul class="space-y-2">
+          <!-- Each button references the section to show -->
+          <li>
+            <button
+              class="w-full text-left py-2 px-3 hover:bg-gray-200 rounded nav-link"
+              data-target="personalInfoSection"
+            >
+              Personal Info
+            </button>
+          </li>
+          <li>
+            <button
+              class="w-full text-left py-2 px-3 hover:bg-gray-200 rounded nav-link"
+              data-target="workPreferencesSection"
+            >
+              Work Preferences
+            </button>
+          </li>
+          <li>
+            <button
+              class="w-full text-left py-2 px-3 hover:bg-gray-200 rounded nav-link"
+              data-target="experienceSection"
+            >
+              Experience
+            </button>
+          </li>
+          <li>
+            <button
+              class="w-full text-left py-2 px-3 hover:bg-gray-200 rounded nav-link"
+              data-target="skillsSection"
+            >
+              Skills
+            </button>
+          </li>
+          <li>
+            <button
+              class="w-full text-left py-2 px-3 hover:bg-gray-200 rounded nav-link"
+              data-target="additionalInfoSection"
+            >
+              Additional Info
+            </button>
+          </li>
+          <li>
+            <button
+              class="w-full text-left py-2 px-3 hover:bg-gray-200 rounded nav-link"
+              data-target="exportSection"
+            >
+              Export &amp; Share
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Main Content Area -->
+      <main class="md:w-3/4 p-6">
+        <!-- Header / Title -->
+        <header id="appHeader" class="mb-6">
+          <h2 class="text-2xl font-bold mb-1">Employee Application</h2>
+          <p class="text-gray-600">Please fill out the form below.</p>
+        </header>
+
+        <!-- Single form (split into "sections" visually) -->
+        <form id="employeeForm" class="space-y-6">
+          <!-- Personal Info -->
+          <section
+            id="personalInfoSection"
+            class="app-section"
+          >
+            <h3 class="text-xl font-semibold mb-3">Personal Information</h3>
+            <div class="space-y-4">
+              <!-- Employee Name -->
+              <div class="flex flex-col">
+                <label
+                  for="employeeNameInput"
+                  class="text-gray-700 font-medium"
+                  >Full Name</label
+                >
+                <input
+                  aria-label="Employee Full Name"
+                  id="employeeNameInput"
+                  type="text"
+                  class="border border-gray-300 rounded px-3 py-2"
+                  placeholder="Enter Full Name"
+                />
+              </div>
+
+              <!-- Employee Email -->
+              <div class="flex flex-col">
+                <label
+                  for="employeeEmailInput"
+                  class="text-gray-700 font-medium"
+                  >Email Address</label
+                >
+                <input
+                  aria-label="Employee Email Address"
+                  id="employeeEmailInput"
+                  type="email"
+                  class="border border-gray-300 rounded px-3 py-2"
+                  placeholder="Enter Email Address"
+                />
+              </div>
+
+              <!-- Phone Number -->
+              <div class="flex flex-col">
+                <label
+                  for="employeePhoneNumberInput"
+                  class="text-gray-700 font-medium"
+                  >Phone Number</label
+                >
+                <input
+                  aria-label="Employee Phone Number"
+                  id="employeePhoneNumberInput"
+                  type="tel"
+                  class="border border-gray-300 rounded px-3 py-2"
+                  placeholder="Enter Phone Number"
+                />
+              </div>
+
+              <!-- Address (with Google Places Autocomplete) -->
+              <div class="flex flex-col">
+                <label
+                  for="employeeAddressInput"
+                  class="text-gray-700 font-medium"
+                  >Address</label
+                >
+                <input
+                  aria-label="Employee Address"
+                  id="employeeAddressInput"
+                  type="text"
+                  class="border border-gray-300 rounded px-3 py-2"
+                  placeholder="Start typing to see address suggestions"
+                />
+              </div>
+
+              <!-- Expected Pay -->
+              <div class="flex flex-col">
+                <label
+                  for="employeeExpectedPayInput"
+                  class="text-gray-700 font-medium"
+                  >Expected Pay</label
+                >
+                <input
+                  aria-label="Employee Expected Pay"
+                  id="employeeExpectedPayInput"
+                  type="text"
+                  class="border border-gray-300 rounded px-3 py-2"
+                  placeholder="Enter expected pay (e.g., hourly rate)"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- Work Preferences -->
+          <section
+            id="workPreferencesSection"
+            class="app-section hidden"
+          >
+            <h3 class="text-xl font-semibold mb-3">Work Preferences</h3>
+            <!-- Preferred Time of Work -->
+            <div class="flex flex-col space-y-2">
+              <span class="text-gray-700 font-medium mb-1">
+                Preferred Time of Work
+              </span>
+              <div class="flex items-center space-x-4">
+                <label class="inline-flex items-center space-x-1">
+                  <input
+                    aria-label="Preferred Time Morning"
+                    type="radio"
+                    name="employeePreferredTime"
+                    value="Morning (4-11)"
+                  />
+                  <span>Morning (4-11)</span>
+                </label>
+                <label class="inline-flex items-center space-x-1">
+                  <input
+                    aria-label="Preferred Time Afternoon"
+                    type="radio"
+                    name="employeePreferredTime"
+                    value="Afternoon (10-5)"
+                  />
+                  <span>Afternoon (10-5)</span>
+                </label>
+                <label class="inline-flex items-center space-x-1">
+                  <input
+                    aria-label="Preferred Time Evening"
+                    type="radio"
+                    name="employeePreferredTime"
+                    value="Evening (4-9)"
+                  />
+                  <span>Evening (4-9)</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Experience -->
+          <section
+            id="experienceSection"
+            class="app-section hidden"
+          >
+            <h3 class="text-xl font-semibold mb-3">Experience</h3>
+            <div id="experienceFieldsWrapper" class="space-y-4">
+              <!-- Initial Experience Input -->
+              <div class="flex flex-col space-y-1">
+                <label class="text-gray-700 font-medium">Experience #1</label>
+                <input
+                  aria-label="Employee Experience #1"
+                  type="text"
+                  class="experienceInput border border-gray-300 rounded px-3 py-2"
+                  placeholder="Describe your relevant experience"
+                />
+              </div>
+            </div>
+            <button
+              id="addExperienceButton"
+              type="button"
+              class="mt-3 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+            >
+              Add More Experience
+            </button>
+          </section>
+
+          <!-- Skills -->
+          <section
+            id="skillsSection"
+            class="app-section hidden"
+          >
+            <h3 class="text-xl font-semibold mb-3">Skills</h3>
+            <div id="skillsFieldsWrapper" class="space-y-4">
+              <!-- Initial Skill Input -->
+              <div class="flex flex-col space-y-1">
+                <label class="text-gray-700 font-medium">Skill #1</label>
+                <input
+                  aria-label="Employee Skill #1"
+                  type="text"
+                  class="skillInput border border-gray-300 rounded px-3 py-2"
+                  placeholder="List a relevant skill"
+                />
+              </div>
+            </div>
+            <button
+              id="addSkillButton"
+              type="button"
+              class="mt-3 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+            >
+              Add More Skills
+            </button>
+            <p class="text-sm text-gray-600 mt-3">
+              Patience to deal with tough situations; self-motivated and the
+              ability to work with little supervision. Must be able to
+              communicate in English, verbally and in writing, with customers,
+              vendors, and employees.
+            </p>
+          </section>
+
+          <!-- Additional Info -->
+          <section
+            id="additionalInfoSection"
+            class="app-section hidden"
+          >
+            <h3 class="text-xl font-semibold mb-3">Additional Information</h3>
+            <div class="flex flex-col">
+              <label
+                for="employeeCommentsInput"
+                class="text-gray-700 font-medium"
+                >Comments</label
+              >
+              <textarea
+                aria-label="Additional Comments"
+                id="employeeCommentsInput"
+                rows="3"
+                class="border border-gray-300 rounded px-3 py-2"
+                placeholder="Enter any additional comments or notes"
+              ></textarea>
+            </div>
+          </section>
+
+          <!-- Export & Share (Final Section) -->
+          <section
+            id="exportSection"
+            class="app-section hidden"
+          >
+            <h3 class="text-xl font-semibold mb-3">Export &amp; Share</h3>
+            <p class="text-gray-600 mb-4">
+              Export your application data or share this form:
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-2">
+              <button
+                id="clearFormButton"
+                type="button"
+                class="px-4 py-2 bg-gray-300 text-black rounded hover:bg-gray-400"
+              >
+                Clear
+              </button>
+
+              <!-- Share Button (uses Apple Share Sheet if available) -->
+              <button
+                id="shareButton"
+                type="button"
+                class="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700"
+              >
+                Share
+              </button>
+
+              <!-- Export/Share Button -->
+              <button
+                id="exportShareButton"
+                type="button"
+                class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+              >
+                Export/Share
+              </button>
+            </div>
+          </section>
+        </form>
+      </main>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script>
+      // --- Toggle sections in the sidebar ---
+      const sections = document.querySelectorAll(".app-section");
+      const navLinks = document.querySelectorAll(".nav-link");
+
+      function showSection(sectionId) {
+        sections.forEach((sec) => {
+          if (sec.id === sectionId) {
+            sec.classList.remove("hidden");
+          } else {
+            sec.classList.add("hidden");
+          }
+        });
+      }
+
+      // Add event listeners for all nav links
+      navLinks.forEach((link) => {
+        link.addEventListener("click", (e) => {
+          const target = e.currentTarget.dataset.target;
+          showSection(target);
+        });
+      });
+
+      // Default: show the Personal Info section
+      showSection("personalInfoSection");
+
+      // --- Form logic ---
+
+      // Buttons
+      const clearFormButton = document.getElementById("clearFormButton");
+      const shareButton = document.getElementById("shareButton");
+      const exportShareButton = document.getElementById("exportShareButton");
+
+      // Basic fields
+      const employeeNameInput = document.getElementById("employeeNameInput");
+      const employeeEmailInput = document.getElementById("employeeEmailInput");
+      const employeePhoneNumberInput = document.getElementById(
+        "employeePhoneNumberInput"
+      );
+      const employeeAddressInput = document.getElementById("employeeAddressInput");
+      const employeeExpectedPayInput = document.getElementById(
+        "employeeExpectedPayInput"
+      );
+      const employeeCommentsInput = document.getElementById("employeeCommentsInput");
+
+      // Experience
+      const experienceFieldsWrapper = document.getElementById(
+        "experienceFieldsWrapper"
+      );
+      const addExperienceButton = document.getElementById("addExperienceButton");
+
+      // Skills
+      const skillsFieldsWrapper = document.getElementById("skillsFieldsWrapper");
+      const addSkillButton = document.getElementById("addSkillButton");
+
+      // Add More Experience
+      addExperienceButton.addEventListener("click", () => {
+        const experienceCount =
+          experienceFieldsWrapper.querySelectorAll(".experienceInput").length + 1;
+
+        const experienceDiv = document.createElement("div");
+        experienceDiv.classList.add("flex", "flex-col", "space-y-1");
+
+        const label = document.createElement("label");
+        label.classList.add("text-gray-700", "font-medium");
+        label.textContent = `Experience #${experienceCount}`;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.classList.add(
+          "experienceInput",
+          "border",
+          "border-gray-300",
+          "rounded",
+          "px-3",
+          "py-2"
+        );
+        input.placeholder = "Describe your relevant experience";
+        input.setAttribute(
+          "aria-label",
+          `Employee Experience #${experienceCount}`
+        );
+
+        experienceDiv.appendChild(label);
+        experienceDiv.appendChild(input);
+        experienceFieldsWrapper.appendChild(experienceDiv);
+      });
+
+      // Add More Skills
+      addSkillButton.addEventListener("click", () => {
+        const skillCount =
+          skillsFieldsWrapper.querySelectorAll(".skillInput").length + 1;
+
+        const skillDiv = document.createElement("div");
+        skillDiv.classList.add("flex", "flex-col", "space-y-1");
+
+        const label = document.createElement("label");
+        label.classList.add("text-gray-700", "font-medium");
+        label.textContent = `Skill #${skillCount}`;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.classList.add(
+          "skillInput",
+          "border",
+          "border-gray-300",
+          "rounded",
+          "px-3",
+          "py-2"
+        );
+        input.placeholder = "List a relevant skill";
+        input.setAttribute("aria-label", `Employee Skill #${skillCount}`);
+
+        skillDiv.appendChild(label);
+        skillDiv.appendChild(input);
+        skillsFieldsWrapper.appendChild(skillDiv);
+      });
+
+      /**
+       * Clears all form fields, including dynamic experience/skill fields,
+       * and resets them to a single input each.
+       */
+      function clearFormFields() {
+        // Clear static fields
+        employeeNameInput.value = "";
+        employeeEmailInput.value = "";
+        employeePhoneNumberInput.value = "";
+        employeeAddressInput.value = "";
+        employeeExpectedPayInput.value = "";
+        employeeCommentsInput.value = "";
+
+        // Clear radio buttons (preferred time)
+        document.getElementsByName("employeePreferredTime").forEach((radio) => {
+          radio.checked = false;
+        });
+
+        // Reset Experience to only one field
+        experienceFieldsWrapper.innerHTML = `
+          <div class="flex flex-col space-y-1">
+            <label class="text-gray-700 font-medium">Experience #1</label>
+            <input
+              aria-label="Employee Experience #1"
+              type="text"
+              class="experienceInput border border-gray-300 rounded px-3 py-2"
+              placeholder="Describe your relevant experience"
+            />
+          </div>
+        `;
+
+        // Reset Skills to only one field
+        skillsFieldsWrapper.innerHTML = `
+          <div class="flex flex-col space-y-1">
+            <label class="text-gray-700 font-medium">Skill #1</label>
+            <input
+              aria-label="Employee Skill #1"
+              type="text"
+              class="skillInput border border-gray-300 rounded px-3 py-2"
+              placeholder="List a relevant skill"
+            />
+          </div>
+        `;
+      }
+
+      /**
+       * Gather selected preferred time from the radio inputs.
+       */
+      function getPreferredTimeOfWork() {
+        const radios = document.getElementsByName("employeePreferredTime");
+        for (const radio of radios) {
+          if (radio.checked) {
+            return radio.value;
+          }
+        }
+        return "";
+      }
+
+      /**
+       * Gathers employee data from the form, including dynamic fields.
+       */
+      function gatherEmployeeData() {
+        // Gather all experience inputs
+        const experienceInputs = document.querySelectorAll(".experienceInput");
+        const experiences = Array.from(experienceInputs).map((input) =>
+          input.value.trim()
+        );
+
+        // Gather all skill inputs
+        const skillInputs = document.querySelectorAll(".skillInput");
+        const skills = Array.from(skillInputs).map((input) => input.value.trim());
+
+        return {
+          fullName: employeeNameInput.value.trim(),
+          email: employeeEmailInput.value.trim(),
+          phoneNumber: employeePhoneNumberInput.value.trim(),
+          address: employeeAddressInput.value.trim(),
+          expectedPay: employeeExpectedPayInput.value.trim(),
+          preferredTime: getPreferredTimeOfWork(),
+          experiences: experiences,
+          skills: skills,
+          comments: employeeCommentsInput.value.trim(),
+        };
+      }
+
+      /**
+       * Exports employee data as JSON.
+       */
+      function exportDataAsJson(employeeData) {
+        const jsonData = JSON.stringify(employeeData, null, 2);
+        const blob = new Blob([jsonData], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "employee_data.json";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      /**
+       * Exports employee data as PDF using jsPDF.
+       */
+      function exportDataAsPdf(employeeData) {
+        // Ensure jsPDF is loaded
+        if (!window.jspdf) {
+          alert("jsPDF library not loaded yet, please try again.");
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Document Title
+        doc.setFontSize(16);
+        doc.text("Employee Data", 10, 10);
+
+        // Format the content
+        doc.setFontSize(12);
+        let offsetY = 20;
+
+        // Helper to add lines
+        function addLine(key, value) {
+          if (Array.isArray(value)) {
+            doc.text(`${key}:`, 10, offsetY);
+            offsetY += 10;
+            value.forEach((item) => {
+              doc.text(`- ${item}`, 15, offsetY);
+              offsetY += 10;
+            });
+          } else {
+            doc.text(`${key}: ${value}`, 10, offsetY);
+            offsetY += 10;
+          }
+        }
+
+        for (const key in employeeData) {
+          addLine(key, employeeData[key]);
+        }
+
+        doc.save("employee_data.pdf");
+      }
+
+      /**
+       * Handles the logic for exporting data (JSON and PDF).
+       */
+      function handleExportAndShare() {
+        const employeeData = gatherEmployeeData();
+
+        // Basic validation check
+        if (!employeeData.fullName || !employeeData.email) {
+          alert("Please enter at least Name and Email before exporting.");
+          return;
+        }
+
+        // Export as JSON
+        exportDataAsJson(employeeData);
+
+        // Export as PDF
+        exportDataAsPdf(employeeData);
+      }
+
+      /**
+       * Demonstrates the Apple Share Sheet (Web Share API) if supported.
+       */
+      function handleShare() {
+        // Check if Web Share API is available
+        if (navigator.share) {
+          // We can share the current page or any link/data
+          navigator
+            .share({
+              title: "Employee Application",
+              text: "Check out this Employee Application!",
+              url: window.location.href, // or any link
+            })
+            .then(() => console.log("Successful share"))
+            .catch((error) => console.error("Error sharing:", error));
+        } else {
+          alert("Web Share API not supported on this browser/device.");
+        }
+      }
+
+      // Event Listeners
+      clearFormButton.addEventListener("click", clearFormFields);
+      exportShareButton.addEventListener("click", handleExportAndShare);
+      shareButton.addEventListener("click", handleShare);
+    </script>
+  </body>
+</html>

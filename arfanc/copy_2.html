@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>welcome to silly.city</title>
+    <style>
+        body {
+            background: linear-gradient(90deg, #fca4cbee 0%, #fcd4a4ee 100%), url('evo.png');
+            font-family: monospace;
+            padding: 40px 10px;
+            font-size: 12pt;
+        }
+
+        h1,
+        a {
+            color: #ff0073;
+        }
+
+        .inline-toma {
+            vertical-align: bottom;
+        }
+
+        body>div {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        textarea {
+            width: 100%;
+        }
+
+        .random {
+            font-size: 1.5rem;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .table-container {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        code {
+            background: #333;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .silly-button {
+            background: rgba(255, 255, 255, 0.5);
+            width: 70%;
+            height: 48px;
+            display: flex;
+            justify-content: left;
+            /* Changed from left to center */
+            align-items: center;
+            /* Changed from left to center */
+            padding-left: 20px;
+            /* Optional: adjust if needed */
+        }
+
+        .h96,
+        .h96 a {
+            font-style: italic;
+            text-decoration: none !important;
+            color: purple;
+        }
+
+        .silly-button a {
+            text-decoration: none !important;
+        }
+
+        .tiny-link {
+            color: #007bff;
+            /* Change to your desired color */
+            text-decoration: none;
+            /* Remove underline */
+            font-size: 0.8rem;
+            /* Make it smaller */
+            font-style: italic;
+            /* Italicize the text */
+            margin-bottom: 2px;
+            /* Add spacing below the link */
+            display: block;
+            /* Ensure it behaves like a block element */
+        }
+
+        h2 {
+            margin-bottom: 5px;
+            /* Adjust top margin as needed */
+        }
+
+        .links-hierarchy {
+            border: 1px solid black;
+            /* Added border */
+            padding: 10px;
+            /* Optional: add padding for better spacing */
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const linkCountElement = document.querySelector('.silly-button .h96');
+            const toggleButton = document.getElementById('toggle-all');
+            const linksHierarchy = document.querySelector('.links-hierarchy');
+
+            function updateLinkCount() {
+                const linkCount = linksHierarchy.querySelectorAll('ul li a').length;
+                linkCountElement.textContent = `${linkCount} links`;
+            }
+
+            function toggleAllCategories(expand) {
+                linksHierarchy.querySelectorAll('ul > li > ul').forEach(sublist => {
+                    sublist.style.display = expand ? 'block' : 'none';
+                });
+            }
+
+            function updateDynamicLinks() {
+                const links = linksHierarchy.querySelectorAll('ul li a, .edit-macros-link');
+                links.forEach(link => {
+                    const linkText = link.textContent.trim();
+                    link.href = `kmtrigger://macro=_neocities_open_links_dynamically&value=${encodeURIComponent(linkText)}`;
+                });
+            }
+
+            // Initialize
+            updateLinkCount();
+            updateDynamicLinks();
+            toggleAllCategories(true); // Expand all categories by default
+
+            // Toggle functionality for categories
+            linksHierarchy.addEventListener('click', (event) => {
+                if (event.target.tagName !== 'A' && event.target.closest('li')) {
+                    const sublist = event.target.closest('li').querySelector('ul');
+                    if (sublist) {
+                        sublist.style.display = sublist.style.display === 'none' ? 'block' : 'none';
+                    }
+                }
+            });
+
+            // Expand/Collapse All button
+            toggleButton.addEventListener('click', () => {
+                const isExpanded = toggleButton.textContent === 'Collapse All';
+                toggleAllCategories(!isExpanded);
+                toggleButton.textContent = isExpanded ? 'Expand All' : 'Collapse All';
+            });
+        });
+    </script>
+</head>
+
+<body>
+    <div>
+        <h1><img src="toma-hello.gif" alt="" class="inline-toma">welcome to silly city!</h1>
+        <p>silly city has <code>links!</code></p>
+
+        <h2>frame</h2>
+        <textarea>
+&lt;iframe src="https://silly.city/
+embed.html?user=your-username" title="
+silly.city webring" frameborder="no"&gt;&lt;/iframe&gt;
+        </textarea>
+
+        <div class="silly-button">
+            <a href="https://silly.city">
+                <span class="h96">96 links</span>
+            </a>
+        </div>
+
+        <div class="links-hierarchy">
+            <h2>Links</h2>
+            <a href="#" class="tiny-link edit-macros-link">Edit Macros</a>
+            <a href="#" class="tiny-link edit-macros-link">Edit HTML</a>
+            <button id="toggle-all">Collapse All</button>
+            <ul>
+                <li>Category 1
+                    <ul> <!-- Expanded by default -->
+                        <li><a href="https://">replit_html_files</a></li>
+                        <li><a href="https://">justaweirdvivi</a></li>
+                    </ul>
+                </li>
+                <li>Category 2
+                    <ul> <!-- Expanded by default -->
+                        <li><a href="https://">example</a></li>
+                    </ul>
+                </li>
+                <li>Category 3
+                    <ul> <!-- Expanded by default -->
+                        <li><a href="https://">another</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <h2>links</h2>
+        <ul>
+            <li>next: first link</li>
+        </ul>
+
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ZVM - Zig Version Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --page-bg: #fbeec7;
+      --text-color: #3b3421;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--page-bg);
+      color: var(--text-color);
+    }
+
+    .page {
+      max-width: 720px;
+      margin: 40px auto 80px;
+      padding: 0 32px;
+    }
+
+    h1 {
+      font-size: 2.6rem;
+      font-weight: 700;
+      margin: 0 0 1.5rem;
+    }
+
+    .date {
+      font-size: 0.9rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 2.5rem;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      margin: 2.5rem 0 0.75rem;
+    }
+
+    p {
+      margin: 0 0 1.1rem;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    .command-block {
+      font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono",
+        "Courier New", monospace;
+      font-size: 0.95rem;
+      margin: 0 0 0.75rem 2rem;
+      white-space: pre;
+    }
+
+    .link-inline {
+      text-decoration: underline;
+      text-decoration-thickness: 0.06em;
+      text-underline-offset: 0.15em;
+    }
+
+    @media (max-width: 600px) {
+      .page {
+        margin: 24px auto 40px;
+        padding: 0 18px;
+      }
+
+      h1 {
+        font-size: 2.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>ZVM - Zig Version Manager</h1>
+    <div class="date">31 AUG, 2024</div>
+
+    <h2>Introduction</h2>
+    <p>
+      ZVM (Zig Version Manager) is a tool designed to simplify the process of
+      managing multiple versions of the Zig programming language on a single
+      system. As the Zig programming language is still in rapid development,
+      having a reliable version manager becomes increasingly important for
+      developers who need to work with different versions of the language.
+    </p>
+
+    <h2>Seamless switching between versions</h2>
+    <p>
+      One of the most significant advantages of ZVM is its ability to seamlessly
+      switch between different versions of Zig. This is particularly useful when
+      working on projects that require specific versions of the language. With
+      ZVM, you can easily install and switch between versions using simple
+      commands.
+    </p>
+
+    <p>
+      For example, to install a specific version of Zig, you can use the
+      following command:
+    </p>
+
+    <div class="command-block">zvm i --zls master</div>
+    <div class="command-block">zvm i --zls 0.13.0</div>
+
+    <p>
+      First line installs Zig nightly, second line installs version 0.13.0 and
+      by using the --zls you'll be installing the language server
+      automatically! How neat!
+    </p>
+
+    <p>Once installed, you can switch to the specified version using:</p>
+
+    <div class="command-block">zvm use master</div>
+
+    <p>and use the following to check the active Zig version:</p>
+
+    <div class="command-block">zig version</div>
+
+    <p>
+      This eliminates the need to manually manage multiple versions of Zig,
+      making it easier to work on projects with different requirements.
+    </p>
+
+    <h2>Version Isolation</h2>
+    <p>
+      ZVM provides a high degree of version isolation, ensuring that each
+      version of Zig is installed in its own separate environment. This means
+      that installing a new version of Zig won't affect existing projects that
+      rely on older versions.
+    </p>
+
+    <p>
+      When you install a new version of Zig using ZVM, it creates a new
+      directory for that version, containing all the necessary files and
+      dependencies. This isolation ensures that each version of Zig is
+      self-contained and won't interfere with other versions.
+    </p>
+
+    <h2>Conclusion</h2>
+    <p>
+      In conclusion, ZVM is an essential tool for developers working with the
+      Zig programming language. Its ability to simplify version management,
+      provide version isolation makes it an indispensable asset for any Zig
+      project.
+    </p>
+
+    <p>
+      By using ZVM, you can easily switch between different versions of Zig,
+      upgrade or downgrade as needed, and simplify cleanup when you're no longer
+      using a particular version. You can find the full functionality of ZVM
+      <a href="#" class="link-inline">here</a>.
+    </p>
+
+    <p>
+      This is super useful as Zig is still in development phase and looks like
+      its gonna be a while until it reaches 1.0 stable version.
+    </p>
+
+    <p>
+      Note: if you got Zig already installed without using ZVM, it's perfectly
+      fine to use ZVM to install whatever version you want. Once you apply the
+      <span class="command-inline">zvm use version_number</span> command, your
+      system will automatically use the version you specified.
+    </p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>CSV File Viewer</title>
+    <meta charset="utf-8" />
+    <link
+      rel="icon"
+      href="https://external-content.duckduckgo.com/ip3/www.sloww.co.ico"
+      type="image/x-icon"
+    />
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0/css/bootstrap.min.css"
+    />
+    <!-- Default font (we'll override via theme variables) -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /**************************************************************
+       * 1) Theme & Global Styles (Using CSS Variables)
+       **************************************************************/
+      :root {
+        /* Theme Colors */
+        --bg-color: #ffffff;
+        --text-color: #000000;
+        --accent-color: #000000;
+
+        /* Table Head customizations */
+        --table-head-bg: #f1f1f1;
+        --table-head-text: #000000;
+
+        /* Font */
+        --theme-font: 'Oswald', sans-serif;
+
+        /* Layout Widths */
+        --sidebar-width: 300px;
+        --controls-width: 340px;
+
+        /* Email Title Input Width */
+        --email-title-input-width: 280px;
+      }
+
+      /* BEM-like theme classes */
+      .theme--light {
+        --bg-color: #ffffff;
+        --text-color: #000000;
+        --accent-color: #000000;
+
+        --table-head-bg: #f1f1f1;
+        --table-head-text: #000000;
+
+        /* Example: override the default font for light theme */
+        --theme-font: 'Oswald', sans-serif;
+      }
+
+      .theme--dark {
+        --bg-color: #000000;
+        --text-color: #ffffff;
+        --accent-color: #ffffff;
+
+        --table-head-bg: #333333;
+        --table-head-text: #ffffff;
+
+        --theme-font: 'Courier New', monospace;
+      }
+
+      .theme--dark-midnight {
+        --bg-color: #1b1b1b;
+        --text-color: #ffffff;
+        --accent-color: #c0392b;
+
+        --table-head-bg: #2c2c2c;
+        --table-head-text: #f7f7f7;
+
+        --theme-font: 'Arial', sans-serif;
+      }
+
+      .theme--dark-royalblue {
+        --bg-color: #1f2235;
+        --text-color: #ffffff;
+        --accent-color: #3498db;
+
+        --table-head-bg: #2e3162;
+        --table-head-text: #ffffff;
+
+        --theme-font: 'Verdana', sans-serif;
+      }
+
+      .theme--summer {
+        --bg-color: #fffae3;
+        --text-color: #ff5733;
+        --accent-color: #ffbd69;
+
+        --table-head-bg: #fff2c9;
+        --table-head-text: #ff5733;
+
+        --theme-font: 'Trebuchet MS', sans-serif;
+      }
+
+      .theme--winter {
+        --bg-color: #e0f7fa;
+        --text-color: #004d40;
+        --accent-color: #006064;
+
+        --table-head-bg: #b2ebf2;
+        --table-head-text: #004d40;
+
+        --theme-font: 'Tahoma', sans-serif;
+      }
+
+      .theme--autumn {
+        --bg-color: #fff3e0;
+        --text-color: #bf360c;
+        --accent-color: #e64a19;
+
+        --table-head-bg: #ffe0b2;
+        --table-head-text: #bf360c;
+
+        --theme-font: 'Georgia', serif;
+      }
+
+      .theme--spring {
+        --bg-color: #f1f8e9;
+        --text-color: #33691e;
+        --accent-color: #558b2f;
+
+        --table-head-bg: #dcedc8;
+        --table-head-text: #33691e;
+
+        --theme-font: 'Lucida Sans', sans-serif;
+      }
+
+      /**************************************************************
+       * 2) Layout
+       **************************************************************/
+      body {
+        padding: 0;
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        /* Use the variable font for the entire body */
+        font-family: var(--theme-font);
+        background-color: var(--bg-color);
+        color: var(--text-color);
+      }
+
+      #sidebar-container {
+        width: var(--sidebar-width);
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        padding: 20px;
+        overflow-y: auto;
+        box-sizing: border-box;
+        border-right: 5px solid var(--accent-color);
+      }
+
+      #controls-container {
+        width: var(--controls-width);
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        padding: 20px;
+        overflow-y: auto;
+        box-sizing: border-box;
+        border-left: 5px solid var(--accent-color);
+      }
+
+      #main-content-container {
+        flex-grow: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+      }
+
+      h2,
+      h4 {
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+
+      p {
+        font-size: 1.2em;
+        margin-bottom: 10px;
+      }
+
+      /**************************************************************
+       * 3) Form & Button Styles
+       **************************************************************/
+      .form-group label {
+        font-size: 1.2em;
+        font-weight: 700;
+      }
+
+      .form-control {
+        border: 3px solid var(--accent-color);
+        border-radius: 0;
+        font-size: 1.2em;
+        padding: 6px;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+      }
+
+      .btn {
+        border: 3px solid var(--accent-color);
+        border-radius: 0;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        font-weight: 700;
+        font-size: 1.2em;
+        padding: 15px 20px;
+        width: 100%;
+        margin-bottom: 10px;
+      }
+
+      .btn:hover {
+        background-color: var(--accent-color);
+        color: var(--bg-color);
+      }
+
+      /**************************************************************
+       * 4) CSV Drop Area
+       **************************************************************/
+      #csv-drop-area {
+        border: 5px solid var(--accent-color);
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 20px;
+        background-color: var(--bg-color);
+        font-size: 1.2em;
+      }
+
+      #csv-drop-area.hover {
+        background-color: #e2e6ea;
+      }
+
+      /**************************************************************
+       * 5) Special Input Wrappers
+       **************************************************************/
+      .week-input-container {
+        position: relative;
+        max-width: 200px;
+      }
+
+      #week-number-input {
+        /* Remove spinners in some browsers */
+        appearance: none;
+        -moz-appearance: textfield;
+        padding-right: 60px; /* Make room for arrows */
+      }
+
+      .custom-arrows {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .custom-arrows button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .custom-arrows button svg {
+        width: 20px;
+        height: 20px;
+        fill: var(--accent-color);
+      }
+
+      .custom-arrows button:hover svg {
+        fill: var(--text-color);
+      }
+
+      /**************************************************************
+       * 6) Table & Columns Selection
+       **************************************************************/
+      #columns-selector-area h4 {
+        font-weight: 700;
+        margin-bottom: 15px;
+      }
+
+      .form-check-label {
+        font-size: 1.1em;
+        margin-left: 5px;
+      }
+
+      .table {
+        border: 3px solid var(--accent-color);
+        border-radius: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .table th,
+      .table td {
+        border: 2px solid var(--accent-color);
+        padding: 15px;
+      }
+
+      /* Thead background & text color come from theme variables */
+      .table thead th {
+        background-color: var(--table-head-bg);
+        color: var(--table-head-text);
+        font-weight: 700;
+      }
+
+      /**************************************************************
+       * 7) Additional New Elements
+       **************************************************************/
+      #email-title-container {
+        margin-top: 20px;
+      }
+
+      /* Make the email title input a fixed width via CSS variable */
+      #email-title-input {
+        width: var(--email-title-input-width);
+        padding: 10px;
+        font-size: 1.1em;
+        border: 3px solid var(--accent-color);
+        border-radius: 0;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+      }
+
+      #row-and-hours-adjustment-container {
+        border: 3px solid var(--accent-color);
+        padding: 15px;
+        margin-bottom: 20px;
+      }
+
+      #row-and-hours-adjustment-container h4 {
+        margin-bottom: 15px;
+      }
+
+      #move-rows-down-input,
+      #change-hours-input {
+        width: 100%;
+        margin-bottom: 0px;
+      }
+
+      #image-buttons-container {
+        margin-top: 20px;
+      }
+
+      #image-buttons-container .btn {
+        width: 48%;
+        display: inline-block;
+        margin-right: 4%;
+      }
+
+      #image-buttons-container .btn:last-child {
+        margin-right: 0;
+      }
+
+      /* Show week & date range above the table */
+      #table-week-info {
+        font-size: 1.3em;
+        font-weight: 700;
+        margin-bottom: 15px;
+      }
+
+      /**************************************************************
+       * 8) Image Cropping Inputs
+       **************************************************************/
+      #crop-settings-container {
+        margin-top: 20px;
+        border: 3px solid var(--accent-color);
+        padding: 10px;
+      }
+      #crop-settings-container label {
+        display: inline-block;
+        width: 90px;
+        font-weight: 700;
+        margin-right: 10px;
+      }
+      #crop-settings-container input {
+        width: 100px;
+        margin-right: 20px;
+        border: 2px solid var(--accent-color);
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Sidebar -->
+    <div id="sidebar-container" aria-label="Sidebar with CSV upload controls">
+      <h2 class="mb-4">CSV File Viewer</h2>
+
+      <!-- Display current date/time and week info -->
+      <div id="date-time-container" class="mb-3">
+        <p>
+          Today's Date and Time:
+          <br />
+          <span id="current-date-time-text"></span>
+        </p>
+        <p>
+          This Year's Week Number:
+          <span id="current-week-number-text"></span>
+        </p>
+        <!-- Week's Start Date -->
+        <p>
+          Week's Start Date:
+          <br />
+          <span id="week-start-date-text"></span>
+        </p>
+
+        <div class="form-group week-input-container">
+          <label for="week-number-input">Select Week Number:</label>
+          <input
+            type="number"
+            class="form-control"
+            id="week-number-input"
+            min="1"
+            max="53"
+            aria-label="Select Week Number"
+          />
+          <div class="custom-arrows">
+            <button
+              type="button"
+              onclick="increaseOrDecreaseWeek(1)"
+              aria-label="Increase week"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onclick="increaseOrDecreaseWeek(-1)"
+              aria-label="Decrease week"
+            >
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CSV Drop or Select Area -->
+      <div id="csv-drop-area" aria-label="CSV File Upload Area">
+        <p>Drag & Drop CSV File Here</p>
+        <p>or</p>
+        <input
+          type="file"
+          id="csv-file-input"
+          accept=".csv"
+          class="form-control-file"
+          aria-label="Select CSV File"
+          onchange="handleCsvFileSelection(this.files)"
+        />
+      </div>
+
+      <!-- New: Row & Hours Adjustment -->
+      <div
+        id="row-and-hours-adjustment-container"
+        aria-label="Row and Hours Adjustment Section"
+      >
+        <h4>Row & Hours Adjustment</h4>
+        <div class="d-flex align-items-center mb-2">
+          <label for="first-name-input" class="mr-2">First Name:</label>
+          <input
+            type="text"
+            class="form-control"
+            id="first-name-input"
+            value="jennifer"
+            style="max-width: 100px;"
+          />
+        </div>
+
+        <!-- Move X Rows Down -->
+        <div class="d-flex align-items-center mb-2">
+          <div class="form-check">
+            <!-- CHECKED by default -->
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="move-rows-down-checkbox"
+              aria-label="Enable move rows down"
+              checked
+            />
+            <label class="form-check-label" for="move-rows-down-checkbox">
+              Move Rows Down:
+            </label>
+            <input
+              type="number"
+              class="form-control"
+              id="move-rows-down-input"
+              value="2"
+              style="max-width: 50px;"
+              aria-label="Number of rows to move down"
+            />
+          </div>
+        </div>
+
+        <!-- Change Hours to Y -->
+        <div class="d-flex align-items-center">
+          <div class="form-check">
+            <!-- CHECKED by default -->
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="change-hours-checkbox"
+              aria-label="Enable change hours"
+              checked
+            />
+            <label class="form-check-label" for="change-hours-checkbox">
+              Change Hours:
+            </label>
+            <input
+              type="number"
+              class="form-control"
+              id="change-hours-input"
+              value="20"
+              style="max-width: 60px;"
+              aria-label="Hours value"
+            />
+          </div>
+        </div>
+
+        <button
+          class="btn btn-primary mt-3"
+          onclick="applyRowAndHoursChanges()"
+          aria-label="Apply Changes"
+        >
+          Apply Changes
+        </button>
+      </div>
+
+      <!-- Theme Selector -->
+      <div id="theme-selector-container" class="form-group">
+        <label for="theme-selector-dropdown">Select Theme:</label>
+        <select
+          class="form-control"
+          id="theme-selector-dropdown"
+          aria-label="Theme Selector"
+        >
+          <option value="light">Light</option>
+          <option value="dark">Dark (Classic)</option>
+          <option value="dark-midnight">Dark (Midnight)</option>
+          <option value="dark-royalblue">Dark (Royal Blue)</option>
+          <option value="summer">Summer</option>
+          <option value="winter">Winter</option>
+          <option value="autumn">Autumn</option>
+          <option value="spring">Spring</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Controls on the right -->
+    <div id="controls-container" aria-label="Controls for displayed data">
+      <div id="columns-selector-area" style="display: none;">
+        <h4>Select Columns to Display:</h4>
+        <div id="checkboxes-container" class="form-check">
+          <!-- Column checkboxes go here -->
+        </div>
+        <button
+          class="btn btn-primary mt-2"
+          onclick="updateDisplayedTable()"
+          aria-label="Update table columns"
+        >
+          Update Table
+        </button>
+        <button
+          class="btn btn-success mt-2"
+          id="download-csv-button"
+          onclick="downloadCsvFiles()"
+          aria-label="Download CSV files"
+        >
+          Download CSV Files
+        </button>
+
+        <!-- Image Buttons -->
+        <div id="image-buttons-container">
+          <div style="display: flex; justify-content: space-between;">
+            <button
+              class="btn btn-info"
+              onclick="copyTableAsImage()"
+              aria-label="Copy table as image"
+            >
+              Copy Image of Table
+            </button>
+            <button
+              class="btn btn-warning"
+              onclick="downloadTableAsImage()"
+              aria-label="Download table as image"
+            >
+              Download Image of Table
+            </button>
+          </div>
+        </div>
+
+        <!-- Crop Settings for final image -->
+        <div id="crop-settings-container">
+          <h5>Image Crop Settings</h5>
+          <div class="mb-2">
+            <label for="cropWidthInput">Width:</label>
+            <input
+              type="number"
+              id="cropWidthInput"
+              placeholder="e.g. 1000"
+              value="1000"
+            />
+            <label for="cropHeightInput">Height:</label>
+            <input
+              type="number"
+              id="cropHeightInput"
+              placeholder="e.g. 800"
+              value="800"
+            />
+          </div>
+          <small>
+            If your screenshot is smaller than these values, blank space will be
+            added. If it's bigger, we'll clip the extra area.
+          </small>
+        </div>
+      </div>
+
+      <!-- Email Title Field -->
+      <div id="email-title-container">
+        <label for="email-title-input">Email Title:</label>
+        <div class="input-group">
+          <input
+            type="text"
+            class="form-control"
+            id="email-title-input"
+            readonly
+          />
+          <button
+            class="btn btn-secondary"
+            type="button"
+            onclick="copyEmailTitleToClipboard()"
+            title="Copy Email Title"
+            aria-label="Copy Email Title"
+          >
+            Copy Email Title
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content-container" aria-label="Main content area">
+      <!-- We will display the current week and date range here -->
+      <div id="table-week-info"></div>
+
+      <div id="table-container">
+        <!-- Table will be inserted here -->
+      </div>
+    </div>
+
+    <!-- jQuery and Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0/js/bootstrap.min.js"></script>
+
+    <!-- PapaParse for CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+
+    <!-- html2canvas for capturing table as an image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+      /*********************************************************************
+       * Global Variables 
+       *********************************************************************/
+      let csvDataGlobal = null;
+      let csvHeadersGlobal = null;
+      let originalCsvContentGlobal = null;
+
+      // Sunday-Saturday-based week info
+      let currentWeekNumberGlobal = 0;
+      let currentWeekStartDateGlobal = null;
+      let currentWeekEndDateGlobal = null;
+
+      /*********************************************************************
+       * Configurable Image Settings
+       *********************************************************************/
+      const IMAGE_PADDING = 20; // padding around the screenshot
+      const IMAGE_FORMAT = "image/jpeg";
+      const IMAGE_QUALITY = 1.0;
+
+      /*********************************************************************
+       * 1) Initialize Date/Time and Week Info (Sunday-based)
+       *********************************************************************/
+      function initializeDateAndWeek() {
+        const now = new Date();
+        document.getElementById("current-date-time-text").textContent =
+          now.toLocaleString();
+
+        currentWeekStartDateGlobal = getSundayStartOfWeek(now);
+        currentWeekEndDateGlobal = getSaturdayEndOfWeek(currentWeekStartDateGlobal);
+        currentWeekNumberGlobal = getSundayBasedWeekNumber(now);
+
+        document.getElementById("current-week-number-text").textContent =
+          currentWeekNumberGlobal;
+        document.getElementById("week-number-input").value =
+          currentWeekNumberGlobal;
+
+        updateWeekStartDate(currentWeekStartDateGlobal);
+        updateEmailTitle(currentWeekNumberGlobal);
+        updateTableWeekInfo();
+      }
+
+      /**
+       * Returns Sunday for the given date.
+       */
+      function getSundayStartOfWeek(dateObj) {
+        const newDate = new Date(dateObj);
+        const day = newDate.getDay(); // Sunday=0
+        newDate.setDate(newDate.getDate() - day);
+        return newDate;
+      }
+
+      /**
+       * Returns the Saturday that follows the given Sunday.
+       */
+      function getSaturdayEndOfWeek(sundayDate) {
+        const newDate = new Date(sundayDate);
+        newDate.setDate(newDate.getDate() + 6);
+        return newDate;
+      }
+
+      /**
+       * Returns a custom "week number" based on Sunday-Saturday weeks.
+       */
+      function getSundayBasedWeekNumber(dateObj) {
+        // Start of this current Sunday-based week
+        const startOfThisWeek = getSundayStartOfWeek(dateObj);
+
+        // Find the first Sunday of the year
+        const jan1 = new Date(dateObj.getFullYear(), 0, 1);
+        const firstSunday = getSundayStartOfWeek(jan1);
+
+        // We keep adjusting if firstSunday is last year
+        while (firstSunday.getFullYear() < dateObj.getFullYear()) {
+          firstSunday.setDate(firstSunday.getDate() + 7);
+        }
+
+        const diffInMs = startOfThisWeek - firstSunday;
+        const diffInDays = diffInMs / (1000 * 3600 * 24);
+        return Math.floor(diffInDays / 7) + 1;
+      }
+
+      function updateWeekStartDate(sundayDate) {
+        if (!sundayDate) return;
+        const dateOptions = { year: "numeric", month: "long", day: "numeric" };
+        document.getElementById("week-start-date-text").textContent =
+          sundayDate.toLocaleDateString(undefined, dateOptions);
+      }
+
+      function updateEmailTitle(weekNum) {
+        const newEmailTitle = "highfillmart hours - week " + weekNum;
+        document.getElementById("email-title-input").value = newEmailTitle;
+      }
+
+      function updateTableWeekInfo() {
+        const infoElem = document.getElementById("table-week-info");
+        const dateOptions = { year: "numeric", month: "long", day: "numeric" };
+
+        if (currentWeekStartDateGlobal && currentWeekEndDateGlobal) {
+          const startStr = currentWeekStartDateGlobal.toLocaleDateString(
+            undefined,
+            dateOptions
+          );
+          const endStr = currentWeekEndDateGlobal.toLocaleDateString(
+            undefined,
+            dateOptions
+          );
+          infoElem.textContent = `Week ${currentWeekNumberGlobal} (${startStr} - ${endStr})`;
+        } else {
+          infoElem.textContent = "";
+        }
+      }
+
+      // Listen to manual changes in the week number field
+      document
+        .getElementById("week-number-input")
+        .addEventListener("input", function () {
+          const typedWeekNum = parseInt(this.value, 10);
+          if (typedWeekNum >= 1 && typedWeekNum <= 53) {
+            currentWeekNumberGlobal = typedWeekNum;
+
+            // For a "quick" approach, let's use Jan 1 + (typedWeekNum - 1)*7 => Sunday
+            const year = new Date().getFullYear();
+            const approxDate = new Date(year, 0, 1 + (typedWeekNum - 1) * 7);
+            currentWeekStartDateGlobal = getSundayStartOfWeek(approxDate);
+            currentWeekEndDateGlobal = getSaturdayEndOfWeek(
+              currentWeekStartDateGlobal
+            );
+
+            document.getElementById("current-week-number-text").textContent =
+              typedWeekNum;
+            updateWeekStartDate(currentWeekStartDateGlobal);
+            updateEmailTitle(typedWeekNum);
+            updateTableWeekInfo();
+          }
+        });
+
+      function increaseOrDecreaseWeek(amount) {
+        const weekNumberField = document.getElementById("week-number-input");
+        let newValue = parseInt(weekNumberField.value, 10) + amount;
+        if (newValue >= 1 && newValue <= 53) {
+          weekNumberField.value = newValue;
+          currentWeekNumberGlobal = newValue;
+
+          // Recompute reference date
+          const year = new Date().getFullYear();
+          const approxDate = new Date(year, 0, 1 + (newValue - 1) * 7);
+          currentWeekStartDateGlobal = getSundayStartOfWeek(approxDate);
+          currentWeekEndDateGlobal = getSaturdayEndOfWeek(
+            currentWeekStartDateGlobal
+          );
+
+          document.getElementById("current-week-number-text").textContent =
+            newValue;
+          updateWeekStartDate(currentWeekStartDateGlobal);
+          updateEmailTitle(newValue);
+          updateTableWeekInfo();
+        }
+      }
+
+      /*********************************************************************
+       * 2) File Drag-and-Drop Handling for CSV
+       *********************************************************************/
+      const csvDropAreaElement = document.getElementById("csv-drop-area");
+
+      function handlePreventDefaultEvent(event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+
+      function highlightCsvDropArea() {
+        csvDropAreaElement.classList.add("hover");
+      }
+
+      function removeCsvDropAreaHighlight() {
+        csvDropAreaElement.classList.remove("hover");
+      }
+
+      ["dragenter", "dragover"].forEach((evtType) => {
+        csvDropAreaElement.addEventListener(evtType, handlePreventDefaultEvent, false);
+        csvDropAreaElement.addEventListener(evtType, highlightCsvDropArea, false);
+      });
+      ["dragleave", "drop"].forEach((evtType) => {
+        csvDropAreaElement.addEventListener(evtType, handlePreventDefaultEvent, false);
+        csvDropAreaElement.addEventListener(evtType, removeCsvDropAreaHighlight, false);
+      });
+
+      csvDropAreaElement.addEventListener("drop", handleCsvDrop, false);
+
+      function handleCsvDrop(event) {
+        const droppedFiles = event.dataTransfer.files;
+        handleCsvFileSelection(droppedFiles);
+      }
+
+      /*********************************************************************
+       * 3) CSV Parsing, Display, and Column Selection
+       *********************************************************************/
+      function handleCsvFileSelection(files) {
+        if (!files || files.length === 0) return;
+        const pickedFile = files[0];
+
+        if (!pickedFile.name.endsWith(".csv")) {
+          alert("Please upload a valid CSV file.");
+          return;
+        }
+
+        const fileReader = new FileReader();
+        fileReader.onload = function (e) {
+          originalCsvContentGlobal = e.target.result;
+          Papa.parse(originalCsvContentGlobal, {
+            header: true,
+            skipEmptyLines: true,
+            complete: function (results) {
+              csvDataGlobal = results.data;
+              csvHeadersGlobal = results.meta.fields;
+              buildColumnCheckboxes(csvHeadersGlobal);
+
+              // By default, display certain columns
+              const defaultColumns = ["First name", "Last name", "Total paid hours"];
+              createCsvTable(csvDataGlobal, defaultColumns);
+
+              document.getElementById("columns-selector-area").style.display = "block";
+            },
+          });
+        };
+        fileReader.readAsText(pickedFile);
+      }
+
+      function buildColumnCheckboxes(headerArray) {
+        const checkboxesContainerElement = document.getElementById("checkboxes-container");
+        checkboxesContainerElement.innerHTML = "";
+
+        headerArray.forEach((colHeader) => {
+          const checkboxContainer = document.createElement("div");
+          checkboxContainer.className = "form-check";
+
+          const defaultChecked = ["First name", "Last name", "Total paid hours"].includes(
+            colHeader
+          );
+
+          checkboxContainer.innerHTML = `
+            <input 
+              class="form-check-input" 
+              type="checkbox" 
+              value="${colHeader}"
+              id="checkbox-${colHeader}" 
+              ${defaultChecked ? "checked" : ""}
+            >
+            <label 
+              class="form-check-label" 
+              for="checkbox-${colHeader}"
+            >
+              ${colHeader}
+            </label>`;
+
+          checkboxesContainerElement.appendChild(checkboxContainer);
+        });
+      }
+
+      function updateDisplayedTable() {
+        if (!csvHeadersGlobal || !csvDataGlobal) return;
+
+        const selectedColumns = [];
+        csvHeadersGlobal.forEach((header) => {
+          const checkboxElem = document.getElementById("checkbox-" + header);
+          if (checkboxElem && checkboxElem.checked) {
+            selectedColumns.push(header);
+          }
+        });
+        createCsvTable(csvDataGlobal, selectedColumns);
+      }
+
+      function createCsvTable(dataArray, columnsArray) {
+        const tableContainerElement = document.getElementById("table-container");
+        tableContainerElement.innerHTML = "";
+
+        if (columnsArray.length === 0) {
+          tableContainerElement.innerHTML =
+            "<p>No columns selected. Please select at least one column.</p>";
+          return;
+        }
+
+        const newTable = document.createElement("table");
+        newTable.className = "table table-striped";
+
+        // Create Table Head
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        columnsArray.forEach((col) => {
+          const th = document.createElement("th");
+          th.textContent = col;
+          headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        newTable.appendChild(thead);
+
+        // Create Table Body
+        const tbody = document.createElement("tbody");
+        dataArray.forEach((rowData) => {
+          const tr = document.createElement("tr");
+          columnsArray.forEach((col) => {
+            const td = document.createElement("td");
+            td.textContent = rowData[col] || "";
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        newTable.appendChild(tbody);
+
+        tableContainerElement.appendChild(newTable);
+      }
+
+      /*********************************************************************
+       * 4) Adjust Rows & Hours
+       *********************************************************************/
+      function applyRowAndHoursChanges() {
+        if (!csvDataGlobal || !csvHeadersGlobal) {
+          alert("Please load a CSV first.");
+          return;
+        }
+
+        const userFirstName = document.getElementById("first-name-input").value.trim();
+        const isMoveRowsDownChecked = document.getElementById("move-rows-down-checkbox").checked;
+        const rowsToMoveDown = parseInt(
+          document.getElementById("move-rows-down-input").value,
+          10
+        );
+
+        const isChangeHoursChecked = document.getElementById("change-hours-checkbox").checked;
+        const hoursToChange = parseInt(
+          document.getElementById("change-hours-input").value,
+          10
+        );
+
+        // Find the first row matching the typed first name
+        const targetRowIndex = csvDataGlobal.findIndex(
+          (row) =>
+            row["First name"] &&
+            row["First name"].toLowerCase() === userFirstName.toLowerCase()
+        );
+
+        if (targetRowIndex === -1) {
+          alert("No row found with First name = " + userFirstName);
+          return;
+        }
+
+        if (isChangeHoursChecked) {
+          csvDataGlobal[targetRowIndex]["Total paid hours"] = hoursToChange;
+        }
+
+        if (isMoveRowsDownChecked && rowsToMoveDown > 0) {
+          const [rowToMove] = csvDataGlobal.splice(targetRowIndex, 1);
+          let newIndex = Math.min(
+            targetRowIndex + rowsToMoveDown,
+            csvDataGlobal.length
+          );
+          csvDataGlobal.splice(newIndex, 0, rowToMove);
+        }
+
+        updateDisplayedTable();
+        alert("Changes applied!");
+      }
+
+      /*********************************************************************
+       * 5) Download Original & Modified CSV
+       *********************************************************************/
+      function downloadCsvFiles() {
+        if (!csvDataGlobal || !csvHeadersGlobal) {
+          alert("No CSV data available. Please upload a file first.");
+          return;
+        }
+
+        const selectedColumns = [];
+        csvHeadersGlobal.forEach((hdr) => {
+          const chk = document.getElementById("checkbox-" + hdr);
+          if (chk && chk.checked) {
+            selectedColumns.push(hdr);
+          }
+        });
+
+        if (selectedColumns.length === 0) {
+          alert("Please select at least one column to download.");
+          return;
+        }
+
+        const currentWeekValue =
+          document.getElementById("week-number-input").value ||
+          document.getElementById("current-week-number-text").textContent;
+
+        const subsetDataArray = csvDataGlobal.map((row) => {
+          const newRowObj = {};
+          selectedColumns.forEach((col) => {
+            newRowObj[col] = row[col];
+          });
+          return newRowObj;
+        });
+
+        const modifiedCsvString = Papa.unparse(subsetDataArray);
+        const originalFileName = `week_${currentWeekValue}-original.csv`;
+        const modifiedFileName = `week_${currentWeekValue}-modified.csv`;
+
+        // Original CSV
+        const originalBlob = new Blob([originalCsvContentGlobal], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const originalBlobUrl = URL.createObjectURL(originalBlob);
+        const originalLink = document.createElement("a");
+        originalLink.href = originalBlobUrl;
+        originalLink.setAttribute("download", originalFileName);
+        document.body.appendChild(originalLink);
+        originalLink.click();
+        document.body.removeChild(originalLink);
+
+        // Modified CSV
+        const modifiedBlob = new Blob([modifiedCsvString], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const modifiedBlobUrl = URL.createObjectURL(modifiedBlob);
+        const modifiedLink = document.createElement("a");
+        modifiedLink.href = modifiedBlobUrl;
+        modifiedLink.setAttribute("download", modifiedFileName);
+        document.body.appendChild(modifiedLink);
+        modifiedLink.click();
+        document.body.removeChild(modifiedLink);
+      }
+
+      /*********************************************************************
+       * 6) Copy or Download Table as Image (with Cropping)
+       *********************************************************************/
+      /**
+       * Copies the entire main content (week info + table) as an image.
+       * Uses user-provided crop width/height to clip or pad the result.
+       */
+      function copyTableAsImage() {
+        const mainContentElem = document.getElementById("main-content-container");
+        const backgroundColor = getComputedStyle(document.body).getPropertyValue(
+          "--bg-color"
+        ).trim();
+
+        const cropWidth = parseInt(
+          document.getElementById("cropWidthInput").value,
+          10
+        );
+        const cropHeight = parseInt(
+          document.getElementById("cropHeightInput").value,
+          10
+        );
+
+        html2canvas(mainContentElem, {
+          backgroundColor: backgroundColor,
+        }).then((originalCanvas) => {
+          const finalCanvas = cropOrPadCanvas(
+            originalCanvas,
+            cropWidth,
+            cropHeight,
+            backgroundColor
+          );
+
+          finalCanvas.toBlob((blob) => {
+            const clipboardItem = new ClipboardItem({ "image/png": blob });
+            navigator.clipboard.write([clipboardItem]).then(
+              () => alert("Table image (with week info) copied to clipboard!"),
+              (err) => alert("Failed to copy image: " + err)
+            );
+          });
+        });
+      }
+
+      /**
+       * Downloads the entire main content (week info + table) as an image file,
+       * with user-defined width/height cropping.
+       */
+      function downloadTableAsImage() {
+        const mainContentElem = document.getElementById("main-content-container");
+        const backgroundColor = getComputedStyle(document.body).getPropertyValue(
+          "--bg-color"
+        ).trim();
+
+        const cropWidth = parseInt(
+          document.getElementById("cropWidthInput").value,
+          10
+        );
+        const cropHeight = parseInt(
+          document.getElementById("cropHeightInput").value,
+          10
+        );
+
+        html2canvas(mainContentElem, {
+          backgroundColor: backgroundColor,
+        }).then((originalCanvas) => {
+          const finalCanvas = cropOrPadCanvas(
+            originalCanvas,
+            cropWidth,
+            cropHeight,
+            backgroundColor
+          );
+
+          const weekNumberVal =
+            document.getElementById("week-number-input").value ||
+            document.getElementById("current-week-number-text").textContent;
+
+          finalCanvas.toBlob(
+            (blob) => {
+              const downloadLink = document.createElement("a");
+              downloadLink.download = `week_${weekNumberVal}-table_image.jpg`;
+              downloadLink.href = URL.createObjectURL(blob);
+              document.body.appendChild(downloadLink);
+              downloadLink.click();
+              document.body.removeChild(downloadLink);
+            },
+            IMAGE_FORMAT,
+            IMAGE_QUALITY
+          );
+        });
+      }
+
+      /**
+       * Crops or pads the original canvas to a given width/height,
+       * placing the result on a new canvas.
+       * @param {HTMLCanvasElement} sourceCanvas - The original full screenshot
+       * @param {number} targetWidth
+       * @param {number} targetHeight
+       * @param {string} fillColor
+       * @returns {HTMLCanvasElement} A new canvas with the requested width/height
+       */
+      function cropOrPadCanvas(sourceCanvas, targetWidth, targetHeight, fillColor) {
+        const finalCanvas = document.createElement("canvas");
+        finalCanvas.width = targetWidth;
+        finalCanvas.height = targetHeight;
+
+        const ctx = finalCanvas.getContext("2d");
+
+        // Fill background with theme color
+        ctx.fillStyle = fillColor;
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+
+        // Determine how much to draw from the source
+        // We'll clip if the source is bigger, or pad if it's smaller
+        const drawWidth = Math.min(sourceCanvas.width, targetWidth);
+        const drawHeight = Math.min(sourceCanvas.height, targetHeight);
+
+        // We can draw it at 0,0 to anchor top-left
+        ctx.drawImage(
+          sourceCanvas,
+          /* source x,y */ 0,
+          0,
+          /* source w,h */ drawWidth,
+          drawHeight,
+          /* dest x,y */ 0,
+          0,
+          /* dest w,h */ drawWidth,
+          drawHeight
+        );
+
+        return finalCanvas;
+      }
+
+      /*********************************************************************
+       * 7) Theme Handling
+       *********************************************************************/
+      function applySelectedTheme(themeName) {
+        document.body.classList.remove(
+          "theme--light",
+          "theme--dark",
+          "theme--dark-midnight",
+          "theme--dark-royalblue",
+          "theme--summer",
+          "theme--winter",
+          "theme--autumn",
+          "theme--spring"
+        );
+        document.body.classList.add("theme--" + themeName);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // Initialize date/time and custom Sunday-Saturday week
+        initializeDateAndWeek();
+
+        // Load saved theme or default to 'light'
+        const savedThemeName = localStorage.getItem("selectedTheme") || "light";
+        applySelectedTheme(savedThemeName);
+        document.getElementById("theme-selector-dropdown").value = savedThemeName;
+      });
+
+      document
+        .getElementById("theme-selector-dropdown")
+        .addEventListener("change", function () {
+          const newTheme = this.value;
+          applySelectedTheme(newTheme);
+          localStorage.setItem("selectedTheme", newTheme);
+        });
+
+      /*********************************************************************
+       * 8) Copy Email Title to Clipboard
+       *********************************************************************/
+      function copyEmailTitleToClipboard() {
+        const emailTitleElem = document.getElementById("email-title-input");
+        emailTitleElem.select();
+        emailTitleElem.setSelectionRange(0, 99999); // For mobile
+        navigator.clipboard.writeText(emailTitleElem.value).then(
+          () => {
+            /* success message if needed */
+          },
+          (err) => {
+            alert("Failed to copy email title.");
+          }
+        );
+      }
+    </script>
+  </body>
+</html>

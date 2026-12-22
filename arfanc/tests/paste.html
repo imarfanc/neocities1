@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  
+  <!-- Example Google Font (Optional) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" />
+
+  <!-- Custom TailwindCSS styles -->
+  <style type="text/tailwindcss">
+    @theme {
+      /* Example custom CSS variables */
+      --color-accent: #4c51bf;
+      --color-background: #f7fafc;
+    }
+
+    @layer base {
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--color-background);
+      }
+    }
+
+    @layer utilities {
+      .glass-panel {
+        @apply bg-white/30 backdrop-blur-md shadow-md rounded-md p-4;
+      }
+
+      .content-spacing {
+        @apply mb-4;
+      }
+    }
+  </style>
+
+  <title>Snippet Saver App</title>
+</head>
+<body class="p-4 text-gray-800">
+  
+  <!-- App Container -->
+  <div id="appContainer" class="max-w-5xl mx-auto space-y-8">
+    
+    <!-- Title / Header Section -->
+    <header id="headerSection" class="text-center">
+      <h1 id="mainTitle" class="text-2xl md:text-3xl font-bold">
+        Snippet Saver
+      </h1>
+      <p id="mainSubtitle" class="mt-2 text-sm md:text-base text-gray-500">
+        A simple way to save, copy, and organize text snippets!
+      </p>
+    </header>
+    
+    <!-- Board Selection & New Snippet Form -->
+    <section id="topControlsSection" class="glass-panel">
+      <div class="content-spacing flex flex-wrap gap-4 items-center">
+        <!-- Board Selector -->
+        <label for="boardSelector" class="font-semibold text-sm md:text-base">
+          Choose Board:
+        </label>
+        <select 
+          id="boardSelector" 
+          aria-label="Board Selector" 
+          class="border rounded p-2"
+        >
+          <!-- Boards will be populated by JS -->
+        </select>
+
+        <!-- Add New Board Button -->
+        <button 
+          id="addNewBoardButton" 
+          aria-label="Add New Board Button"
+          class="bg-blue-500 hover:bg-blue-600 text-white text-sm py-2 px-4 rounded"
+        >
+          + New Board
+        </button>
+
+        <!-- New Board Name Input (Hidden by default; toggled via JS) -->
+        <div id="newBoardContainer" class="hidden flex items-center gap-2">
+          <input 
+            id="newBoardNameInput" 
+            class="border p-2 rounded text-sm"
+            type="text" 
+            placeholder="Enter new board name"
+            aria-label="New Board Name Input"
+          />
+          <button 
+            id="saveNewBoardButton"
+            aria-label="Save New Board Name Button"
+            class="bg-green-500 hover:bg-green-600 text-white text-sm py-2 px-4 rounded"
+          >
+            Save Board
+          </button>
+        </div>
+      </div>
+
+      <hr class="my-4" />
+
+      <!-- New Snippet Form -->
+      <div id="newSnippetFormWrapper" class="flex flex-col gap-4 md:flex-row md:items-center">
+        <!-- Snippet Name -->
+        <div class="flex flex-col w-full md:w-1/3">
+          <label for="snippetNameInput" class="font-semibold text-sm md:text-base">Name:</label>
+          <input 
+            id="snippetNameInput"
+            aria-label="Snippet Name Input"
+            class="border p-2 rounded text-sm"
+            type="text" 
+            placeholder="Enter snippet name"
+          />
+        </div>
+
+        <!-- Snippet Header Image URL -->
+        <div class="flex flex-col w-full md:w-1/3">
+          <label for="snippetHeaderImageInput" class="font-semibold text-sm md:text-base">
+            Header Image URL:
+          </label>
+          <input 
+            id="snippetHeaderImageInput"
+            aria-label="Snippet Header Image Input"
+            class="border p-2 rounded text-sm"
+            type="text" 
+            placeholder="https://example.com/image.jpg"
+          />
+        </div>
+
+        <!-- Snippet Text -->
+        <div class="flex flex-col w-full md:w-1/3">
+          <label for="snippetTextInput" class="font-semibold text-sm md:text-base">
+            Snippet Text:
+          </label>
+          <input 
+            id="snippetTextInput"
+            aria-label="Snippet Text Input"
+            class="border p-2 rounded text-sm"
+            type="text" 
+            placeholder="Enter snippet text"
+          />
+        </div>
+
+        <!-- Add Snippet Button -->
+        <button 
+          id="addSnippetButton"
+          aria-label="Add Snippet Button"
+          class="bg-indigo-500 hover:bg-indigo-600 text-white text-sm py-2 px-4 rounded self-end md:self-center"
+        >
+          Add Snippet
+        </button>
+      </div>
+    </section>
+
+    <!-- Snippet Cards Display Section -->
+    <section id="snippetCardsSection" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Snippet cards will be populated by JavaScript -->
+    </section>
+    
+  </div>
+
+  <!-- Main Script -->
+  <script>
+    /*
+      Beginner-friendly variable names and function names.
+    */
+
+    // Local Storage Key
+    const STORAGE_KEY_SNIPPETS = 'snippetSaverAppSnippets';
+    const STORAGE_KEY_BOARDS   = 'snippetSaverAppBoards';
+
+    // DOM Element References
+    const boardSelectorElement       = document.getElementById('boardSelector');
+    const snippetCardsSectionElement = document.getElementById('snippetCardsSection');
+    const snippetNameInputElement    = document.getElementById('snippetNameInput');
+    const snippetHeaderImageElement  = document.getElementById('snippetHeaderImageInput');
+    const snippetTextInputElement    = document.getElementById('snippetTextInput');
+    const addSnippetButtonElement    = document.getElementById('addSnippetButton');
+    
+    const addNewBoardButtonElement   = document.getElementById('addNewBoardButton');
+    const newBoardContainerElement   = document.getElementById('newBoardContainer');
+    const newBoardNameInputElement   = document.getElementById('newBoardNameInput');
+    const saveNewBoardButtonElement  = document.getElementById('saveNewBoardButton');
+
+    // Application State
+    let snippetsArray = [];
+    let boardsArray   = [];
+
+    // Load data from localStorage on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStoredData();
+      populateBoardSelector();
+      displaySnippets();
+    });
+
+    // Event Listeners
+    addSnippetButtonElement.addEventListener('click', handleAddSnippet);
+    addNewBoardButtonElement.addEventListener('click', toggleNewBoardFields);
+    saveNewBoardButtonElement.addEventListener('click', handleSaveNewBoard);
+    boardSelectorElement.addEventListener('change', displaySnippets);
+
+    /*
+      Function: loadStoredData()
+      Purpose: Load snippet and board data from localStorage.
+    */
+    function loadStoredData() {
+      const storedSnippets = localStorage.getItem(STORAGE_KEY_SNIPPETS);
+      const storedBoards   = localStorage.getItem(STORAGE_KEY_BOARDS);
+
+      if (storedSnippets) {
+        snippetsArray = JSON.parse(storedSnippets);
+      }
+
+      if (storedBoards) {
+        boardsArray = JSON.parse(storedBoards);
+      }
+
+      // Ensure at least one default board exists
+      if (boardsArray.length === 0) {
+        boardsArray.push('Default Board');
+      }
+    }
+
+    /*
+      Function: saveDataToLocalStorage()
+      Purpose: Save snippet and board data to localStorage.
+    */
+    function saveDataToLocalStorage() {
+      localStorage.setItem(STORAGE_KEY_SNIPPETS, JSON.stringify(snippetsArray));
+      localStorage.setItem(STORAGE_KEY_BOARDS, JSON.stringify(boardsArray));
+    }
+
+    /*
+      Function: populateBoardSelector()
+      Purpose: Populate the board dropdown with boards from boardsArray.
+    */
+    function populateBoardSelector() {
+      // Clear existing options
+      boardSelectorElement.innerHTML = '';
+
+      boardsArray.forEach((boardName, index) => {
+        const optionEl = document.createElement('option');
+        optionEl.value = boardName;
+        optionEl.textContent = boardName;
+        boardSelectorElement.appendChild(optionEl);
+      });
+    }
+
+    /*
+      Function: handleAddSnippet()
+      Purpose: Create a new snippet based on form inputs, then refresh display.
+    */
+    function handleAddSnippet() {
+      const snippetName        = snippetNameInputElement.value.trim();
+      const snippetHeaderImage = snippetHeaderImageElement.value.trim();
+      const snippetText        = snippetTextInputElement.value.trim();
+      const snippetBoard       = boardSelectorElement.value || 'Default Board';
+
+      if (!snippetName || !snippetText) {
+        alert('Please provide at least a Snippet Name and Snippet Text.');
+        return;
+      }
+
+      const newSnippet = {
+        snippetId: Date.now(),
+        snippetName: snippetName,
+        snippetHeaderImage: snippetHeaderImage,
+        snippetText: snippetText,
+        snippetBoard: snippetBoard,
+        createdTime: new Date().toISOString(),
+        modifiedTime: new Date().toISOString()
+      };
+
+      // Add to array and persist
+      snippetsArray.push(newSnippet);
+      saveDataToLocalStorage();
+
+      // Clear input fields
+      snippetNameInputElement.value = '';
+      snippetHeaderImageElement.value = '';
+      snippetTextInputElement.value = '';
+
+      // Refresh snippet list
+      displaySnippets();
+    }
+
+    /*
+      Function: displaySnippets()
+      Purpose: Display all snippets for the currently selected board.
+    */
+    function displaySnippets() {
+      snippetCardsSectionElement.innerHTML = '';
+      const currentBoard = boardSelectorElement.value;
+
+      // Filter by board
+      const filteredSnippets = snippetsArray.filter(sn => {
+        return sn.snippetBoard === currentBoard;
+      });
+
+      // Create snippet cards
+      filteredSnippets.forEach(snippet => {
+        const cardDiv = document.createElement('div');
+        cardDiv.id = `snippetCard_${snippet.snippetId}`;
+        cardDiv.className = 'glass-panel flex flex-col gap-2';
+
+        // Header Image (if any)
+        if (snippet.snippetHeaderImage) {
+          const headerImg = document.createElement('img');
+          headerImg.id = `snippetHeaderImage_${snippet.snippetId}`;
+          headerImg.src = snippet.snippetHeaderImage;
+          headerImg.alt = snippet.snippetName;
+          headerImg.className = 'w-full h-32 object-cover rounded';
+          cardDiv.appendChild(headerImg);
+        }
+
+        // Snippet Name
+        const nameEl = document.createElement('h2');
+        nameEl.id = `snippetName_${snippet.snippetId}`;
+        nameEl.className = 'text-lg font-semibold';
+        nameEl.textContent = snippet.snippetName;
+        cardDiv.appendChild(nameEl);
+
+        // Snippet Text
+        const textEl = document.createElement('p');
+        textEl.id = `snippetText_${snippet.snippetId}`;
+        textEl.className = 'text-sm';
+        textEl.textContent = snippet.snippetText;
+        cardDiv.appendChild(textEl);
+
+        // Timestamp Info
+        const timestampEl = document.createElement('span');
+        timestampEl.id = `snippetTimestamp_${snippet.snippetId}`;
+        timestampEl.className = 'text-xs text-gray-500';
+        timestampEl.textContent = `Created: ${new Date(snippet.createdTime).toLocaleString()} | Modified: ${new Date(snippet.modifiedTime).toLocaleString()}`;
+        cardDiv.appendChild(timestampEl);
+
+        // Action Buttons Container
+        const actionButtonContainer = document.createElement('div');
+        actionButtonContainer.className = 'flex gap-2 mt-2';
+
+        // Copy Button
+        const copyButton = document.createElement('button');
+        copyButton.id = `copyButton_${snippet.snippetId}`;
+        copyButton.setAttribute('aria-label', 'Copy Snippet Text Button');
+        copyButton.className = 'bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm';
+        copyButton.textContent = 'Copy';
+        copyButton.addEventListener('click', () => copySnippetText(snippet.snippetText));
+        actionButtonContainer.appendChild(copyButton);
+
+        // Delete Button
+        const deleteButton = document.createElement('button');
+        deleteButton.id = `deleteButton_${snippet.snippetId}`;
+        deleteButton.setAttribute('aria-label', 'Delete Snippet Button');
+        deleteButton.className = 'bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm';
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', () => deleteSnippet(snippet.snippetId));
+        actionButtonContainer.appendChild(deleteButton);
+
+        cardDiv.appendChild(actionButtonContainer);
+
+        snippetCardsSectionElement.appendChild(cardDiv);
+      });
+    }
+
+    /*
+      Function: copySnippetText(text)
+      Purpose: Copy snippet text to clipboard.
+    */
+    function copySnippetText(text) {
+      navigator.clipboard.writeText(text)
+        .then(() => {
+          alert('Snippet text copied to clipboard!');
+        })
+        .catch(err => {
+          console.error('Failed to copy text:', err);
+        });
+    }
+
+    /*
+      Function: deleteSnippet(snippetId)
+      Purpose: Remove snippet from array and update UI.
+    */
+    function deleteSnippet(snippetId) {
+      if (!confirm('Are you sure you want to delete this snippet?')) return;
+      snippetsArray = snippetsArray.filter(sn => sn.snippetId !== snippetId);
+      saveDataToLocalStorage();
+      displaySnippets();
+    }
+
+    /*
+      Function: toggleNewBoardFields()
+      Purpose: Show/hide the new board name input & button.
+    */
+    function toggleNewBoardFields() {
+      newBoardContainerElement.classList.toggle('hidden');
+      // Clear the input whenever toggled
+      newBoardNameInputElement.value = '';
+    }
+
+    /*
+      Function: handleSaveNewBoard()
+      Purpose: Create a new board, save, and refresh the selector.
+    */
+    function handleSaveNewBoard() {
+      const newBoardName = newBoardNameInputElement.value.trim();
+      if (!newBoardName) {
+        alert('Please enter a valid board name.');
+        return;
+      }
+
+      // Prevent duplicates
+      if (boardsArray.includes(newBoardName)) {
+        alert('This board name already exists.');
+        return;
+      }
+
+      boardsArray.push(newBoardName);
+      saveDataToLocalStorage();
+      populateBoardSelector();
+      boardSelectorElement.value = newBoardName;
+      displaySnippets();
+      toggleNewBoardFields();
+    }
+  </script>
+</body>
+</html>

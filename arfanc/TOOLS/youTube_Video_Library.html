@@ -1,0 +1,1627 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>YouTube Library (Expanded)</title>
+
+        <!--
+          ****************************************************************************************************
+          * CONTENT SECURITY POLICY (includes frame-src for YouTube embeds)
+          ****************************************************************************************************
+        -->
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="
+    default-src 'self';
+    connect-src 'self' data: blob: https://www.googleapis.com;
+    style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+    script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+    img-src 'self' data: https://*.ytimg.com https://*.youtube.com https://companieslogo.com;
+    font-src 'self' https://cdn.jsdelivr.net;
+    frame-src 'self' https://www.youtube.com;
+  "
+        />
+
+        <!-- Prevent FOUC -->
+        <style>
+            body {
+                visibility: hidden;
+            }
+        </style>
+
+        <!-- Favicon (Inline base64) -->
+        <link
+            rel="icon"
+            type="image/png"
+            href="https://companieslogo.com/img/orig/MSTR-f353cb0d.png"
+        />
+
+        <!-- Bootstrap 5 CSS from CDN for styling -->
+        <link
+            rel="preload"
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            as="style"
+            onload="this.onload=null;this.rel='stylesheet'"
+        />
+
+        <style>
+            /* Dark Mode */
+            body.dark-mode {
+                background-color: #121212 !important;
+                color: #ddd !important;
+            }
+            body.dark-mode .navbar {
+                background-color: #222 !important;
+            }
+            body.dark-mode .card {
+                background-color: #333 !important;
+                color: #fff !important;
+            }
+            body.dark-mode .form-check-label {
+                color: #fff !important;
+            }
+            body.dark-mode .overlay-content {
+                background-color: #444;
+                color: #fff;
+            }
+            body.dark-mode .text-muted,
+            body.dark-mode .text-secondary {
+                color: #bbb !important;
+            }
+            /* End Dark Mode */
+
+            /* Overlay (Settings) */
+            .overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                display: none;
+                justify-content: center;
+                align-items: center;
+                z-index: 2000;
+            }
+            .overlay.active {
+                display: flex;
+            }
+            .overlay-content {
+                background: #fff;
+                border-radius: 0.5rem;
+                padding: 1.25rem;
+                width: 31.25rem; /* ~500px */
+                position: relative;
+                text-align: left;
+            }
+            .btn-close-settings {
+                position: absolute;
+                top: 0.625rem; /* 10px */
+                right: 0.625rem; /* 10px */
+            }
+            .settings-divider {
+                border-top: 1px solid #dee2e6;
+                margin: 1.5rem 0;
+            }
+            body.dark-mode .settings-divider {
+                border-color: #444;
+            }
+
+            /* Tiny drop area in the navbar */
+            #divTinyDropArea {
+                border: 0.1rem dashed #ccc; /* 2px => 0.125rem */
+                border-radius: 0.375rem; /* ~6px */
+                width: 8rem; /* 60px */
+                height: 2rem;
+                margin-left: 1rem; /* 15px */
+                margin-right: 1rem; /* 10px */
+                text-align: center;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: default;
+                transition: background 0.2s;
+            }
+            #divTinyDropArea.dragover {
+                background: #f8f9fa;
+            }
+            body.dark-mode #divTinyDropArea {
+                border-color: #666;
+                color: #bbb;
+            }
+            body.dark-mode #divTinyDropArea.dragover {
+                background: #333;
+            }
+
+            /* Fix thumbnail ratio (16:9) */
+            .thumb-container {
+                position: relative;
+                width: 100%;
+                padding-top: 56.25%; /* 16:9 ratio */
+                overflow: hidden;
+            }
+            .thumb-container img {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover; /* ensure the image fills the container */
+            }
+            .thumbnail-only .thumb-container {
+                cursor: pointer;
+                transition: opacity 0.2s;
+            }
+            .thumbnail-only .thumb-container:hover {
+                opacity: 0.85;
+            }
+
+            /* Thumbnail-only view styling */
+            .thumbnail-only .card-body {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.5rem;
+                text-align: center;
+                padding-top: 0.25rem !important;
+                padding-bottom: 0.5rem !important;
+            }
+            .thumbnail-only h5,
+            .thumbnail-only p,
+            .thumbnail-only .btn,
+            .thumbnail-only .form-check,
+            .thumbnail-only .form-select,
+            .thumbnail-only .category-row {
+                display: none !important;
+            }
+            .thumbnail-only .title-in-thumb {
+                display: block !important;
+                font-size: 0.9rem;
+                margin: 0 !important;
+            }
+
+            #pDescriptionFull {
+                white-space: pre-wrap;
+                word-break: break-word;
+            }
+        </style>
+    </head>
+    <body class="bg-light" id="bodyMain">
+        <!-- Navbar -->
+        <nav id="navMain" class="navbar navbar-dark bg-dark px-3">
+            <a class="navbar-brand" href="#" id="aBrandName">YouTube Library</a>
+
+            <div class="d-flex align-items-center" id="divNavbarButtons">
+                <!-- Tiny drop area (Paste/Drop) -->
+                <div id="divTinyDropArea" title="Drop a YouTube URL"></div>
+                <small id="smallDropLabel">drop URL</small>
+
+                <!-- Dark Mode Toggle -->
+                <button
+                    id="buttonToggleDarkMode"
+                    class="btn btn-sm btn-secondary me-2"
+                    title="Toggle Dark Mode"
+                >
+                    <span class="bi bi-moon"></span> Dark
+                </button>
+
+                <!-- Import/Export Buttons -->
+                <button
+                    id="buttonImportLibrary"
+                    class="btn btn-sm btn-outline-secondary me-2"
+                    title="Import Library"
+                >
+                    <span class="bi bi-upload"></span>
+                </button>
+                <input
+                    id="inputFileImport"
+                    type="file"
+                    accept=".json"
+                    style="display: none"
+                />
+                <button
+                    id="buttonExportLibrary"
+                    class="btn btn-sm btn-outline-primary me-2"
+                    title="Export Library"
+                >
+                    <span class="bi bi-download"></span>
+                </button>
+
+                <!-- Settings Overlay Button -->
+                <button
+                    id="buttonOpenSettingsOverlay"
+                    class="btn btn-sm btn-success"
+                    title="Settings"
+                >
+                    <span class="bi bi-gear"></span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Container -->
+        <div id="divMainContainer" class="container my-4">
+            <!-- Row: Add Video, Import, Export, Sort, and other toggles -->
+            <div id="divAddImportExportRow" class="row mb-3">
+                <div
+                    id="divAddImportExportRowInner"
+                    class="col-12 d-flex flex-wrap justify-content-center align-items-center"
+                >
+                    <!-- Input for YouTube URL -->
+                    <input
+                        id="inputVideoUrl"
+                        type="text"
+                        class="form-control me-2"
+                        style="max-width: 18.75rem"
+                        placeholder="Enter full YouTube URL"
+                    />
+
+                    <!-- Add Video Button -->
+                    <button
+                        id="buttonAddVideo"
+                        class="btn btn-primary me-2"
+                        title="Add Video"
+                    >
+                        <span class="bi bi-plus-circle"></span>
+                    </button>
+
+                    <!-- Sort By -->
+                    <label
+                        id="labelSortBy"
+                        for="selectSortBy"
+                        class="me-2 fw-semibold"
+                        style="margin-bottom: 0"
+                    >
+                        Sort:
+                    </label>
+                    <select
+                        id="selectSortBy"
+                        class="form-select"
+                        style="max-width: 8.75rem"
+                    >
+                        <option value="dateDesc" selected>Newest</option>
+                        <option value="dateAsc">Oldest</option>
+                        <option value="titleAsc">Title A-Z</option>
+                        <option value="titleDesc">Title Z-A</option>
+                        <option value="category">Category</option>
+                    </select>
+
+                    <!-- View Mode Toggle -->
+                    <button
+                        id="buttonToggleViewMode"
+                        class="btn btn-outline-info ms-3"
+                    >
+                        Thumbnail Only
+                    </button>
+
+                    <!-- Group by Category Button -->
+                    <button
+                        id="buttonGroupByCategory"
+                        class="btn btn-outline-info ms-2"
+                        title="View grouped by category"
+                    >
+                        Group by Category
+                    </button>
+                </div>
+            </div>
+
+            <!-- Video Grid or Grouped Output -->
+            <div
+                id="divVideoGridContainer"
+                class="row row-cols-1 row-cols-md-3 g-4"
+            ></div>
+        </div>
+
+        <!-- Settings Overlay -->
+        <div id="divSettingsOverlay" class="overlay">
+            <div id="divSettingsOverlayContent" class="overlay-content">
+                <button
+                    id="buttonCloseSettingsOverlay"
+                    class="btn btn-danger btn-sm btn-close-settings"
+                >
+                    X
+                </button>
+
+                <h5 class="mb-3" id="h5SettingsTitle">Settings</h5>
+
+                <!--
+                  ****************************************************************************************************
+                  * API Key Section
+                  ****************************************************************************************************
+                -->
+                <div class="mb-3" id="divSettingsApiKey">
+                    <label for="inputApiKey" class="form-label fw-bold"
+                        >YouTube API Key:</label
+                    >
+                    <input
+                        id="inputApiKey"
+                        type="text"
+                        class="form-control mb-2"
+                        placeholder="Enter your YouTube API Key"
+                    />
+                    <button
+                        id="buttonSaveApiKey"
+                        class="btn btn-primary w-100 mb-2"
+                    >
+                        Save API Key
+                    </button>
+                    <p id="pHashedApiKeyDisplay" class="text-break small"></p>
+                </div>
+
+                <div class="settings-divider"></div>
+
+                <!--
+                  ****************************************************************************************************
+                  * Video Playback Setting
+                  ****************************************************************************************************
+                -->
+                <div class="mb-3" id="divSettingsVideoPlayback">
+                    <label class="form-label fw-bold">Video Playback:</label>
+                    <div class="form-check">
+                        <input
+                            class="form-check-input"
+                            type="radio"
+                            name="radioPlaybackMode"
+                            id="radioPlaybackYoutube"
+                            value="youtube"
+                            checked
+                        />
+                        <label
+                            class="form-check-label"
+                            for="radioPlaybackYoutube"
+                        >
+                            Open in YouTube
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input
+                            class="form-check-input"
+                            type="radio"
+                            name="radioPlaybackMode"
+                            id="radioPlaybackEmbed"
+                            value="embed"
+                        />
+                        <label
+                            class="form-check-label"
+                            for="radioPlaybackEmbed"
+                        >
+                            Play in this app (embedded)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-divider"></div>
+
+                <!--
+                  ****************************************************************************************************
+                  * Date Display Mode
+                  ****************************************************************************************************
+                -->
+                <div class="mb-3" id="divSettingsDateMode">
+                    <label class="form-label fw-bold" id="labelDateMode"
+                        >Date Display Mode:</label
+                    >
+                    <div class="form-check">
+                        <input
+                            class="form-check-input"
+                            type="radio"
+                            name="radioDateMode"
+                            id="radioDateAbsolute"
+                            value="absolute"
+                            checked
+                        />
+                        <label class="form-check-label" for="radioDateAbsolute">
+                            Absolute (e.g. 2024-12-23)
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input
+                            class="form-check-input"
+                            type="radio"
+                            name="radioDateMode"
+                            id="radioDateRelative"
+                            value="relative"
+                        />
+                        <label class="form-check-label" for="radioDateRelative">
+                            Relative (e.g. 2 days ago)
+                        </label>
+                    </div>
+                </div>
+
+                <!--
+                  ****************************************************************************************************
+                  * Add Custom Category
+                  ****************************************************************************************************
+                -->
+                <div class="mb-3" id="divSettingsCustomCategory">
+                    <label for="inputCustomCategory" class="form-label fw-bold"
+                        >Add Custom Category:</label
+                    >
+                    <input
+                        id="inputCustomCategory"
+                        type="text"
+                        class="form-control mb-2"
+                        placeholder="Enter a new category (e.g. Travel)"
+                    />
+                    <button
+                        id="buttonAddCategory"
+                        class="btn btn-secondary w-100"
+                    >
+                        Add Category
+                    </button>
+                </div>
+
+                <div class="settings-divider"></div>
+
+                <!--
+                  ****************************************************************************************************
+                  * Default Category Grouping (Radio Buttons instead of Dropdown)
+                  ****************************************************************************************************
+                -->
+                <div class="mb-3" id="divSettingsGroupCollapse">
+                    <label class="form-label fw-bold"
+                        >Default Category Grouping:</label
+                    >
+                    <div class="form-check">
+                        <input
+                            class="form-check-input"
+                            type="radio"
+                            name="radioGroupCollapse"
+                            id="radioGroupCollapseCollapsed"
+                            value="collapsed"
+                            checked
+                        />
+                        <label
+                            class="form-check-label"
+                            for="radioGroupCollapseCollapsed"
+                        >
+                            Collapsed
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input
+                            class="form-check-input"
+                            type="radio"
+                            name="radioGroupCollapse"
+                            id="radioGroupCollapseExpanded"
+                            value="expanded"
+                        />
+                        <label
+                            class="form-check-label"
+                            for="radioGroupCollapseExpanded"
+                        >
+                            Expanded
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description Overlay -->
+        <div id="divDescriptionOverlay" class="overlay">
+            <div id="divDescriptionContent" class="overlay-content">
+                <button
+                    id="buttonCloseDescriptionOverlay"
+                    class="btn btn-danger btn-sm btn-close-settings"
+                >
+                    X
+                </button>
+                <h5 class="mb-3">Video Description</h5>
+                <p id="pDescriptionFull" class="text-break"></p>
+            </div>
+        </div>
+
+        <!-- Bootstrap 5 JS (Bundle) from CDN -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- Optionally, Bootstrap Icons (for gear, plus, etc.) -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+        />
+
+        <script>
+            /*************************************************************************************************
+             * GLOBAL VARIABLES & LOCAL STORAGE
+             *************************************************************************************************/
+            let globalApiKey = localStorage.getItem("youtubeApiKey") || "";
+            let globalVideoLibrary = [];
+            let globalIsDarkMode = localStorage.getItem("darkMode") === "true";
+            let globalDateMode =
+                localStorage.getItem("dateDisplayMode") || "absolute";
+            let isGroupedByCategory = false;
+            let isThumbnailOnly = false;
+            let globalCategoryDefault =
+                localStorage.getItem("categoryDefault") || "collapsed";
+            let globalPlaybackMode =
+                localStorage.getItem("playbackMode") || "youtube";
+
+            /*
+              We now start with only "Uncategorized" as a built-in category.
+              Users may add their own custom categories, which are saved in localStorage.
+            */
+            let globalCategories = ["Uncategorized"];
+
+            // Attempt to load categories from storage
+            const savedCategories = localStorage.getItem("videoCategories");
+            if (savedCategories) {
+                try {
+                    globalCategories = JSON.parse(savedCategories);
+                } catch (e) {
+                    console.error("Failed to parse saved categories:", e);
+                }
+            }
+
+            // Attempt to load the library from local storage
+            const savedLibrary = localStorage.getItem("videoLibrary");
+            if (savedLibrary) {
+                try {
+                    globalVideoLibrary = JSON.parse(savedLibrary);
+                } catch (e) {
+                    console.error("Failed to parse stored video library:", e);
+                    globalVideoLibrary = [];
+                }
+            }
+
+            /*************************************************************************************************
+             * DOM ELEMENTS
+             *************************************************************************************************/
+            const elBodyMain = document.getElementById("bodyMain");
+            const elDivSettingsOverlay =
+                document.getElementById("divSettingsOverlay");
+            const elButtonCloseSettings = document.getElementById(
+                "buttonCloseSettingsOverlay",
+            );
+            const elButtonOpenSettings = document.getElementById(
+                "buttonOpenSettingsOverlay",
+            );
+            const elButtonToggleDarkMode = document.getElementById(
+                "buttonToggleDarkMode",
+            );
+            const elInputApiKey = document.getElementById("inputApiKey");
+            const elButtonSaveApiKey =
+                document.getElementById("buttonSaveApiKey");
+            const elPHashedApiKeyDisplay = document.getElementById(
+                "pHashedApiKeyDisplay",
+            );
+            const elRadioDateAbsolute =
+                document.getElementById("radioDateAbsolute");
+            const elRadioDateRelative =
+                document.getElementById("radioDateRelative");
+
+            const elDivTinyDropArea =
+                document.getElementById("divTinyDropArea");
+
+            const elInputVideoUrl = document.getElementById("inputVideoUrl");
+            const elButtonAddVideo = document.getElementById("buttonAddVideo");
+
+            const elButtonImportLibrary = document.getElementById(
+                "buttonImportLibrary",
+            );
+            const elInputFileImport =
+                document.getElementById("inputFileImport");
+            const elButtonExportLibrary = document.getElementById(
+                "buttonExportLibrary",
+            );
+
+            const elSelectSortBy = document.getElementById("selectSortBy");
+            const elDivVideoGridContainer = document.getElementById(
+                "divVideoGridContainer",
+            );
+
+            const elButtonToggleViewMode = document.getElementById(
+                "buttonToggleViewMode",
+            );
+            const elButtonGroupByCategory = document.getElementById(
+                "buttonGroupByCategory",
+            );
+
+            // Custom category
+            const elInputCustomCategory = document.getElementById(
+                "inputCustomCategory",
+            );
+            const elButtonAddCategory =
+                document.getElementById("buttonAddCategory");
+
+            // Radio buttons for "Default Category Grouping"
+            const elRadioGroupCollapseCollapsed = document.getElementById(
+                "radioGroupCollapseCollapsed",
+            );
+            const elRadioGroupCollapseExpanded = document.getElementById(
+                "radioGroupCollapseExpanded",
+            );
+
+            /*************************************************************************************************
+             * INITIAL SETUP
+             *************************************************************************************************/
+            if (globalIsDarkMode) {
+                elBodyMain.classList.add("dark-mode");
+            }
+            if (globalApiKey) {
+                elInputApiKey.value = globalApiKey;
+                displayHashedApiKey(globalApiKey);
+            }
+            if (globalDateMode === "relative") {
+                elRadioDateRelative.checked = true;
+            } else {
+                elRadioDateAbsolute.checked = true;
+            }
+
+            // Set initial playback mode
+            const elRadioPlaybackYoutube = document.getElementById(
+                "radioPlaybackYoutube",
+            );
+            const elRadioPlaybackEmbed =
+                document.getElementById("radioPlaybackEmbed");
+            if (globalPlaybackMode === "embed") {
+                elRadioPlaybackEmbed.checked = true;
+            } else {
+                elRadioPlaybackYoutube.checked = true;
+            }
+
+            // Set initial default category grouping
+            if (globalCategoryDefault === "expanded") {
+                elRadioGroupCollapseExpanded.checked = true;
+            } else {
+                elRadioGroupCollapseCollapsed.checked = true;
+            }
+
+            // Render initial library
+            displayVideoLibrary(globalVideoLibrary);
+
+            /*************************************************************************************************
+             * EVENT LISTENERS: SETTINGS OVERLAY & DARK MODE
+             *************************************************************************************************/
+            elButtonOpenSettings.addEventListener("click", () => {
+                elDivSettingsOverlay.classList.add("active");
+            });
+            elButtonCloseSettings.addEventListener("click", () => {
+                elDivSettingsOverlay.classList.remove("active");
+            });
+
+            // Save API Key
+            elButtonSaveApiKey.addEventListener("click", async () => {
+                const newKey = elInputApiKey.value.trim();
+                if (!newKey) {
+                    alert("Please enter an API key.");
+                    return;
+                }
+                globalApiKey = newKey;
+                localStorage.setItem("youtubeApiKey", globalApiKey);
+                await displayHashedApiKey(globalApiKey);
+                alert("API Key saved!");
+            });
+
+            // Date Display Mode
+            elRadioDateAbsolute.addEventListener("change", () => {
+                globalDateMode = "absolute";
+                localStorage.setItem("dateDisplayMode", globalDateMode);
+                displayVideoLibrary(globalVideoLibrary);
+            });
+            elRadioDateRelative.addEventListener("change", () => {
+                globalDateMode = "relative";
+                localStorage.setItem("dateDisplayMode", globalDateMode);
+                displayVideoLibrary(globalVideoLibrary);
+            });
+
+            // Video Playback Mode
+            elRadioPlaybackYoutube.addEventListener("change", () => {
+                globalPlaybackMode = "youtube";
+                localStorage.setItem("playbackMode", globalPlaybackMode);
+            });
+            elRadioPlaybackEmbed.addEventListener("change", () => {
+                globalPlaybackMode = "embed";
+                localStorage.setItem("playbackMode", globalPlaybackMode);
+            });
+
+            // Dark Mode
+            elButtonToggleDarkMode.addEventListener("click", () => {
+                elBodyMain.classList.toggle("dark-mode");
+                globalIsDarkMode = elBodyMain.classList.contains("dark-mode");
+                localStorage.setItem("darkMode", globalIsDarkMode);
+            });
+
+            // Add custom category
+            elButtonAddCategory.addEventListener("click", () => {
+                const catName = elInputCustomCategory.value.trim();
+                if (!catName) {
+                    alert("Please enter a category name.");
+                    return;
+                }
+                // Avoid duplicates
+                if (!globalCategories.includes(catName)) {
+                    globalCategories.push(catName);
+                    localStorage.setItem(
+                        "videoCategories",
+                        JSON.stringify(globalCategories),
+                    );
+                    alert(`Category "${catName}" added!`);
+                    elInputCustomCategory.value = "";
+                    // Optionally re-render so newly added categories appear in the dropdown
+                    displayVideoLibrary(globalVideoLibrary);
+                } else {
+                    alert(`Category "${catName}" already exists.`);
+                }
+            });
+
+            // Default Category Grouping (radio)
+            elRadioGroupCollapseCollapsed.addEventListener("change", () => {
+                globalCategoryDefault = "collapsed";
+                localStorage.setItem("categoryDefault", globalCategoryDefault);
+                if (isGroupedByCategory) {
+                    displayGroupedByCategory(globalVideoLibrary);
+                }
+            });
+            elRadioGroupCollapseExpanded.addEventListener("change", () => {
+                globalCategoryDefault = "expanded";
+                localStorage.setItem("categoryDefault", globalCategoryDefault);
+                if (isGroupedByCategory) {
+                    displayGroupedByCategory(globalVideoLibrary);
+                }
+            });
+
+            /*************************************************************************************************
+             * EVENT LISTENERS: ADD VIDEO, IMPORT/EXPORT, SORT, VIEW MODE
+             *************************************************************************************************/
+            elButtonAddVideo.addEventListener("click", async () => {
+                const urlToAdd = elInputVideoUrl.value.trim();
+                if (!urlToAdd) {
+                    alert("Please enter a full YouTube URL");
+                    return;
+                }
+                try {
+                    const videoData = await fetchVideoDataByUrl(urlToAdd);
+                    globalVideoLibrary.push(videoData);
+                    storeVideoLibrary();
+                    displayVideoLibrary(globalVideoLibrary);
+                    elInputVideoUrl.value = "";
+                } catch (err) {
+                    console.error(err);
+                    alert(err.message);
+                }
+            });
+
+            // Import / Export
+            elButtonImportLibrary.addEventListener("click", () => {
+                elInputFileImport.value = "";
+                elInputFileImport.click();
+            });
+            elInputFileImport.addEventListener(
+                "change",
+                handleImportFileChange,
+            );
+            elButtonExportLibrary.addEventListener(
+                "click",
+                exportLibraryToFile,
+            );
+
+            // Sorting
+            elSelectSortBy.addEventListener("change", () => {
+                displayVideoLibrary(globalVideoLibrary);
+            });
+
+            // View Mode Toggle
+            elButtonToggleViewMode.addEventListener("click", () => {
+                isThumbnailOnly = !isThumbnailOnly;
+                elButtonToggleViewMode.textContent = isThumbnailOnly
+                    ? "Card View"
+                    : "Thumbnail Only";
+                displayVideoLibrary(globalVideoLibrary);
+            });
+
+            // Group by Category
+            elButtonGroupByCategory.addEventListener("click", () => {
+                isGroupedByCategory = !isGroupedByCategory;
+                elButtonGroupByCategory.textContent = isGroupedByCategory
+                    ? "Ungroup"
+                    : "Group by Category";
+                if (isGroupedByCategory) {
+                    displayGroupedByCategory(globalVideoLibrary);
+                } else {
+                    displayVideoLibrary(globalVideoLibrary);
+                }
+            });
+
+            /*************************************************************************************************
+             * EVENT LISTENERS: TINY DROP AREA
+             *************************************************************************************************/
+            elDivTinyDropArea.addEventListener("paste", handlePasteEvent);
+            elDivTinyDropArea.addEventListener("dragover", (ev) => {
+                ev.preventDefault();
+                elDivTinyDropArea.classList.add("dragover");
+            });
+            elDivTinyDropArea.addEventListener("dragleave", () => {
+                elDivTinyDropArea.classList.remove("dragover");
+            });
+            elDivTinyDropArea.addEventListener("drop", handleDropEvent);
+
+            /*************************************************************************************************
+             * FUNCTIONS: fetchVideoDataByUrl, handlePasteEvent, handleDropEvent, storeVideoLibrary
+             *************************************************************************************************/
+            async function fetchVideoDataByUrl(urlString) {
+                if (!globalApiKey) {
+                    throw new Error(
+                        "No YouTube API Key found. Please set it in Settings.",
+                    );
+                }
+
+                // Extract the video ID from the URL
+                const urlObj = new URL(urlString);
+                let videoId = urlObj.searchParams.get("v");
+                if (!videoId && urlObj.hostname.includes("youtu.be")) {
+                    videoId = urlObj.pathname.replace("/", "");
+                }
+                if (!videoId) {
+                    throw new Error(
+                        "Could not find a valid video ID in that URL.",
+                    );
+                }
+
+                // Build the API request URL - simplified to only request needed fields
+                const apiUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=${videoId}&key=${globalApiKey}`;
+
+                try {
+                    const response = await fetch(apiUrl);
+                    if (!response.ok) {
+                        throw new Error(
+                            "Failed to fetch video data: " +
+                                response.statusText,
+                        );
+                    }
+                    const data = await response.json();
+
+                    if (!data.items?.length) {
+                        throw new Error("No video found for that URL/ID.");
+                    }
+
+                    const vid = data.items[0];
+                    return {
+                        videoId,
+                        channelName: vid.snippet.channelTitle,
+                        title: vid.snippet.title,
+                        description: vid.snippet.description || "",
+                        publishedAt: vid.snippet.publishedAt,
+                        thumbnails: vid.snippet.thumbnails,
+                        viewCount: vid.statistics.viewCount || 0,
+                        likeCount: vid.statistics.likeCount || 0,
+                        duration: vid.contentDetails.duration,
+                        category: "Uncategorized",
+                        watched: false,
+                    };
+                } catch (error) {
+                    console.error("Error fetching video:", error);
+                    throw new Error(
+                        "Failed to fetch video data. Please check your API key and try again.",
+                    );
+                }
+            }
+
+            async function handlePasteEvent(event) {
+                const pastedText = (
+                    event.clipboardData || window.clipboardData
+                ).getData("text");
+                if (!pastedText) return;
+                try {
+                    const videoData = await fetchVideoDataByUrl(pastedText);
+                    globalVideoLibrary.push(videoData);
+                    storeVideoLibrary();
+                    displayVideoLibrary(globalVideoLibrary);
+                } catch (err) {
+                    console.error(err);
+                    alert(err.message);
+                }
+            }
+
+            async function handleDropEvent(event) {
+                event.preventDefault();
+                elDivTinyDropArea.classList.remove("dragover");
+                const droppedText = event.dataTransfer.getData("text");
+                if (!droppedText) return;
+                try {
+                    const videoData = await fetchVideoDataByUrl(droppedText);
+                    globalVideoLibrary.push(videoData);
+                    storeVideoLibrary();
+                    displayVideoLibrary(globalVideoLibrary);
+                } catch (err) {
+                    console.error(err);
+                    alert(err.message);
+                }
+            }
+
+            function storeVideoLibrary() {
+                localStorage.setItem(
+                    "videoLibrary",
+                    JSON.stringify(globalVideoLibrary),
+                );
+            }
+
+            /*************************************************************************************************
+             * FUNCTIONS: displayVideoLibrary, displayGroupedByCategory, sortVideosBySelection
+             *************************************************************************************************/
+            function displayVideoLibrary(videoArr) {
+                elDivVideoGridContainer.innerHTML = "";
+                elDivVideoGridContainer.classList.remove("thumbnail-only");
+                // We remove "row-cols-1 row-cols-md-3" if we do grouping, so ensure we have it here
+                elDivVideoGridContainer.className =
+                    "row row-cols-1 row-cols-md-3 g-4";
+
+                if (!videoArr || videoArr.length === 0) {
+                    const noVideosEl = document.createElement("div");
+                    noVideosEl.id = "divNoVideosMessage";
+                    noVideosEl.classList.add("text-center", "mt-4");
+                    noVideosEl.textContent = "No videos in your library.";
+                    elDivVideoGridContainer.appendChild(noVideosEl);
+                    return;
+                }
+
+                // Sort them
+                const sortedVideos = sortVideosBySelection(
+                    videoArr,
+                    elSelectSortBy.value,
+                );
+
+                // If we are in thumbnail-only mode, add a CSS class
+                if (isThumbnailOnly) {
+                    elDivVideoGridContainer.classList.add("thumbnail-only");
+                }
+
+                // Create a card for each video
+                sortedVideos.forEach((videoObj) => {
+                    const colDiv = document.createElement("div");
+                    colDiv.id = `divVideo_${videoObj.videoId}`;
+                    colDiv.classList.add("col");
+
+                    const cardDiv = document.createElement("div");
+                    cardDiv.classList.add("card", "h-100");
+
+                    // Thumbnail
+                    const thumbWrapDiv = document.createElement("div");
+                    thumbWrapDiv.id = `divThumbWrap_${videoObj.videoId}`;
+                    thumbWrapDiv.classList.add("thumb-container");
+                    thumbWrapDiv.onclick = () => {
+                        if (isThumbnailOnly) {
+                            if (globalPlaybackMode === "embed") {
+                                openVideoOverlay(videoObj.videoId);
+                            } else {
+                                window.open(
+                                    `https://www.youtube.com/watch?v=${videoObj.videoId}`,
+                                    "_blank",
+                                );
+                            }
+                        }
+                    };
+
+                    const thumbImg = document.createElement("img");
+                    thumbImg.id = `imgThumb_${videoObj.videoId}`;
+                    const bestThumb =
+                        videoObj.thumbnails?.high?.url ||
+                        videoObj.thumbnails?.default?.url ||
+                        "";
+                    thumbImg.src = bestThumb;
+                    thumbImg.alt = videoObj.title;
+
+                    thumbWrapDiv.appendChild(thumbImg);
+
+                    // Card Body
+                    const cardBodyDiv = document.createElement("div");
+                    cardBodyDiv.id = `divCardBody_${videoObj.videoId}`;
+                    cardBodyDiv.classList.add("card-body");
+
+                    // Title Row with Delete Button
+                    const titleRow = document.createElement("div");
+                    titleRow.id = `divTitleRow_${videoObj.videoId}`;
+                    titleRow.classList.add(
+                        "d-flex",
+                        "justify-content-between",
+                        "align-items-start",
+                        "mb-2",
+                    );
+
+                    const titleH5 = document.createElement("h5");
+                    titleH5.id = `h5Title_${videoObj.videoId}`;
+                    titleH5.classList.add("card-title", "mb-0");
+                    titleH5.textContent = videoObj.title || "Untitled Video";
+
+                    const deleteBtn = document.createElement("button");
+                    deleteBtn.id = `buttonDelete_${videoObj.videoId}`;
+                    deleteBtn.classList.add(
+                        "btn",
+                        "btn-sm",
+                        "btn-danger",
+                        "ms-2",
+                    );
+                    deleteBtn.innerHTML = '<span class="bi bi-trash"></span>';
+                    deleteBtn.title = "Delete Video";
+                    deleteBtn.onclick = () => {
+                        if (
+                            confirm(
+                                "Are you sure you want to delete this video?",
+                            )
+                        ) {
+                            globalVideoLibrary = globalVideoLibrary.filter(
+                                (v) => v.videoId !== videoObj.videoId,
+                            );
+                            storeVideoLibrary();
+                            displayVideoLibrary(globalVideoLibrary);
+                        }
+                    };
+
+                    titleRow.appendChild(titleH5);
+                    titleRow.appendChild(deleteBtn);
+
+                    // Category
+                    const categoryDiv = document.createElement("div");
+                    categoryDiv.id = `divCategoryRow_${videoObj.videoId}`;
+                    categoryDiv.classList.add("mb-2", "category-row");
+
+                    const categorySelect = document.createElement("select");
+                    categorySelect.classList.add(
+                        "form-select",
+                        "form-select-sm",
+                    );
+                    categorySelect.id = `categorySelect_${videoObj.videoId}`;
+
+                    globalCategories.forEach((cat) => {
+                        const option = document.createElement("option");
+                        option.value = cat;
+                        option.text = cat;
+                        if (videoObj.category === cat) {
+                            option.selected = true;
+                        }
+                        categorySelect.appendChild(option);
+                    });
+
+                    categorySelect.onchange = (e) => {
+                        const video = globalVideoLibrary.find(
+                            (v) => v.videoId === videoObj.videoId,
+                        );
+                        if (video) {
+                            video.category = e.target.value;
+                            storeVideoLibrary();
+                        }
+                    };
+
+                    const categoryLabel = document.createElement("label");
+                    categoryLabel.classList.add(
+                        "form-label",
+                        "small",
+                        "text-muted",
+                    );
+                    categoryLabel.textContent = "Category:";
+                    categoryLabel.htmlFor = categorySelect.id;
+
+                    categoryDiv.appendChild(categoryLabel);
+                    categoryDiv.appendChild(categorySelect);
+
+                    // Mark as watched
+                    const watchedCheckDiv = document.createElement("div");
+                    watchedCheckDiv.id = `divWatchedCheck_${videoObj.videoId}`;
+                    watchedCheckDiv.classList.add("form-check", "mb-2");
+
+                    const watchedCheck = document.createElement("input");
+                    watchedCheck.id = `checkWatched_${videoObj.videoId}`;
+                    watchedCheck.type = "checkbox";
+                    watchedCheck.classList.add(
+                        "form-check-input",
+                        "watched-check",
+                    );
+                    watchedCheck.checked = videoObj.watched === true;
+                    watchedCheck.addEventListener("change", () => {
+                        videoObj.watched = watchedCheck.checked;
+                        storeVideoLibrary();
+                    });
+
+                    const watchedLabel = document.createElement("label");
+                    watchedLabel.id = `labelWatched_${videoObj.videoId}`;
+                    watchedLabel.classList.add("form-check-label");
+                    watchedLabel.textContent = "Watched";
+                    watchedLabel.htmlFor = watchedCheck.id;
+
+                    watchedCheckDiv.appendChild(watchedCheck);
+                    watchedCheckDiv.appendChild(watchedLabel);
+
+                    // A small title that shows up in thumbnail-only mode
+                    const smallTitle = document.createElement("div");
+                    smallTitle.id = `divThumbOnlyTitle_${videoObj.videoId}`;
+                    smallTitle.classList.add("title-in-thumb");
+                    smallTitle.textContent = videoObj.title || "Untitled Video";
+
+                    // Channel
+                    const channelP = document.createElement("p");
+                    channelP.id = `pChannel_${videoObj.videoId}`;
+                    channelP.classList.add(
+                        "card-text",
+                        "text-secondary",
+                        "mb-1",
+                    );
+                    channelP.textContent = `Channel: ${
+                        videoObj.channelName || "Unknown Channel"
+                    }`;
+
+                    // Date
+                    const dateP = document.createElement("p");
+                    dateP.id = `pDate_${videoObj.videoId}`;
+                    dateP.classList.add("card-text", "text-muted", "mb-1");
+                    dateP.textContent =
+                        "Published: " +
+                        (videoObj.publishedAt
+                            ? formatPublishedDate(videoObj.publishedAt)
+                            : "Unknown Date");
+
+                    // Views & Likes
+                    const statsP = document.createElement("p");
+                    statsP.id = `pStats_${videoObj.videoId}`;
+                    statsP.classList.add("card-text", "text-muted", "mb-1");
+                    const viewCount = formatNumberWithCommas(
+                        videoObj.viewCount || 0,
+                    );
+                    const likeCount = formatNumberWithCommas(
+                        videoObj.likeCount || 0,
+                    );
+                    statsP.textContent = `Views: ${viewCount} | Likes: ${likeCount}`;
+
+                    // Duration
+                    const durationP = document.createElement("p");
+                    durationP.id = `pDuration_${videoObj.videoId}`;
+                    durationP.classList.add("card-text", "text-muted", "mb-2");
+                    durationP.textContent =
+                        "Duration: " + parseIso8601Duration(videoObj.duration);
+
+                    // Description
+                    const descP = document.createElement("p");
+                    descP.id = `pDescription_${videoObj.videoId}`;
+                    descP.classList.add("card-text", "small");
+                    const description = videoObj.description || "";
+                    descP.textContent =
+                        description.substring(0, 200) +
+                        (description.length > 200 ? "..." : "");
+                    descP.style.cursor = "pointer";
+                    descP.title = "Click to view full description";
+                    descP.addEventListener("click", () => {
+                        openDescriptionOverlay(videoObj.description);
+                    });
+
+                    // Link to YouTube
+                    const linkA = document.createElement("a");
+                    linkA.id = `aLink_${videoObj.videoId}`;
+                    linkA.href = `https://www.youtube.com/watch?v=${videoObj.videoId}`;
+                    linkA.target = "_blank";
+                    linkA.classList.add("btn", "btn-sm", "btn-primary");
+                    linkA.textContent = "Watch on YouTube";
+
+                    // Append everything
+                    cardBodyDiv.appendChild(titleRow);
+                    cardBodyDiv.appendChild(categoryDiv);
+                    cardBodyDiv.appendChild(watchedCheckDiv);
+                    cardBodyDiv.appendChild(smallTitle);
+                    cardBodyDiv.appendChild(channelP);
+                    cardBodyDiv.appendChild(dateP);
+                    cardBodyDiv.appendChild(statsP);
+                    cardBodyDiv.appendChild(durationP);
+                    cardBodyDiv.appendChild(descP);
+                    cardBodyDiv.appendChild(linkA);
+
+                    cardDiv.appendChild(thumbWrapDiv);
+                    cardDiv.appendChild(cardBodyDiv);
+                    colDiv.appendChild(cardDiv);
+                    elDivVideoGridContainer.appendChild(colDiv);
+                });
+            }
+
+            function displayGroupedByCategory(videoArr) {
+                elDivVideoGridContainer.innerHTML = "";
+                // Remove row-cols classes for simpler layout
+                elDivVideoGridContainer.className = "";
+
+                if (!videoArr || videoArr.length === 0) {
+                    const noVideosEl = document.createElement("div");
+                    noVideosEl.id = "divNoVideosMessage";
+                    noVideosEl.classList.add("text-center", "mt-4");
+                    noVideosEl.textContent = "No videos in your library.";
+                    elDivVideoGridContainer.appendChild(noVideosEl);
+                    return;
+                }
+
+                const sortedVideos = sortVideosBySelection(
+                    videoArr,
+                    elSelectSortBy.value,
+                );
+
+                // Group by category
+                const grouped = {};
+                sortedVideos.forEach((v) => {
+                    const cat = v.category || "Uncategorized";
+                    if (!grouped[cat]) {
+                        grouped[cat] = [];
+                    }
+                    grouped[cat].push(v);
+                });
+
+                // Create collapsible sections
+                Object.keys(grouped).forEach((catName, idx) => {
+                    const catId = `categorySection_${catName.replace(
+                        /\s+/g,
+                        "_",
+                    )}_${idx}`;
+
+                    // Section header
+                    const catHeader = document.createElement("div");
+                    catHeader.id = `divCategoryHeader_${catId}`;
+                    catHeader.classList.add("mb-2");
+
+                    const catButton = document.createElement("button");
+                    catButton.id = `buttonCollapse_${catId}`;
+                    catButton.classList.add("btn", "btn-info", "mb-2");
+                    catButton.setAttribute("data-bs-toggle", "collapse");
+                    catButton.setAttribute("data-bs-target", `#${catId}`);
+                    catButton.textContent = `${catName} (${grouped[catName].length})`;
+
+                    catHeader.appendChild(catButton);
+                    elDivVideoGridContainer.appendChild(catHeader);
+
+                    // Collapsible content
+                    const collapseDiv = document.createElement("div");
+                    collapseDiv.id = catId;
+                    collapseDiv.classList.add("collapse", "mb-3");
+
+                    // If default is expanded, add show class
+                    if (globalCategoryDefault === "expanded") {
+                        collapseDiv.classList.add("show");
+                    }
+
+                    // A container for the videos in this category
+                    const videosContainer = document.createElement("div");
+                    videosContainer.id = `divVideosInCat_${catId}`;
+                    videosContainer.classList.add(
+                        "row",
+                        "row-cols-1",
+                        "row-cols-md-3",
+                        "g-4",
+                    );
+
+                    grouped[catName].forEach((videoObj) => {
+                        const colDiv = document.createElement("div");
+                        colDiv.id = `divGroupedVideo_${videoObj.videoId}`;
+                        colDiv.classList.add("col");
+
+                        const cardDiv = document.createElement("div");
+                        cardDiv.classList.add("card", "h-100");
+
+                        // Thumbnail
+                        const thumbWrapDiv = document.createElement("div");
+                        thumbWrapDiv.id = `divThumbWrap_${videoObj.videoId}`;
+                        thumbWrapDiv.classList.add("thumb-container");
+
+                        const thumbImg = document.createElement("img");
+                        thumbImg.id = `imgThumb_${videoObj.videoId}`;
+                        const bestThumb =
+                            videoObj.thumbnails?.high?.url ||
+                            videoObj.thumbnails?.default?.url ||
+                            "";
+                        thumbImg.src = bestThumb;
+                        thumbImg.alt = videoObj.title;
+
+                        thumbWrapDiv.appendChild(thumbImg);
+
+                        // Card Body
+                        const cardBodyDiv = document.createElement("div");
+                        cardBodyDiv.id = `divCardBody_${videoObj.videoId}`;
+                        cardBodyDiv.classList.add("card-body");
+
+                        const titleH5 = document.createElement("h5");
+                        titleH5.id = `h5Title_${videoObj.videoId}`;
+                        titleH5.classList.add("card-title");
+                        titleH5.textContent =
+                            videoObj.title || "Untitled Video";
+
+                        // Watched
+                        const watchedCheckDiv = document.createElement("div");
+                        watchedCheckDiv.id = `divWatchedCheck_${videoObj.videoId}`;
+                        watchedCheckDiv.classList.add("form-check", "mb-2");
+
+                        const watchedCheck = document.createElement("input");
+                        watchedCheck.id = `checkWatched_${videoObj.videoId}`;
+                        watchedCheck.type = "checkbox";
+                        watchedCheck.classList.add("form-check-input");
+                        watchedCheck.checked = videoObj.watched === true;
+                        watchedCheck.addEventListener("change", () => {
+                            videoObj.watched = watchedCheck.checked;
+                            storeVideoLibrary();
+                        });
+
+                        const watchedLabel = document.createElement("label");
+                        watchedLabel.id = `labelWatched_${videoObj.videoId}`;
+                        watchedLabel.classList.add("form-check-label");
+                        watchedLabel.textContent = "Watched";
+                        watchedLabel.htmlFor = watchedCheck.id;
+
+                        watchedCheckDiv.appendChild(watchedCheck);
+                        watchedCheckDiv.appendChild(watchedLabel);
+
+                        cardBodyDiv.appendChild(titleH5);
+                        cardBodyDiv.appendChild(watchedCheckDiv);
+
+                        // Link
+                        const linkA = document.createElement("a");
+                        linkA.id = `aLink_${videoObj.videoId}`;
+                        linkA.href = `https://www.youtube.com/watch?v=${videoObj.videoId}`;
+                        linkA.target = "_blank";
+                        linkA.classList.add(
+                            "btn",
+                            "btn-sm",
+                            "btn-primary",
+                            "mb-2",
+                        );
+                        linkA.textContent = "Watch on YouTube";
+
+                        cardBodyDiv.appendChild(linkA);
+
+                        cardDiv.appendChild(thumbWrapDiv);
+                        cardDiv.appendChild(cardBodyDiv);
+                        colDiv.appendChild(cardDiv);
+                        videosContainer.appendChild(colDiv);
+                    });
+
+                    collapseDiv.appendChild(videosContainer);
+                    elDivVideoGridContainer.appendChild(collapseDiv);
+                });
+            }
+
+            function sortVideosBySelection(videoArr, sortValue) {
+                switch (sortValue) {
+                    case "dateDesc":
+                        return videoArr.sort(
+                            (a, b) =>
+                                new Date(b.publishedAt) -
+                                new Date(a.publishedAt),
+                        );
+                    case "dateAsc":
+                        return videoArr.sort(
+                            (a, b) =>
+                                new Date(a.publishedAt) -
+                                new Date(b.publishedAt),
+                        );
+                    case "titleAsc":
+                        return videoArr.sort((a, b) =>
+                            a.title.localeCompare(b.title),
+                        );
+                    case "titleDesc":
+                        return videoArr.sort((a, b) =>
+                            b.title.localeCompare(a.title),
+                        );
+                    case "category":
+                        return videoArr.sort((a, b) =>
+                            (a.category || "Uncategorized").localeCompare(
+                                b.category || "Uncategorized",
+                            ),
+                        );
+                    default:
+                        return videoArr;
+                }
+            }
+
+            /*************************************************************************************************
+             * FUNCTIONS: formatPublishedDate, getRelativeTimeString, parseIso8601Duration, formatNumberWithCommas
+             *************************************************************************************************/
+            function formatPublishedDate(dateString) {
+                const dateObj = new Date(dateString);
+                if (globalDateMode === "relative") {
+                    return getRelativeTimeString(dateObj);
+                } else {
+                    return dateObj.toLocaleDateString();
+                }
+            }
+
+            function getRelativeTimeString(dateObj) {
+                const now = new Date();
+                const diff = now - dateObj; // in ms
+                const seconds = Math.floor(diff / 1000);
+                const minutes = Math.floor(seconds / 60);
+                const hours = Math.floor(minutes / 60);
+                const days = Math.floor(hours / 24);
+                const months = Math.floor(days / 30);
+                const years = Math.floor(days / 365);
+
+                if (years > 0)
+                    return `${years} year${years > 1 ? "s" : ""} ago`;
+                if (months > 0)
+                    return `${months} month${months > 1 ? "s" : ""} ago`;
+                if (days > 0) return `${days} day${days > 1 ? "s" : ""} ago`;
+                if (hours > 0)
+                    return `${hours} hour${hours > 1 ? "s" : ""} ago`;
+                if (minutes > 0)
+                    return `${minutes} minute${minutes > 1 ? "s" : ""} ago`;
+                return `${seconds} second${seconds > 1 ? "s" : ""} ago`;
+            }
+
+            function parseIso8601Duration(isoString) {
+                if (!isoString) {
+                    return "N/A";
+                }
+                // Remove the "PT" prefix
+                let duration = isoString.replace("PT", "");
+                let hours = 0,
+                    minutes = 0,
+                    seconds = 0;
+
+                // Match H, M, S
+                const matchH = duration.match(/(\d+)H/);
+                const matchM = duration.match(/(\d+)M/);
+                const matchS = duration.match(/(\d+)S/);
+
+                if (matchH) hours = parseInt(matchH[1]);
+                if (matchM) minutes = parseInt(matchM[1]);
+                if (matchS) seconds = parseInt(matchS[1]);
+
+                let result = "";
+                if (hours) result += hours + "h ";
+                if (minutes) result += minutes + "m ";
+                if (seconds) result += seconds + "s";
+                return result.trim() || "N/A";
+            }
+
+            function formatNumberWithCommas(num) {
+                return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            }
+
+            /*************************************************************************************************
+             * FUNCTIONS: openDescriptionOverlay, closeDescriptionOverlay, openVideoOverlay
+             *************************************************************************************************/
+            function openDescriptionOverlay(desc) {
+                const overlay = document.getElementById(
+                    "divDescriptionOverlay",
+                );
+                const fullDescEl = document.getElementById("pDescriptionFull");
+                let safeDesc = desc || "No description available.";
+
+                // Convert URLs to clickable links
+                safeDesc = safeDesc.replace(
+                    /(https?:\/\/[^\s]+)/g,
+                    '<a href="$1" target="_blank" rel="noopener" class="text-info">$1</a>',
+                );
+
+                // Convert line breaks to <br>
+                safeDesc = safeDesc.replace(/\n/g, "<br>");
+
+                fullDescEl.innerHTML = safeDesc;
+                overlay.classList.add("active");
+            }
+
+            document
+                .getElementById("buttonCloseDescriptionOverlay")
+                .addEventListener("click", () => {
+                    document
+                        .getElementById("divDescriptionOverlay")
+                        .classList.remove("active");
+                });
+
+            document
+                .getElementById("divDescriptionOverlay")
+                .addEventListener("click", (event) => {
+                    if (event.target === event.currentTarget) {
+                        event.currentTarget.classList.remove("active");
+                    }
+                });
+
+            /*
+              This overlay is created on-the-fly with an iframe to embed the YouTube video.
+              We added frame-src in the CSP meta tag to allow embedding from YouTube.
+            */
+            function openVideoOverlay(videoId) {
+                const overlay = document.createElement("div");
+                overlay.classList.add("overlay", "active");
+
+                const content = document.createElement("div");
+                content.classList.add("overlay-content");
+                content.style.width = "80%";
+                content.style.maxWidth = "1200px";
+                content.style.padding = "2rem";
+
+                const closeBtn = document.createElement("button");
+                closeBtn.classList.add(
+                    "btn",
+                    "btn-danger",
+                    "btn-sm",
+                    "btn-close-settings",
+                );
+                closeBtn.textContent = "X";
+                closeBtn.onclick = () => overlay.remove();
+
+                // Autoplay=1 if you want it to start automatically
+                const iframe = document.createElement("iframe");
+                iframe.width = "100%";
+                iframe.height = "600";
+                iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=0`;
+                iframe.frameBorder = "0";
+                iframe.allow =
+                    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+                iframe.allowFullscreen = true;
+
+                content.appendChild(closeBtn);
+                content.appendChild(iframe);
+                overlay.appendChild(content);
+                document.body.appendChild(overlay);
+
+                overlay.addEventListener("click", (event) => {
+                    if (event.target === overlay) {
+                        overlay.remove();
+                    }
+                });
+            }
+
+            /*************************************************************************************************
+             * EXPORT / IMPORT (FILE) FUNCTIONS
+             *************************************************************************************************/
+            function exportLibraryToFile() {
+                const libStr = JSON.stringify(globalVideoLibrary, null, 2);
+                const blob = new Blob([libStr], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+
+                const tempLink = document.createElement("a");
+                tempLink.href = url;
+                tempLink.download = "videoLibrary.json";
+                document.body.appendChild(tempLink);
+                tempLink.click();
+                document.body.removeChild(tempLink);
+                URL.revokeObjectURL(url);
+            }
+
+            async function handleImportFileChange(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                try {
+                    const text = await file.text();
+                    const importedArr = JSON.parse(text);
+                    if (!Array.isArray(importedArr)) {
+                        throw new Error(
+                            "Invalid library format (should be an array).",
+                        );
+                    }
+                    globalVideoLibrary = importedArr;
+                    storeVideoLibrary();
+                    displayVideoLibrary(globalVideoLibrary);
+                    alert("Library imported successfully!");
+                } catch (err) {
+                    console.error(err);
+                    alert("Failed to import library: " + err.message);
+                }
+                elInputFileImport.value = "";
+            }
+
+            /*************************************************************************************************
+             * UTILITY: displayHashedApiKey()
+             * Hash the user's API key with SHA-256 for display (to obscure it).
+             *************************************************************************************************/
+            async function displayHashedApiKey(apiKey) {
+                if (!window.crypto?.subtle) {
+                    elPHashedApiKeyDisplay.textContent =
+                        "Hashing not supported in this browser.";
+                    return;
+                }
+                try {
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(apiKey);
+                    const hashBuffer = await crypto.subtle.digest(
+                        "SHA-256",
+                        data,
+                    );
+                    const hashArray = Array.from(new Uint8Array(hashBuffer));
+                    const hashHex = hashArray
+                        .map((b) => b.toString(16).padStart(2, "0"))
+                        .join("");
+                    elPHashedApiKeyDisplay.textContent =
+                        "Hashed Key (SHA-256): " + hashHex;
+                } catch (err) {
+                    console.error(err);
+                    elPHashedApiKeyDisplay.textContent = "Error hashing key.";
+                }
+            }
+
+            /*************************************************************************************************
+             * SHOW BODY AFTER CSS + JS LOADS
+             *************************************************************************************************/
+            window.addEventListener("load", function () {
+                document.body.style.visibility = "visible";
+            });
+        </script>
+    </body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Better Motherfucking Website</title>
+        
+        <!-- Tailwind CSS -->
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        
+        <!-- 1. Define import map before any modules -->
+        <script type="importmap">
+            {
+                "imports": {
+                    "react": "https://esm.sh/react@19",
+                    "react-dom/client": "https://esm.sh/react-dom@19/client",
+                    "react-markdown": "https://esm.sh/react-markdown@9"
+                }
+            }
+        </script>
+
+        <!-- 2. Shim to make bare imports work -->
+        <script src="https://unpkg.com/es-module-shims@1.8.1/dist/es-module-shims.js"></script>
+
+        <!-- 3. Babel standalone for in-browser JSX + ESM compilation -->
+        <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    </head>
+    <body>
+        <div id="root"></div>
+
+        <script type="text/babel" data-type="module" data-presets="react">
+            import React, { useState, useEffect } from "react";
+            import ReactDOM from "react-dom/client";
+            import ReactMarkdown from "react-markdown";
+
+            // Tailwind class definitions
+            const twClasses = {
+                body: "bg-gray-50 text-gray-800 font-serif leading-relaxed m-0 p-0",
+                container: "max-w-2xl mx-auto px-6 py-8",
+                reactSection: "mt-8 p-6 bg-blue-50 border border-blue-200 rounded-lg",
+                reactContainer: "space-y-4",
+                reactMessage: "text-lg text-green-600 font-semibold",
+                buttonContainer: "flex items-center space-x-4 flex-wrap",
+                btn: "px-4 py-2 rounded font-medium transition-colors cursor-pointer border-none",
+                btnPrimary: "bg-blue-500 hover:bg-blue-600 text-white",
+                btnSecondary: "bg-gray-500 hover:bg-gray-600 text-white",
+                helpText: "text-sm text-gray-600"
+            };
+
+            // Custom markdown components with Tailwind styling
+            const markdownComponents = {
+                h1: ({ children }) => (
+                    <h1 className="text-4xl font-bold text-gray-900 mb-2 leading-tight">
+                        {children}
+                    </h1>
+                ),
+                h2: ({ children }) => (
+                    <h2 className="text-2xl font-semibold text-gray-900 mb-4 mt-8">
+                        {children}
+                    </h2>
+                ),
+                h3: ({ children }) => (
+                    <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                        {children}
+                    </h3>
+                ),
+                p: ({ children }) => (
+                    <p className="mb-4 text-lg leading-7">
+                        {children}
+                    </p>
+                ),
+                a: ({ href, children }) => (
+                    <a href={href} className="text-blue-600 hover:text-blue-800 underline transition-colors">
+                        {children}
+                    </a>
+                ),
+                ul: ({ children }) => (
+                    <ul className="list-disc list-inside mb-6 space-y-2 text-lg leading-7">
+                        {children}
+                    </ul>
+                ),
+                li: ({ children }) => (
+                    <li>{children}</li>
+                ),
+                code: ({ children }) => (
+                    <code className="bg-gray-200 px-2 py-1 rounded font-mono text-sm">
+                        {children}
+                    </code>
+                ),
+                blockquote: ({ children }) => (
+                    <blockquote className="border-l-4 border-blue-500 pl-6 py-4 mb-6 bg-blue-50 italic text-lg">
+                        {children}
+                    </blockquote>
+                ),
+                hr: () => (
+                    <hr className="border-gray-300 my-8" />
+                ),
+                em: ({ children }) => (
+                    <em className="italic text-blue-600">{children}</em>
+                ),
+                strong: ({ children }) => (
+                    <strong className="font-bold">{children}</strong>
+                )
+            };
+
+            // React Test Component
+            function ReactTest() {
+                const [count, setCount] = useState(0);
+                const [message, setMessage] = useState("React is working! 🎉");
+
+                return (
+                    <div className={twClasses.reactContainer}>
+                        <p className={twClasses.reactMessage}>{message}</p>
+                        <div className={twClasses.buttonContainer}>
+                            <button
+                                onClick={() => setCount(count + 1)}
+                                className={`${twClasses.btn} ${twClasses.btnPrimary}`}
+                            >
+                                Click me! ({count})
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setCount(0);
+                                    setMessage("Counter reset! React is definitely working! ✨");
+                                }}
+                                className={`${twClasses.btn} ${twClasses.btnSecondary}`}
+                            >
+                                Reset
+                            </button>
+                        </div>
+                        <p className={twClasses.helpText}>
+                            If you can see this component and the buttons work, React is successfully loaded!
+                        </p>
+                    </div>
+                );
+            }
+
+            // Main App Component
+            function App() {
+                const [markdownContent, setMarkdownContent] = useState('Loading...');
+                const [loading, setLoading] = useState(true);
+                const [error, setError] = useState(null);
+
+                useEffect(() => {
+                    // Apply body classes using Tailwind
+                    document.body.className = twClasses.body;
+
+                    // Fetch markdown content
+                    fetch('https://arfanc.neocities.org/25.6.15/mfing-site/mf-site-v8.md')
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error(`HTTP error! status: ${response.status}`);
+                            }
+                            return response.text();
+                        })
+                        .then(content => {
+                            setMarkdownContent(content);
+                            setLoading(false);
+                        })
+                        .catch(err => {
+                            console.error('Error fetching markdown:', err);
+                            setError(err.message);
+                            setLoading(false);
+                            // Fallback content
+                            setMarkdownContent(`# Error Loading Content
+
+Unable to load the markdown file. Please ensure \`mf-article-v8.md\` is available in the same directory.
+
+Error: ${err.message}`);
+                        });
+                }, []);
+
+                if (loading) {
+                    return (
+                        <div className={twClasses.container}>
+                            <div className="flex items-center justify-center min-h-screen">
+                                <div className="text-lg text-gray-600">Loading article...</div>
+                            </div>
+                        </div>
+                    );
+                }
+
+                return (
+                    <div className={twClasses.container}>
+                        {/* Render markdown content */}
+                        <ReactMarkdown components={markdownComponents}>
+                            {markdownContent}
+                        </ReactMarkdown>
+                        
+                        {/* React Test Component */}
+                        <div className={twClasses.reactSection}>
+                            <h3 className="text-xl font-semibold text-gray-900 mb-4">React Test Component</h3>
+                            <ReactTest />
+                        </div>
+                    </div>
+                );
+            }
+
+            // Render the app
+            const root = ReactDOM.createRoot(document.getElementById("root"));
+            root.render(<App />);
+        </script>
+    </body>
+</html>

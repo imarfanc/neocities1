@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Beginner Friendly Task List</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .customCheckbox {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        border: 2px solid #ccc;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        position: relative;
+      }
+      .customCheckbox:checked {
+        background-color: #4ade80;
+        border-color: #4ade80;
+        background-image: url("data:image/svg+xml,%3Csvg%20fill%3D'white'%20viewBox%3D'0%200%2020%2020'%20xmlns%3D'http%3A//www.w3.org/2000/svg'%3E%3Cpath%20fill-rule%3D'evenodd'%20d%3D'M16.707%206.293a1%201%200%2000-1.414-1.414L8%2012.172l-3.293-3.293a1%201%200%2010-1.414%201.414l4%204a1%201%200%20001.414%200l8-8z'%20clip-rule%3D'evenodd'%3E%3C/path%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: center;
+      }
+      .modalOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 999;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .modalContent {
+        background-color: #fff;
+        padding: 1.5rem;
+        border-radius: 0.375rem;
+        max-width: 600px;
+        width: 100%;
+      }
+      .tagBlue {
+        color: #3b82f6;
+      }
+      .tagGreen {
+        color: #22c55e;
+      }
+      .tagRed {
+        color: #ef4444;
+      }
+    </style>
+  </head>
+  <body class="bg-white min-h-screen flex flex-col items-center p-4">
+    <h1 id="mainTitle" class="text-3xl font-bold mb-6">Beginner Friendly Task List</h1>
+    <div class="w-full max-w-3xl flex justify-end mb-6">
+      <button
+        id="buttonOpenAddOverlay"
+        class="p-2 bg-blue-500 text-white rounded"
+      >
+        Add Task
+      </button>
+    </div>
+    <div class="w-full max-w-3xl flex justify-end mb-4">
+      <button
+        id="buttonSortTasks"
+        class="p-2 bg-gray-300 text-black rounded"
+      >
+        Sort by Date
+      </button>
+    </div>
+    <div class="w-full max-w-3xl">
+      <table class="w-full border-collapse" id="tasksTable">
+        <thead>
+          <tr>
+            <th class="p-2 border">Task Description</th>
+            <th class="p-2 border">Done</th>
+            <th class="p-2 border">Due Date</th>
+            <th class="p-2 border">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tasksTableBody"></tbody>
+      </table>
+    </div>
+    <div
+      id="overlayAddTask"
+      class="modalOverlay hidden"
+    >
+      <div class="modalContent">
+        <h2 id="addTaskTitle" class="text-xl font-bold mb-4">Add a Task</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <label for="inputAddText" class="font-semibold">Description</label>
+          <textarea
+            id="inputAddText"
+            rows="3"
+            class="p-2 border rounded resize-none"
+          ></textarea>
+          <label for="inputAddDone" class="font-semibold">Mark as done</label>
+          <input
+            id="inputAddDone"
+            type="checkbox"
+            class="customCheckbox"
+          />
+          <label for="inputAddDate" class="font-semibold">Due date</label>
+          <input
+            id="inputAddDate"
+            type="date"
+            class="p-2 border rounded"
+          />
+        </div>
+        <div class="flex justify-end gap-2 mt-4">
+          <button
+            id="buttonCancelAdd"
+            class="px-4 py-2 bg-gray-300 text-black rounded"
+          >
+            Cancel
+          </button>
+          <button
+            id="buttonSaveNewTask"
+            class="px-4 py-2 bg-blue-500 text-white rounded"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      id="overlayEditTask"
+      class="modalOverlay hidden"
+    >
+      <div class="modalContent">
+        <h2 id="editTaskTitle" class="text-xl font-bold mb-4">Edit Task</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <label for="inputEditText" class="font-semibold">Description</label>
+          <textarea
+            id="inputEditText"
+            rows="3"
+            class="p-2 border rounded resize-none"
+          ></textarea>
+          <label for="inputEditDone" class="font-semibold">Mark as done</label>
+          <input
+            id="inputEditDone"
+            type="checkbox"
+            class="customCheckbox"
+          />
+          <label for="inputEditDate" class="font-semibold">Due date</label>
+          <input
+            id="inputEditDate"
+            type="date"
+            class="p-2 border rounded"
+          />
+        </div>
+        <div class="flex justify-end gap-2 mt-4">
+          <button
+            id="buttonCancelEdit"
+            class="px-4 py-2 bg-gray-300 text-black rounded"
+          >
+            Cancel
+          </button>
+          <button
+            id="buttonSaveEdit"
+            class="px-4 py-2 bg-blue-500 text-white rounded"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      const tasks = []
+      let sortOrder = 'asc'
+      let taskIdToEdit = null
+      const tasksTableBody = document.getElementById('tasksTableBody')
+      const buttonOpenAddOverlay = document.getElementById('buttonOpenAddOverlay')
+      const buttonSortTasks = document.getElementById('buttonSortTasks')
+      const overlayAddTask = document.getElementById('overlayAddTask')
+      const overlayEditTask = document.getElementById('overlayEditTask')
+      const buttonCancelAdd = document.getElementById('buttonCancelAdd')
+      const buttonSaveNewTask = document.getElementById('buttonSaveNewTask')
+      const buttonCancelEdit = document.getElementById('buttonCancelEdit')
+      const buttonSaveEdit = document.getElementById('buttonSaveEdit')
+      const inputAddText = document.getElementById('inputAddText')
+      const inputAddDone = document.getElementById('inputAddDone')
+      const inputAddDate = document.getElementById('inputAddDate')
+      const inputEditText = document.getElementById('inputEditText')
+      const inputEditDone = document.getElementById('inputEditDone')
+      const inputEditDate = document.getElementById('inputEditDate')
+      const todayString = new Date().toISOString().split('T')[0]
+      inputAddDate.value = todayString
+
+      function openAddOverlay() {
+        overlayAddTask.classList.remove('hidden')
+      }
+      function closeAddOverlay() {
+        overlayAddTask.classList.add('hidden')
+      }
+      function openEditOverlay() {
+        overlayEditTask.classList.remove('hidden')
+      }
+      function closeEditOverlay() {
+        overlayEditTask.classList.add('hidden')
+      }
+      function highlightSpecialWords(text) {
+        const tokens = text.split(/(\s+)/)
+        let result = ''
+        tokens.forEach(token => {
+          if (token.startsWith('#')) {
+            result += '<span class="tagBlue">' + token + '</span>'
+          } else if (token.startsWith('@')) {
+            result += '<span class="tagGreen">' + token + '</span>'
+          } else if (token.startsWith('$')) {
+            result += '<span class="tagRed">' + token + '</span>'
+          } else {
+            result += token
+          }
+        })
+        return result
+      }
+      function renderTasks() {
+        tasksTableBody.innerHTML = ''
+        tasks.forEach(task => {
+          const row = document.createElement('tr')
+          const descCell = document.createElement('td')
+          const doneCell = document.createElement('td')
+          const dateCell = document.createElement('td')
+          const actionsCell = document.createElement('td')
+          descCell.className = 'p-2 border align-top'
+          doneCell.className = 'p-2 border text-center align-top'
+          dateCell.className = 'p-2 border text-center align-top'
+          actionsCell.className = 'p-2 border text-center align-top'
+          descCell.innerHTML = '<span id="spanTaskDesc-' + task.id + '" ' 
+            + (task.done ? 'style="text-decoration: line-through;" ' : '') 
+            + '>' 
+            + highlightSpecialWords(task.text) + '</span>'
+          const check = document.createElement('input')
+          check.type = 'checkbox'
+          check.checked = task.done
+          check.className = 'customCheckbox'
+          check.id = 'checkTaskDone-' + task.id
+          check.addEventListener('change', function() {
+            task.done = !task.done
+            renderTasks()
+          })
+          doneCell.appendChild(check)
+          dateCell.textContent = task.dueDate
+          const buttonEdit = document.createElement('button')
+          buttonEdit.textContent = 'Edit'
+          buttonEdit.className = 'px-2 py-1 bg-yellow-300 text-black rounded mr-2'
+          buttonEdit.id = 'buttonEditTask-' + task.id
+          buttonEdit.addEventListener('click', function() {
+            taskIdToEdit = task.id
+            inputEditText.value = task.text
+            inputEditDone.checked = task.done
+            inputEditDate.value = task.dueDate
+            openEditOverlay()
+          })
+          const buttonDelete = document.createElement('button')
+          buttonDelete.textContent = 'Delete'
+          buttonDelete.className = 'px-2 py-1 bg-red-500 text-white rounded'
+          buttonDelete.id = 'buttonDeleteTask-' + task.id
+          buttonDelete.addEventListener('click', function() {
+            const index = tasks.findIndex(t => t.id === task.id)
+            if (index >= 0) {
+              tasks.splice(index, 1)
+              renderTasks()
+            }
+          })
+          actionsCell.appendChild(buttonEdit)
+          actionsCell.appendChild(buttonDelete)
+          row.appendChild(descCell)
+          row.appendChild(doneCell)
+          row.appendChild(dateCell)
+          row.appendChild(actionsCell)
+          tasksTableBody.appendChild(row)
+        })
+      }
+      function addNewTask() {
+        const textVal = inputAddText.value.trim()
+        const doneVal = inputAddDone.checked
+        const dateVal = inputAddDate.value
+        if (!textVal || !dateVal) {
+          return
+        }
+        const newTask = {
+          id: Date.now(),
+          text: textVal,
+          done: doneVal,
+          dueDate: dateVal
+        }
+        tasks.push(newTask)
+        inputAddText.value = ''
+        inputAddDone.checked = false
+        inputAddDate.value = todayString
+        closeAddOverlay()
+        renderTasks()
+      }
+      function sortTasksByDate() {
+        tasks.sort((a, b) => {
+          const dateA = new Date(a.dueDate).getTime()
+          const dateB = new Date(b.dueDate).getTime()
+          return sortOrder === 'asc' ? dateA - dateB : dateB - dateA
+        })
+        sortOrder = sortOrder === 'asc' ? 'desc' : 'asc'
+        renderTasks()
+      }
+      function saveEditedTask() {
+        const textVal = inputEditText.value.trim()
+        const doneVal = inputEditDone.checked
+        const dateVal = inputEditDate.value
+        if (!textVal || !dateVal) {
+          return
+        }
+        const index = tasks.findIndex(t => t.id === taskIdToEdit)
+        if (index >= 0) {
+          tasks[index].text = textVal
+          tasks[index].done = doneVal
+          tasks[index].dueDate = dateVal
+        }
+        closeEditOverlay()
+        renderTasks()
+      }
+      buttonOpenAddOverlay.addEventListener('click', openAddOverlay)
+      buttonCancelAdd.addEventListener('click', closeAddOverlay)
+      buttonSaveNewTask.addEventListener('click', addNewTask)
+      buttonSortTasks.addEventListener('click', sortTasksByDate)
+      buttonCancelEdit.addEventListener('click', closeEditOverlay)
+      buttonSaveEdit.addEventListener('click', saveEditedTask)
+      renderTasks()
+    </script>
+  </body>
+</html>

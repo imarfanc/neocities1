@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[Your Name]'s Website</title>
+    <meta name="description" content="Personal website of [Your Name]">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f0;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        #wrapper {
+            width: 90%;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        header, nav, .box {
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #e0e0e0;
+        }
+        nav a {
+            display: block;
+            margin: 5px 0;
+            text-decoration: none;
+            color: #555;
+        }
+        nav a:hover {
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div id="wrapper">
+        <header>
+            <h1>Welcome to [Your Name]'s Corner</h1>
+        </header>
+        <nav>
+            <a href="#about">About</a>
+            <a href="#blog">Blog</a>
+            <a href="#projects">Projects</a>
+        </nav>
+        <div id="about" class="box">
+            <h2>About Me</h2>
+            <p>Hi, I'm [Your Name]! This is my little corner of the internet where I share my thoughts and projects.</p>
+        </div>
+        <div id="blog" class="box">
+            <h2>Blog</h2>
+            <p>Here's where I'll write about my adventures in coding, life, and everything in between.</p>
+        </div>
+        <div id="projects" class="box">
+            <h2>Projects</h2>
+            <p>Check out some of the projects I've been working on:</p>
+            <ul>
+                <li>Project 1: Description</li>
+                <li>Project 2: Description</li>
+            </ul>
+        </div>
+        <footer>
+            <p>&copy; [Current Year] [Your Name]. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Example: Change theme
+            document.getElementById('theme-toggle').addEventListener('click', function() {
+                document.body.classList.toggle('dark-theme');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aqua">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>DaisyUI Checklists</title>
+
+  <!-- ===== CONFIG =============================== -->
+  <script>
+    const CONFIG = {
+      version: 1,
+      theme: "aqua",
+      cardWidth: "16rem",
+      sidebarWidth: "12rem",
+      favicon: "https://cdn.midjourney.com/043f3f20-475b-4c72-af76-fb95f06240b5/0_3.png"
+    };
+  </script>
+
+  <!-- Tailwind 4 & DaisyUI 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet"/>
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+
+  <script>
+    /* bootstrap theme + favicon + css vars */
+    (()=>{const l=document.createElement('link');l.rel='icon';l.href=CONFIG.favicon;document.head.appendChild(l);})();
+    const root=document.documentElement;
+    root.setAttribute('data-theme',localStorage.getItem('theme')||CONFIG.theme);
+    root.style.setProperty('--card-width',CONFIG.cardWidth);
+    root.style.setProperty('--sidebar-width',CONFIG.sidebarWidth);
+  </script>
+  <style>
+    #sidebarMenu{width:var(--sidebar-width);display:flex;flex-direction:column;}
+    #sidebarMenu .sidebar-top{flex:1;}
+    #sidebarMenu .sidebar-bottom{border-top:1px solid var(--fallback-bc,oklch(var(--bc)/0.2));padding-top:1rem;margin-top:1rem;}
+    /* masonry layout */
+    #checklistContainer{column-width:var(--card-width);column-gap:1rem;padding-top:.25rem;}
+    .card{display:inline-block;width:100%;margin:0 0 1rem 0;break-inside:avoid;position:relative;}
+    .edit-btn{position:absolute;top:.5rem;right:.5rem;opacity:0;transition:opacity .2s;}
+    .card:hover .edit-btn{opacity:1;}
+    label[for="drawer-toggle"]{display:flex!important;align-items:center;justify-content:center;}
+  </style>
+</head>
+<body class="min-h-screen">
+<label for="drawer-toggle" class="btn btn-square btn-ghost fixed top-4 left-1 z-30 lg:hidden"><span class="iconify" data-icon="mdi:menu"></span></label>
+<div class="drawer lg:drawer-open">
+  <input id="drawer-toggle" type="checkbox" class="drawer-toggle"/>
+  <div class="drawer-content px-4 py-6"><main id="checklistContainer"></main></div>
+  <div class="drawer-side">
+    <label for="drawer-toggle" class="drawer-overlay"></label>
+    <aside id="sidebarMenu" class="menu p-4 min-h-full bg-base-100 text-base-content">
+      <div class="sidebar-top">
+        <div class="flex items-center justify-between pl-4 mb-2">
+          <h1 class="text-lg font-bold">My Checklists</h1>
+          <button id="openModalBtn" class="btn btn-square btn-ghost" title="Add"><span class="iconify" data-icon="mdi:plus"></span></button>
+        </div>
+        <h2 class="menu-title mb-2">Categories</h2>
+        <ul id="categoryList" class="flex flex-col gap-1"></ul>
+        <button id="resetFilter" class="btn btn-neutral btn-sm mt-4 hidden">Show All</button>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="dropdown dropdown-end w-full mb-4">
+          <label tabindex="0" role="button" class="btn btn-sm btn-ghost w-full justify-between"><span class="iconify" data-icon="mdi:theme-light-dark"></span>Theme<span class="iconify-inline" data-icon="mdi:chevron-down"></span></label>
+          <ul tabindex="0" id="theme-list" class="dropdown-content bg-base-300 rounded-box z-10 w-full p-2 shadow-2xl text-sm">
+            <li><input type="radio" name="theme" class="theme-radio w-full btn btn-xs btn-ghost justify-start" aria-label="Default" value="default"/></li>
+            <li><input type="radio" name="theme" class="theme-radio w-full btn btn-xs btn-ghost justify-start" aria-label="Retro" value="retro"/></li>
+            <li><input type="radio" name="theme" class="theme-radio w-full btn btn-xs btn-ghost justify-start" aria-label="Cyberpunk" value="cyberpunk"/></li>
+            <li><input type="radio" name="theme" class="theme-radio w-full btn btn-xs btn-ghost justify-start" aria-label="Valentine" value="valentine"/></li>
+            <li><input type="radio" name="theme" class="theme-radio w-full btn btn-xs btn-ghost justify-start" aria-label="Aqua" value="aqua"/></li>
+          </ul>
+        </div>
+        <div class="join w-full"><button id="exportBtn" class="btn btn-neutral btn-xs join-item flex-1" title="Export"><span class="iconify" data-icon="mdi:tray-arrow-down"></span></button><label for="importFile" class="btn btn-neutral btn-xs join-item flex-1" title="Import"><span class="iconify" data-icon="mdi:tray-arrow-up"></span></label><input id="importFile" type="file" accept="application/json" class="hidden"/></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<dialog id="listModal" class="modal">
+  <div class="modal-box">
+    <h3 id="modalTitle" class="font-bold text-lg mb-4">New Checklist</h3>
+    <form id="listForm" class="space-y-3">
+      <label class="form-control w-full"><span class="label">Title</span><input id="titleInput" required class="input input-bordered w-full"/></label>
+      <label class="form-control w-full"><span class="label">Category</span><input id="categoryInput" required class="input input-bordered w-full"/></label>
+      <label class="form-control w-full"><span class="label">Color</span><select id="colorInput" class="select select-bordered w-full"><option value="primary">Primary</option><option value="secondary">Secondary</option><option value="accent">Accent</option><option value="info">Info</option><option value="success">Success</option><option value="warning">Warning</option><option value="error">Error</option></select></label>
+      <label class="form-control"><span class="label">Initial tasks (one per line)</span><textarea id="tasksInput" rows="4" class="textarea textarea-bordered w-full"></textarea></label>
+      <div class="modal-action"><button type="submit" class="btn btn-primary">Save</button><button type="button" class="btn" onclick="listModal.close()">Cancel</button></div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);const $$=s=>document.querySelectorAll(s);
+const load=()=>JSON.parse(localStorage.getItem('checklists')||`{"version":${CONFIG.version},"items":[]}`);
+const save=d=>localStorage.setItem('checklists',JSON.stringify(d));
+let state=load();if(state.version!==CONFIG.version){state={version:CONFIG.version,items:[]};save(state);}let activeCategory=null;let editingId=null;
+function renderCategories(){const list=$('#categoryList');list.innerHTML='';[...new Set(state.items.map(c=>c.category))].sort().forEach(cat=>{const li=document.createElement('li');li.innerHTML=`<button class="btn btn-sm btn-soft justify-start w-fit">${cat}</button>`;li.firstChild.onclick=()=>{activeCategory=cat;$('#resetFilter').classList.remove('hidden');renderChecklists();};list.appendChild(li);});}
+function taskLi(t,i,c){return`<li class="flex items-center gap-2"><input type="checkbox" data-index="${i}" class="checkbox checkbox-xs checkbox-${c.color}" ${t.done?'checked':''}/><label class="flex-1 cursor-pointer ${t.done?'line-through opacity-60':''}" data-index="${i}">${t.text}</label></li>`;}
+function makeCard(c){const card=document.createElement('div');card.className=`card border-l-4 border-${c.color} bg-base-200 group`;card.innerHTML=`<button class="btn btn-xs btn-circle btn-ghost edit-btn" title="Edit"><span class="iconify" data-icon="mdi:pencil"></span></button><div class="card-body p-4"><div class="flex items-center justify-between"><h2 class="card-title">${c.title}</h2><span class="badge badge-${c.color}">${c.category}</span></div><ul class="space-y-2">${c.tasks.map((t,i)=>taskLi(t,i,c)).join('')}</ul><div class="join w-full mt-2"><input type="text" placeholder="New task…" class="input input-sm join-item flex-grow"/><button class="btn btn-sm btn-${c.color} join-item">Add</button></div></div>`;
+const input=card.querySelector('.input');card.querySelector('.btn.btn-sm').onclick=()=>{const txt=input.value.trim();if(!txt)return;c.tasks.push({text:txt,done:false});save(state);renderChecklists();};
+card.querySelectorAll('input[type="checkbox"]').forEach(cb=>{cb.onchange=()=>{const idx=+cb.dataset.index;c.tasks[idx].done=cb.checked;save(state);const label=cb.nextElementSibling;label.classList.toggle('line-through',cb.checked);label.classList.toggle('opacity-60',cb.checked);};});
+card.querySelectorAll('label[data-index]').forEach(l=>{l.onclick=()=>{const idx=+l.dataset.index;const cb=card.querySelector(`input[data-index="${idx}"]`);cb.checked=!cb.checked;cb.dispatchEvent(new Event('change'));};});
+card.querySelector('.edit-btn').onclick=()=>openModal(c.id);
+return card;}
+function renderChecklists(){const cont=$('#checklistContainer');cont.innerHTML='';state.items.filter(c=>!activeCategory||c.category===activeCategory).forEach(c=>cont.appendChild(makeCard(c)));}
+function openModal(id=null){editingId=id;const isEdit=Boolean(id);$('#modalTitle').textContent=isEdit?'Edit Checklist':'New Checklist';if(isEdit){const item=state.items.find(x=>x.id===id);$('#titleInput').value=item.title;$('#categoryInput').value=item.category;$('#colorInput').value=item.color;$('#tasksInput').value=item.tasks.map(t=>t.text).join('\n');}else{$('#listForm').reset();$('#tasksInput').value='';}
+listModal.showModal();}
+$('#openModalBtn').onclick=()=>openModal();
+$('#listForm').onsubmit=e=>{e.preventDefault();const title=$('#titleInput').value.trim();const category=$('#categoryInput').value.trim();const color=$('#colorInput').value;const tasksTxt=$('#tasksInput').value.split('\n').map(t=>t.trim()).filter(Boolean);
+if(editingId){const item=state.items.find(x=>x.id===editingId);item.title=title;item.category=category;item.color=color;if(tasksTxt.length&&item.tasks.length===0){item.tasks=tasksTxt.map(t=>({text:t,done:false}));}}
+else{const id=Date.now();const tasks=tasksTxt.map(t=>({text:t,done:false}));state.items.push({id,title,category,color,tasks});}
+save(state);listModal.close();renderCategories();renderChecklists();editingId=null;};
+$$('.theme-radio').forEach(r=>r.onchange=()=>{if(r.checked){root.setAttribute('data-theme',r.value);localStorage.setItem('theme',r.value);}});
+$('#exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`checklists_v${CONFIG.version}.json`;a.click();};
+$('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const R=new FileReader();R.onload=evt=>{try{const data=JSON.parse(evt.target.result);if(data.version!==CONFIG.version)throw'Version mismatch';state=data;save(state);renderCategories();renderChecklists();}catch(err){alert('Invalid file');}};R.readAsText(f);e.target.value='';};
+$('#resetFilter').onclick=()=>{activeCategory=null;$('#resetFilter').classList.add('hidden');renderChecklists();};
+renderCategories();renderChecklists();
+</script>
+</body>
+</html>

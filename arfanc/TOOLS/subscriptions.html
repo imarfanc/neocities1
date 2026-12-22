@@ -1,0 +1,2409 @@
+<!DOCTYPE html>
+<html data-theme="light">
+  <head>
+    <base href="/" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subscription Manager</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Boxicons -->
+    <link
+      href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
+      rel="stylesheet"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://companieslogo.com/img/orig/6862.HK-343b2a76.png"
+    />
+
+    <style>
+      /* Light theme variables */
+      :root {
+        --primary-color: #1a237e;
+        --secondary-color: #283593;
+        --accent-color: #3949ab;
+        --background-color: #f5f5f5;
+        --text-color: #212121;
+        --card-bg: #ffffff;
+      }
+
+      /* Dark theme variables */
+      [data-theme='dark'] {
+        --primary-color: #0d0d0d;
+        --secondary-color: #1c1c1c;
+        --accent-color: #3949ab;
+        --background-color: #121212;
+        --text-color: #e0e0e0;
+        --card-bg: #1f1f1f;
+      }
+
+      /* Blue theme variables (example) */
+      [data-theme='blue'] {
+        --primary-color: #0d47a1;
+        --secondary-color: #1976d2;
+        --accent-color: #2196f3;
+        --background-color: #e3f2fd;
+        --text-color: #0d47a1;
+        --card-bg: #ffffff;
+      }
+
+      body {
+        font-family: 'Nunito', sans-serif;
+        background: var(--background-color);
+        color: var(--text-color);
+        margin-bottom: 100px; /* Just to give some space at the bottom */
+      }
+
+      .navbar {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--secondary-color)
+        );
+      }
+
+      .card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: none;
+        border-radius: 10px;
+        background: var(--card-bg);
+        cursor: pointer;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .tag {
+        background: var(--accent-color);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        margin: 2px;
+        display: inline-block;
+      }
+
+      .filter-btn {
+        border: none;
+        background: white;
+        padding: 6px 12px;
+        margin: 5px;
+        border-radius: 20px;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+
+      [data-theme='dark'] .filter-btn,
+      [data-theme='blue'] .filter-btn {
+        background: var(--card-bg);
+        color: var(--text-color);
+        border: 1px solid #3a3a3a;
+      }
+
+      .filter-btn.active {
+        background: var(--accent-color);
+        color: white;
+      }
+
+      .search-container {
+        position: relative;
+      }
+
+      .search-input {
+        border-radius: 20px;
+        padding: 6px 35px 6px 14px;
+        border: 2px solid #eee;
+        width: 100%;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+        background: var(--card-bg);
+        color: var(--text-color);
+      }
+
+      [data-theme='dark'] .search-input,
+      [data-theme='blue'] .search-input {
+        border-color: #333;
+      }
+
+      .search-input:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 0.2rem rgba(57, 73, 171, 0.25);
+      }
+
+      .search-icon-btn {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #666;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        height: 100%;
+        padding: 0 8px;
+      }
+
+      [data-theme='dark'] .search-icon-btn,
+      [data-theme='blue'] .search-icon-btn {
+        color: #bbb;
+      }
+
+      .sort-btn,
+      .view-btn,
+      .group-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        margin: 0 3px;
+        border-radius: 8px;
+        background: #fff;
+        transition: all 0.3s;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: var(--text-color);
+      }
+
+      [data-theme='dark'] .sort-btn,
+      [data-theme='dark'] .view-btn,
+      [data-theme='dark'] .group-btn,
+      [data-theme='blue'] .sort-btn,
+      [data-theme='blue'] .view-btn,
+      [data-theme='blue'] .group-btn {
+        background: var(--card-bg);
+        color: var(--text-color);
+        border: 1px solid #3a3a3a;
+      }
+
+      .sort-btn.active,
+      .view-btn.active,
+      .group-btn.active {
+        background: var(--accent-color) !important;
+        color: #fff !important;
+      }
+
+      .group-btn {
+        border: 2px solid var(--accent-color);
+        background: var(--card-bg);
+        color: var(--accent-color);
+        transition: all 0.3s;
+      }
+
+      .group-btn:hover {
+        background: var(--accent-color);
+        color: white;
+      }
+
+      .edit-overlay,
+      .settings-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        padding: 20px;
+      }
+
+      .edit-container,
+      .settings-container {
+        background: var(--card-bg);
+        border-radius: 10px;
+        padding: 20px;
+        max-width: 900px;
+        margin: 20px auto;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .json-editor {
+        width: 100%;
+        height: 500px;
+        font-family: monospace;
+        font-size: 12px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        background: var(--background-color);
+        color: var(--text-color);
+      }
+
+      .bookmark-icon {
+        cursor: pointer;
+        transition: color 0.3s;
+      }
+
+      .bookmark-icon:hover {
+        color: var(--accent-color);
+      }
+
+      .bookmark-icon.active {
+        color: var(--accent-color);
+      }
+
+      .minimal-list {
+        list-style: none;
+        padding: 0;
+      }
+
+      .minimal-list li {
+        padding: 4px 0px;
+        cursor: pointer;
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        transition: all 0.2s ease;
+      }
+
+      .minimal-list li:hover {
+        transform: translateX(4px);
+        color: var(--accent-color);
+      }
+      .minimal-list img {
+        padding-top: 5px;
+        width: auto;
+        height: auto;
+        max-width: 20px;
+        max-height: 20px;
+      }
+
+      .small-card {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: flex-start;
+        background: var(--card-bg);
+        cursor: pointer;
+      }
+
+      .small-card img {
+        width: 16px;
+        height: 16px;
+        margin-right: 8px;
+      }
+
+      .small-card .title-section {
+        flex: 1;
+      }
+
+      .small-card .title-section h6 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .small-card .title-section p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: #666;
+      }
+
+      [data-theme='dark'] .small-card .title-section p,
+      [data-theme='blue'] .small-card .title-section p {
+        color: #aaa;
+      }
+
+      .multi-column-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 0.5rem;
+      }
+
+      .category-group {
+        margin-bottom: 1rem;
+        break-inside: avoid;
+      }
+
+      .category-group-header {
+        background: var(--accent-color);
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 6px;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+        column-count: 3;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+
+      .form-row label {
+        text-align: right;
+        font-weight: 500;
+      }
+
+      .form-row textarea {
+        min-height: 100px;
+      }
+
+      @media (max-width: 768px) {
+        .form-row {
+          grid-template-columns: 1fr;
+          gap: 0.5rem;
+        }
+
+        .form-row label {
+          text-align: left;
+        }
+      }
+
+      #topControlsRow {
+        height: auto;
+        min-height: 60px;
+        padding: 1rem 0;
+        margin: 0;
+        background: var(--background-color);
+      }
+
+      .radio-group {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 10px;
+      }
+
+      .radio-group label {
+        cursor: pointer;
+      }
+
+      .radio-group input[type='radio'] {
+        margin-right: 5px;
+      }
+
+      .btn {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .navbar {
+        margin-bottom: 0 !important;
+        padding: 1rem;
+      }
+
+      .navbar .btn {
+        width: auto;
+        height: auto;
+        padding: 6px 12px;
+      }
+
+      #controlsRightSide {
+        gap: 0.5rem !important;
+        padding: 0 1rem;
+        flex-wrap: wrap;
+      }
+
+      @media (max-width: 768px) {
+        #topControlsRow {
+          padding: 0.5rem 0;
+        }
+
+        #searchContainer {
+          margin-bottom: 0.5rem;
+        }
+
+        #controlsRightSide {
+          justify-content: center !important;
+        }
+      }
+
+      #mainNavbar.sticky {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      #topControlsRow.sticky {
+        position: sticky;
+        z-index: 999;
+        margin-top: 0 !important;
+      }
+
+      #categoryFilters.sticky {
+        position: sticky;
+        z-index: 998;
+        background: var(--background-color);
+        padding: 0.5rem 0;
+        margin: 0;
+      }
+
+      [data-theme='dark'] .card-text,
+      [data-theme='dark'] .card-title,
+      [data-theme='dark'] .text-muted,
+      [data-theme='blue'] .card-text,
+      [data-theme='blue'] .card-title,
+      [data-theme='blue'] .text-muted {
+        color: var(--text-color) !important;
+      }
+
+      .edit-container .btn,
+      .settings-container .btn,
+      .modal .btn {
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      #controlsRightSide {
+        gap: 1rem !important;
+      }
+
+      .alert-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        max-width: 300px;
+        background: var(--card-bg);
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        padding: 12px 16px;
+        display: none;
+        border-left: 4px solid;
+        animation: slideIn 0.3s ease-out;
+      }
+
+      .alert-container.success {
+        border-left-color: #28a745;
+      }
+
+      .alert-container.error {
+        border-left-color: #dc3545;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .settings-section {
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--accent-color);
+      }
+
+      .settings-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .font-size-control {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .font-size-control input[type='range'] {
+        flex: 1;
+      }
+
+      .font-size-control span {
+        min-width: 3em;
+        text-align: right;
+      }
+
+      .card-body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .card-body .d-flex.align-items-center {
+        align-items: flex-start !important;
+      }
+
+      .edit-container .bottom-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: end;
+        gap: 8px;
+      }
+
+      .settings-form-row {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+
+      .settings-form-row label {
+        text-align: right;
+        font-weight: 500;
+      }
+
+      @media (max-width: 768px) {
+        .settings-form-row {
+          grid-template-columns: 1fr;
+          gap: 0.5rem;
+        }
+
+        .settings-form-row label {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body id="mainContainerBody">
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4" id="mainNavbar">
+      <div class="container" id="navbarContainer">
+        <!-- Show total # of subscriptions next to "Subscriptions" -->
+        <a class="navbar-brand" href="#" id="navbarBrand">
+          <i class="bx bx-link-alt"></i>
+          Subscriptions (
+          <span id="totalSubscriptionsCount"></span>
+          )
+        </a>
+        <div class="d-flex" id="navbarButtons">
+          <button
+            class="btn btn-light me-2"
+            onclick="showAddSubscriptionModal()"
+            id="addSubscriptionButton"
+          >
+            <i class="bx bx-plus"></i>
+            Add Subscription
+          </button>
+          <button
+            class="btn btn-light me-2"
+            onclick="openJsonEditorOverlay()"
+            id="editJSONButton"
+          >
+            <i class="bx bx-edit"></i>
+            Edit JSON
+          </button>
+          <button
+            class="btn btn-light"
+            onclick="openSettingsOverlay()"
+            id="settingsButton"
+          >
+            <i class="bx bx-cog"></i>
+            Settings
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="container" id="mainContainer">
+      <div class="row mb-4 align-items-center" id="topControlsRow">
+        <div class="col-md-4" id="searchContainer">
+          <div class="search-container">
+            <!-- data list for search suggestions -->
+            <input
+              type="text"
+              class="search-input"
+              placeholder="Search subscriptions or press Enter for web search..."
+              id="searchField"
+              list="searchSuggestions"
+            />
+            <datalist id="searchSuggestions"></datalist>
+            <button class="search-icon-btn" id="searchButton">
+              <i class="bx bx-search"></i>
+            </button>
+          </div>
+        </div>
+        <div
+          class="col-md-8 text-end d-flex justify-content-end align-items-center gap-2"
+          id="controlsRightSide"
+        >
+          <div class="d-flex align-items-center" id="sortButtonsContainer">
+            <button
+              class="sort-btn"
+              onclick="chooseSortOption('dateSubscribed')"
+              title="Sort by Date"
+              id="sortByDateButton"
+            >
+              <i class="bx bx-calendar"></i>
+            </button>
+            <button
+              class="sort-btn"
+              onclick="chooseSortOption('serviceName')"
+              title="Sort by Service Name"
+              id="sortByNameButton"
+            >
+              <i class="bx bx-font"></i>
+            </button>
+            <button
+              class="sort-btn"
+              onclick="chooseSortOption('category')"
+              title="Sort by Category"
+              id="sortByCategoryButton"
+            >
+              <i class="bx bx-folder"></i>
+            </button>
+            <button
+              class="sort-btn"
+              onclick="chooseSortOption('userRating')"
+              title="Sort by Rating"
+              id="sortByRatingButton"
+            >
+              <i class="bx bx-star"></i>
+            </button>
+          </div>
+
+          <div class="d-flex align-items-center" id="viewButtonsContainer">
+            <button
+              class="view-btn"
+              onclick="chooseViewStyle('card')"
+              title="Card View"
+              id="cardViewButton"
+            >
+              <i class="bx bx-grid-alt"></i>
+            </button>
+            <button
+              class="view-btn"
+              onclick="chooseViewStyle('small-card')"
+              title="Small Card View"
+              id="smallCardViewButton"
+            >
+              <i class="bx bx-grid-small"></i>
+            </button>
+            <button
+              class="view-btn"
+              onclick="chooseViewStyle('minimal')"
+              title="Minimal View"
+              id="minimalViewButton"
+            >
+              <i class="bx bx-list-ul"></i>
+            </button>
+          </div>
+
+          <div class="d-flex align-items-center">
+            <button
+              class="group-btn"
+              onclick="toggleCategoryGrouping()"
+              title="Group by Category"
+              id="groupByCategoryButton"
+            >
+              <i class="bx bx-group"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-container mb-4" id="categoryFilters"></div>
+      <div id="subscriptionsContainer"></div>
+    </div>
+
+    <!-- ADD SUBSCRIPTION MODAL -->
+    <div class="modal fade" id="addSubscriptionModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div
+          class="modal-content"
+          style="background: var(--card-bg); color: var(--text-color);"
+        >
+          <div class="modal-header">
+            <h5 class="modal-title">Add New Subscription</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="addSubscriptionForm">
+              <div class="form-row">
+                <label>Service Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="newServiceName"
+                  required
+                />
+              </div>
+
+              <!-- Website Link with Paste button -->
+              <div class="form-row">
+                <label>Website Link</label>
+                <div class="input-group">
+                  <input
+                    type="url"
+                    class="form-control"
+                    id="newWebsiteLink"
+                    required
+                  />
+                  <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    onclick="pasteClipboardIntoField('newWebsiteLink')"
+                  >
+                    Paste
+                  </button>
+                </div>
+              </div>
+
+              <!-- Logo URL with Paste button -->
+              <div class="form-row">
+                <label>Logo URL</label>
+                <div class="input-group">
+                  <input
+                    type="url"
+                    class="form-control"
+                    id="newLogoUrl"
+                    placeholder="Leave empty to auto-detect"
+                  />
+                  <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    onclick="pasteClipboardIntoField('newLogoUrl')"
+                  >
+                    Paste
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label>Category</label>
+                <input
+                  list="categoryOptions"
+                  type="text"
+                  class="form-control"
+                  id="newSubscriptionCategory"
+                  required
+                />
+                <datalist id="categoryOptions"></datalist>
+              </div>
+
+              <div class="form-row">
+                <label>Notes</label>
+                <textarea
+                  class="form-control"
+                  id="newSubscriptionNotes"
+                  rows="3"
+                ></textarea>
+              </div>
+
+              <div class="form-row">
+                <label>Tags (comma-separated)</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="newSubscriptionTags"
+                />
+              </div>
+
+              <div class="form-row">
+                <label>Date Subscribed</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="newSubscriptionDate"
+                />
+              </div>
+
+              <div class="form-row">
+                <label>Rating (0-5)</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="newSubscriptionRating"
+                  min="0"
+                  max="5"
+                  step="0.5"
+                  value="0"
+                />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              onclick="addNewSubscription()"
+            >
+              Add Subscription
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT SUBSCRIPTION MODAL -->
+    <div class="modal fade" id="editSubscriptionModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div
+          class="modal-content"
+          style="background: var(--card-bg); color: var(--text-color);"
+        >
+          <div class="modal-header">
+            <h5 class="modal-title">Edit Subscription</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="editSubscriptionForm">
+              <div class="form-row">
+                <label>Service Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editServiceName"
+                  required
+                />
+              </div>
+              <div class="form-row">
+                <label>Website Link</label>
+                <input
+                  type="url"
+                  class="form-control"
+                  id="editWebsiteLink"
+                  required
+                />
+              </div>
+              <div class="form-row">
+                <label>Logo URL</label>
+                <input type="url" class="form-control" id="editLogoUrl" />
+              </div>
+              <div class="form-row">
+                <label>Category</label>
+                <input
+                  list="editCategoryOptions"
+                  type="text"
+                  class="form-control"
+                  id="editSubscriptionCategory"
+                  required
+                />
+                <datalist id="editCategoryOptions"></datalist>
+              </div>
+              <div class="form-row">
+                <label>Notes</label>
+                <textarea
+                  class="form-control"
+                  id="editSubscriptionNotes"
+                  rows="3"
+                ></textarea>
+              </div>
+              <div class="form-row">
+                <label>Tags (comma-separated)</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="editSubscriptionTags"
+                />
+              </div>
+              <div class="form-row">
+                <label>Date Subscribed</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="editSubscriptionDate"
+                />
+              </div>
+              <div class="form-row">
+                <label>Rating (0-5)</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="editSubscriptionRating"
+                  min="0"
+                  max="5"
+                  step="0.5"
+                />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger"
+              onclick="deleteCurrentSubscription()"
+            >
+              Delete
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              onclick="saveSubscriptionChanges()"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JSON EDIT OVERLAY -->
+    <div class="edit-overlay" id="jsonEditOverlay">
+      <div class="edit-container">
+        <h3 class="mb-3">Edit Data</h3>
+        <!-- Tabs for Subscriptions & Searches -->
+        <ul class="nav nav-tabs" id="jsonEditorTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link active"
+              id="subscriptionsTab"
+              data-bs-toggle="tab"
+              data-bs-target="#subscriptionsJsonTab"
+              type="button"
+              role="tab"
+              aria-controls="subscriptionsJsonTab"
+              aria-selected="true"
+            >
+              Subscriptions JSON
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              id="searchesTab"
+              data-bs-toggle="tab"
+              data-bs-target="#searchesJsonTab"
+              type="button"
+              role="tab"
+              aria-controls="searchesJsonTab"
+              aria-selected="false"
+            >
+              Searches JSON
+            </button>
+          </li>
+        </ul>
+        <!-- Tab panes -->
+        <div class="tab-content" id="jsonEditorTabsContent">
+          <div
+            class="tab-pane fade show active"
+            id="subscriptionsJsonTab"
+            role="tabpanel"
+            aria-labelledby="subscriptionsTab"
+          >
+            <textarea
+              class="json-editor"
+              id="jsonEditorSubscriptions"
+            ></textarea>
+          </div>
+          <div
+            class="tab-pane fade"
+            id="searchesJsonTab"
+            role="tabpanel"
+            aria-labelledby="searchesTab"
+          >
+            <textarea class="json-editor" id="jsonEditorSearches"></textarea>
+          </div>
+        </div>
+        <!-- Buttons -->
+        <div class="d-flex justify-content-start gap-2 mb-3 flex-wrap">
+          <!-- Subscriptions copy/paste/export/import -->
+          <button
+            class="btn btn-light"
+            onclick="copySubscriptionsJSONClipboard()"
+          >
+            Copy JSON (Subscriptions)
+          </button>
+          <button
+            class="btn btn-light"
+            onclick="pasteSubscriptionsJSONClipboard()"
+          >
+            Paste JSON (Subscriptions)
+          </button>
+          <button class="btn btn-light" onclick="exportSubscriptionsJSON()">
+            Export Subscriptions JSON
+          </button>
+          <button class="btn btn-light" onclick="importSubscriptionsJSON()">
+            Import Subscriptions JSON
+          </button>
+
+          <!-- Searches copy/paste/export/import -->
+          <button class="btn btn-light" onclick="copySearchesJSONClipboard()">
+            Copy JSON (Searches)
+          </button>
+          <button class="btn btn-light" onclick="pasteSearchesJSONClipboard()">
+            Paste JSON (Searches)
+          </button>
+          <button class="btn btn-light" onclick="exportSearchesJSON()">
+            Export Searches JSON
+          </button>
+          <button class="btn btn-light" onclick="importSearchesJSON()">
+            Import Searches JSON
+          </button>
+        </div>
+        <!-- Bottom Buttons -->
+        <div class="bottom-buttons">
+          <button class="btn btn-secondary" onclick="closeJsonEditorOverlay()">
+            Cancel
+          </button>
+          <button class="btn btn-primary" onclick="applySubscriptionsJSON()">
+            Save Subscriptions
+          </button>
+          <button class="btn btn-primary" onclick="applySearchesJSON()">
+            Save Searches
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERT CONTAINER -->
+    <div class="alert-container" id="alertContainer"></div>
+
+    <!-- SETTINGS OVERLAY -->
+    <div class="settings-overlay" id="settingsOverlay">
+      <div class="settings-container">
+        <h3 class="mb-4">Settings</h3>
+
+        <div class="settings-section">
+          <h5 class="mb-3">Link Opening</h5>
+          <div class="settings-form-row">
+            <label>Open Links In:</label>
+            <div class="radio-group">
+              <label>
+                <input
+                  type="radio"
+                  name="linkOpenOption"
+                  value="_blank"
+                  id="linkOpenNewTab"
+                />
+                New Tab
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="linkOpenOption"
+                  value="_self"
+                  id="linkOpenSameTab"
+                />
+                Same Tab
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h5 class="mb-3">Theme</h5>
+          <div class="settings-form-row">
+            <label>Color Theme:</label>
+            <div class="radio-group">
+              <label>
+                <input
+                  type="radio"
+                  name="themeOption"
+                  value="light"
+                  id="themeLight"
+                />
+                Light
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="themeOption"
+                  value="dark"
+                  id="themeDark"
+                />
+                Dark
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="themeOption"
+                  value="blue"
+                  id="themeBlue"
+                />
+                Blue
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h5 class="mb-3">UI Elements</h5>
+          <div class="settings-form-row">
+            <label>Lock Options:</label>
+            <div>
+              <div class="form-check mb-2">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="lockNavbar"
+                />
+                <label class="form-check-label" for="lockNavbar">
+                  Lock Navigation Bar
+                </label>
+              </div>
+              <div class="form-check mb-2">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="lockControls"
+                />
+                <label class="form-check-label" for="lockControls">
+                  Lock Control Bar
+                </label>
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="lockCategories"
+                />
+                <label class="form-check-label" for="lockCategories">
+                  Lock Category Filters
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h5 class="mb-3">Font Settings</h5>
+          <div class="settings-form-row">
+            <label>Font Family:</label>
+            <select class="form-select" id="fontFamily">
+              <option value="Nunito">Nunito (Default)</option>
+              <option value="Arial">Arial</option>
+              <option value="Helvetica">Helvetica</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="Georgia">Georgia</option>
+              <option value="monospace">Monospace</option>
+            </select>
+          </div>
+          <div class="settings-form-row">
+            <label>Font Size:</label>
+            <div class="font-size-control">
+              <input
+                type="range"
+                class="form-range"
+                id="fontSize"
+                min="12"
+                max="20"
+                step="1"
+              />
+              <span id="fontSizeValue">16px</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h5 class="mb-3">Search Engine</h5>
+          <div class="settings-form-row">
+            <label>Default Search URL:</label>
+            <div>
+              <input
+                type="text"
+                class="form-control"
+                id="defaultSearchEngine"
+              />
+              <small class="text-muted">
+                Example 1: https://duckduckgo.com/?q=%s
+                <br />
+                Example 2: https://www.google.com/search?q=%s
+                <br />
+                Example 3: https://www.bing.com/search?q=%s
+                <br />
+                Example 4: https://www.perplexity.ai/search?q=%s
+                <br />
+                Example 5: https://www.wikipedia.org/search?q=%s
+                <br />
+                Example 6: https://chatgpt.com/?q=%s&hints=search
+                <br />
+                Example 7: https://www.youtube.com/results?search_query=%s
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h5 class="mb-3">Data Management</h5>
+          <div class="settings-form-row">
+            <label>Clear Data:</label>
+            <div>
+              <button class="btn btn-danger" onclick="clearAllLocalData()">
+                <i class="bx bx-trash"></i>
+                Delete All Local Data
+              </button>
+              <small class="text-muted d-block mt-2">
+                This will delete all subscriptions, search history, and
+                settings. This action cannot be undone.
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button class="btn btn-secondary" onclick="closeSettingsOverlay()">
+            Cancel
+          </button>
+          <button class="btn btn-primary" onclick="saveAllSettings()">
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      /* ---------------------------------------------
+         1) Global State Variables
+      --------------------------------------------- */
+      // We store our subscriptions in localStorage, or use default if none exist
+      let allSubscriptionsData = JSON.parse(
+        localStorage.getItem('allSubscriptionsData'),
+      ) || {
+        subscriptions: [
+          {
+            serviceName: 'My Sample Subscription',
+            websiteLink: 'https://www.example.com',
+            logo: 'https://www.example.com/favicon.ico',
+            category: 'Entertainment',
+            dateSubscribed: '2023-07-01',
+            notes: 'Sample subscription data. You can delete or edit me!',
+            tags: ['video', 'streaming'],
+            lastBilled: '2023-07-01T10:30:00Z',
+            isFavorite: false,
+            userRating: 4,
+          },
+        ],
+      }
+
+      // We also store search history for autocomplete. Hardcode some sample searches:
+      let allSearchHistory = JSON.parse(
+        localStorage.getItem('allSearchHistory'),
+      ) || {
+        searches: ['netflix', 'spotify', 'amazon', 'youtube'],
+      }
+
+      let currentCategoryFilter = 'all'
+      let currentSortOption =
+        localStorage.getItem('currentSortOption') || 'dateSubscribed'
+      let currentViewStyle = localStorage.getItem('currentViewStyle') || 'card'
+      let currentSearchTerm = ''
+      let isGroupedByCategory =
+        JSON.parse(localStorage.getItem('isGroupedByCategory')) || false
+
+      let openLinkTarget = localStorage.getItem('openLinkTarget') || '_blank'
+      let searchEngineURL =
+        localStorage.getItem('searchEngineURL') ||
+        'https://chatgpt.com/?q=%s&hints=search'
+      let themePreference = localStorage.getItem('themePreference') || 'light'
+
+      // UI lock settings (sticky nav, controls, categories)
+      let uiLockSettings = JSON.parse(
+        localStorage.getItem('uiLockSettings'),
+      ) || {
+        navbar: false,
+        controls: false,
+        categories: false,
+      }
+
+      // Font settings
+      let fontSettings = JSON.parse(localStorage.getItem('fontSettings')) || {
+        family: 'Nunito',
+        size: '16',
+      }
+
+      // Keep track of the subscription being edited
+      let currentlyEditingSubscriptionLink = null
+
+      // Apply the saved theme immediately
+      document.documentElement.setAttribute('data-theme', themePreference)
+
+      /* ---------------------------------------------
+         2) App Initialization
+      --------------------------------------------- */
+      document.addEventListener('DOMContentLoaded', () => {
+        startSubscriptionApp()
+
+        // Set the grouping button to the correct active state
+        const groupBtn = document.getElementById('groupByCategoryButton')
+        groupBtn.classList.toggle('active', isGroupedByCategory)
+
+        // Apply UI locks and font settings on load
+        applyUILocksAndFontSettings()
+      })
+
+      function startSubscriptionApp() {
+        const searchField = document.getElementById('searchField')
+        searchField.addEventListener('keydown', handleSearchFieldEnterKey)
+        searchField.addEventListener('input', handleSearchFieldTyping)
+        searchField.focus()
+
+        // Populate category options for datalists
+        updateCategoryDatalists()
+
+        showAllCategoryFilters()
+        showAllSubscriptions()
+
+        highlightActiveSortButton()
+        highlightActiveViewButton()
+      }
+
+      /* ---------------------------------------------
+         3) Search Field Handlers
+      --------------------------------------------- */
+      function handleSearchFieldEnterKey(event) {
+        if (event.key === 'Enter') {
+          const query = event.target.value.trim()
+          if (query) {
+            // record search for later
+            recordNewSearchTerm(query)
+            // open search
+            const openThisUrl = searchEngineURL.replace(
+              '%s',
+              encodeURIComponent(query),
+            )
+            window.open(openThisUrl, openLinkTarget)
+          }
+        }
+      }
+
+      function handleSearchFieldTyping(event) {
+        const query = event.target.value.trim()
+        updateSearchSuggestions(query)
+        currentSearchTerm = query
+        showAllSubscriptions()
+      }
+
+      // Populate the <datalist> with partial matches from search history
+      function updateSearchSuggestions(query) {
+        const suggestionsElement = document.getElementById('searchSuggestions')
+        suggestionsElement.innerHTML = ''
+
+        if (!query) return
+
+        // Filter search history that contains the query
+        const matchingSearches = allSearchHistory.searches.filter((s) =>
+          s.toLowerCase().includes(query.toLowerCase()),
+        )
+
+        matchingSearches.forEach((match) => {
+          const optionItem = document.createElement('option')
+          optionItem.value = match
+          suggestionsElement.appendChild(optionItem)
+        })
+      }
+
+      // Save a new search term if it's not already in the history
+      function recordNewSearchTerm(term) {
+        if (!allSearchHistory.searches.includes(term)) {
+          allSearchHistory.searches.unshift(term)
+        }
+        localStorage.setItem(
+          'allSearchHistory',
+          JSON.stringify(allSearchHistory),
+        )
+      }
+
+      /* ---------------------------------------------
+         4) Showing Subscriptions in the Main Container
+      --------------------------------------------- */
+      function showAllSubscriptions() {
+        const mainContainer = document.getElementById('subscriptionsContainer')
+        mainContainer.innerHTML = ''
+
+        // Update count in the navbar
+        document.getElementById('totalSubscriptionsCount').textContent =
+          allSubscriptionsData.subscriptions.length
+
+        // Filter & sort
+        let filtered = filterSubscriptionsBySearch(
+          allSubscriptionsData.subscriptions,
+          currentSearchTerm,
+        )
+        filtered = filterSubscriptionsByCategory(
+          filtered,
+          currentCategoryFilter,
+        )
+        filtered = sortSubscriptions(filtered, currentSortOption)
+
+        // Display either grouped or ungrouped
+        if (isGroupedByCategory) {
+          showSubscriptionsGrouped(filtered, mainContainer)
+        } else {
+          showSubscriptionsUngrouped(filtered, mainContainer)
+        }
+      }
+
+      function filterSubscriptionsBySearch(subsArray, searchString) {
+        if (!searchString) return subsArray
+        const lowSearch = searchString.toLowerCase()
+
+        return subsArray.filter(
+          (item) =>
+            item.serviceName.toLowerCase().includes(lowSearch) ||
+            (item.notes && item.notes.toLowerCase().includes(lowSearch)) ||
+            item.tags.some((tag) => tag.toLowerCase().includes(lowSearch)),
+        )
+      }
+
+      function filterSubscriptionsByCategory(subsArray, chosenCategory) {
+        if (chosenCategory === 'all') return subsArray
+        return subsArray.filter((item) => item.category === chosenCategory)
+      }
+
+      function sortSubscriptions(subsArray, sortOption) {
+        return subsArray.sort((a, b) => {
+          switch (sortOption) {
+            case 'serviceName':
+              return a.serviceName.localeCompare(b.serviceName)
+            case 'category':
+              return a.category.localeCompare(b.category)
+            case 'userRating':
+              return b.userRating - a.userRating
+            default:
+              // dateSubscribed
+              return new Date(b.dateSubscribed) - new Date(a.dateSubscribed)
+          }
+        })
+      }
+
+      function showSubscriptionsGrouped(subsArray, containerElem) {
+        const grouped = {}
+        subsArray.forEach((sub) => {
+          if (!grouped[sub.category]) {
+            grouped[sub.category] = []
+          }
+          grouped[sub.category].push(sub)
+        })
+
+        const sortedCategories = Object.keys(grouped).sort()
+
+        sortedCategories.forEach((cat) => {
+          const groupDiv = document.createElement('div')
+          groupDiv.className = 'category-group'
+
+          const header = document.createElement('h3')
+          header.className = 'category-group-header'
+          header.textContent = `${cat} (${grouped[cat].length})`
+          groupDiv.appendChild(header)
+
+          const contentDiv = document.createElement('div')
+          if (currentViewStyle === 'card') {
+            contentDiv.className = 'row'
+          } else {
+            contentDiv.className = 'multi-column-container'
+            contentDiv.style.gridTemplateColumns =
+              currentViewStyle === 'minimal'
+                ? 'repeat(auto-fill, minmax(160px, 1fr))'
+                : 'repeat(auto-fill, minmax(300px, 1fr))'
+          }
+
+          addSubscriptionElements(grouped[cat], contentDiv)
+          groupDiv.appendChild(contentDiv)
+          containerElem.appendChild(groupDiv)
+        })
+      }
+
+      function showSubscriptionsUngrouped(subsArray, containerElem) {
+        if (currentViewStyle === 'card') {
+          const rowDiv = document.createElement('div')
+          rowDiv.className = 'row'
+          addSubscriptionElements(subsArray, rowDiv)
+          containerElem.appendChild(rowDiv)
+        } else {
+          const multiCol = document.createElement('div')
+          multiCol.className = 'multi-column-container'
+          multiCol.style.gridTemplateColumns =
+            currentViewStyle === 'minimal'
+              ? 'repeat(auto-fill, minmax(160px, 1fr))'
+              : 'repeat(auto-fill, minmax(300px, 1fr))'
+
+          addSubscriptionElements(subsArray, multiCol)
+          containerElem.appendChild(multiCol)
+        }
+      }
+
+      // Add the correct view (card, small-card, minimal) for each subscription
+      function addSubscriptionElements(subsArray, containerElem) {
+        subsArray.forEach((sub) => {
+          let element
+          if (currentViewStyle === 'card') {
+            element = createCardView(sub)
+          } else if (currentViewStyle === 'small-card') {
+            element = createSmallCardView(sub)
+          } else {
+            element = createMinimalView(sub)
+          }
+          containerElem.appendChild(element)
+        })
+      }
+
+      function createCardView(subData) {
+        const colDiv = document.createElement('div')
+        colDiv.className = 'col-md-6 col-lg-4 mb-4'
+
+        const cardDiv = document.createElement('div')
+        cardDiv.className = 'card h-100'
+        cardDiv.addEventListener('click', () => {
+          window.open(subData.websiteLink, openLinkTarget)
+        })
+        cardDiv.addEventListener('auxclick', (e) => {
+          if (e.button === 1) {
+            e.preventDefault()
+            openEditSubscriptionModal(subData.websiteLink)
+          }
+        })
+
+        cardDiv.innerHTML = `
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <img
+                src="${
+                  subData.logo ||
+                  `${new URL(subData.websiteLink).origin}/favicon.ico`
+                }"
+                alt=""
+                style="width: 16px; height: 16px; margin-right: 8px;"
+              />
+              <h5 class="card-title mb-0">${subData.serviceName}</h5>
+              <div class="ms-auto d-flex align-items-center">
+                <i
+                  class='bx bx-edit me-2'
+                  style="cursor: pointer"
+                  onclick="handleEditIconClick(event, '${subData.websiteLink}')"
+                ></i>
+                <i
+                  class='bx ${
+                    subData.isFavorite ? 'bxs-bookmark' : 'bx-bookmark'
+                  } bookmark-icon ${subData.isFavorite ? 'active' : ''}'
+                  onclick="handleFavoriteIconClick(event, '${
+                    subData.websiteLink
+                  }')"
+                ></i>
+              </div>
+            </div>
+            <p class="card-text">${subData.notes || ''}</p>
+            <div class="mb-2">
+              ${
+                subData.tags
+                  ? subData.tags
+                      .map((tg) => `<span class="tag">${tg}</span>`)
+                      .join('')
+                  : ''
+              }
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <small class="text-muted">${subData.category}</small>
+            </div>
+          </div>
+        `
+
+        colDiv.appendChild(cardDiv)
+        return colDiv
+      }
+
+      function createSmallCardView(subData) {
+        const container = document.createElement('div')
+        container.className = 'small-card'
+        container.addEventListener('click', () => {
+          window.open(subData.websiteLink, openLinkTarget)
+        })
+        container.addEventListener('auxclick', (e) => {
+          if (e.button === 1) {
+            e.preventDefault()
+            openEditSubscriptionModal(subData.websiteLink)
+          }
+        })
+
+        container.innerHTML = `
+          <img
+            src="${
+              subData.logo ||
+              `${new URL(subData.websiteLink).origin}/favicon.ico`
+            }"
+            alt=""
+          />
+          <div class="title-section">
+            <h6>${subData.serviceName}</h6>
+            <p>${subData.category}</p>
+          </div>
+          <div class="ms-auto d-flex align-items-center">
+            <i
+              class='bx bx-edit me-2'
+              style="cursor: pointer"
+              onclick="handleEditIconClick(event, '${subData.websiteLink}')"
+            ></i>
+            <i
+              class='bx ${
+                subData.isFavorite ? 'bxs-bookmark' : 'bx-bookmark'
+              } bookmark-icon ${subData.isFavorite ? 'active' : ''}'
+              style="cursor: pointer"
+              onclick="handleFavoriteIconClick(event, '${subData.websiteLink}')"
+            ></i>
+          </div>
+        `
+        return container
+      }
+
+      function createMinimalView(subData) {
+        const listElem = document.createElement('ul')
+        listElem.className = 'minimal-list'
+
+        const item = document.createElement('li')
+        item.addEventListener('click', () => {
+          window.open(subData.websiteLink, openLinkTarget)
+        })
+        item.addEventListener('auxclick', (e) => {
+          if (e.button === 1) {
+            e.preventDefault()
+            openEditSubscriptionModal(subData.websiteLink)
+          }
+        })
+
+        item.innerHTML = `
+          <img
+            src="${
+              subData.logo ||
+              `${new URL(subData.websiteLink).origin}/favicon.ico`
+            }"
+            alt=""
+          />
+          <span>${subData.serviceName}</span>
+        `
+        listElem.appendChild(item)
+        return listElem
+      }
+
+      /* ---------------------------------------------
+         5) Category Filters
+      --------------------------------------------- */
+      function showAllCategoryFilters() {
+        const filterBox = document.getElementById('categoryFilters')
+        const uniqueCategories = [
+          'all',
+          ...new Set(
+            allSubscriptionsData.subscriptions
+              .map((item) => item.category)
+              .sort(),
+          ),
+        ]
+
+        filterBox.innerHTML = uniqueCategories
+          .map((cat) => {
+            const isNowActive = cat === currentCategoryFilter ? 'active' : ''
+            return `<button class="filter-btn ${isNowActive}" onclick="chooseCategoryFilter('${cat}')">${cat}</button>`
+          })
+          .join('')
+      }
+
+      function chooseCategoryFilter(cat) {
+        currentCategoryFilter = cat
+        showAllCategoryFilters()
+        showAllSubscriptions()
+      }
+
+      /* ---------------------------------------------
+         6) Sorting & View
+      --------------------------------------------- */
+      function chooseSortOption(option) {
+        currentSortOption = option
+        localStorage.setItem('currentSortOption', currentSortOption)
+        showAllSubscriptions()
+        highlightActiveSortButton()
+      }
+
+      function chooseViewStyle(style) {
+        currentViewStyle = style
+        localStorage.setItem('currentViewStyle', currentViewStyle)
+        showAllSubscriptions()
+        highlightActiveViewButton()
+      }
+
+      function toggleCategoryGrouping() {
+        isGroupedByCategory = !isGroupedByCategory
+        localStorage.setItem('isGroupedByCategory', isGroupedByCategory)
+
+        const groupBtn = document.getElementById('groupByCategoryButton')
+        groupBtn.classList.toggle('active', isGroupedByCategory)
+
+        showAllSubscriptions()
+      }
+
+      function highlightActiveSortButton() {
+        const allSortBtns = document.querySelectorAll(
+          '#sortButtonsContainer .sort-btn',
+        )
+        allSortBtns.forEach((btn) => btn.classList.remove('active'))
+
+        let iconClass
+        switch (currentSortOption) {
+          case 'serviceName':
+            iconClass = 'bx-font'
+            break
+          case 'category':
+            iconClass = 'bx-folder'
+            break
+          case 'userRating':
+            iconClass = 'bx-star'
+            break
+          default:
+            iconClass = 'bx-calendar'
+        }
+        const activeBtn = document.querySelector(
+          `#sortButtonsContainer .sort-btn i.${iconClass}`,
+        )
+        if (activeBtn && activeBtn.parentElement) {
+          activeBtn.parentElement.classList.add('active')
+        }
+      }
+
+      function highlightActiveViewButton() {
+        const viewBtns = document.querySelectorAll(
+          '#viewButtonsContainer .view-btn',
+        )
+        viewBtns.forEach((btn) => btn.classList.remove('active'))
+
+        let iconClass
+        switch (currentViewStyle) {
+          case 'small-card':
+            iconClass = 'bx-grid-small'
+            break
+          case 'minimal':
+            iconClass = 'bx-list-ul'
+            break
+          default:
+            iconClass = 'bx-grid-alt'
+        }
+        const activeBtn = document.querySelector(
+          `#viewButtonsContainer .view-btn i.${iconClass}`,
+        )
+        if (activeBtn && activeBtn.parentElement) {
+          activeBtn.parentElement.classList.add('active')
+        }
+      }
+
+      /* ---------------------------------------------
+         7) Subscription Actions (Favorite / Edit)
+      --------------------------------------------- */
+      function handleEditIconClick(event, subscriptionLink) {
+        event.stopPropagation()
+        openEditSubscriptionModal(subscriptionLink)
+      }
+
+      function handleFavoriteIconClick(event, subscriptionLink) {
+        event.stopPropagation()
+        toggleFavoriteSubscription(subscriptionLink)
+      }
+
+      function toggleFavoriteSubscription(subscriptionLink) {
+        const foundItem = allSubscriptionsData.subscriptions.find(
+          (x) => x.websiteLink === subscriptionLink,
+        )
+        if (foundItem) {
+          foundItem.isFavorite = !foundItem.isFavorite
+          saveSubscriptionsData()
+          showAllSubscriptions()
+        }
+      }
+
+      /* ---------------------------------------------
+         8) Add Subscription Modal
+      --------------------------------------------- */
+      function showAddSubscriptionModal() {
+        // reset the form
+        document.getElementById('addSubscriptionForm').reset()
+
+        // preload today's date
+        const todayStr = new Date().toISOString().split('T')[0]
+        document.getElementById('newSubscriptionDate').value = todayStr
+
+        const addSubModal = new bootstrap.Modal(
+          document.getElementById('addSubscriptionModal'),
+        )
+        addSubModal.show()
+      }
+
+      function addNewSubscription() {
+        const serviceName = document.getElementById('newServiceName').value
+        const websiteLink = document.getElementById('newWebsiteLink').value
+        const subscriptionCat = document.getElementById(
+          'newSubscriptionCategory',
+        ).value
+        const notesVal = document.getElementById('newSubscriptionNotes').value
+        const tagsVal = document.getElementById('newSubscriptionTags').value
+        const tagsArr = tagsVal
+          ? tagsVal
+              .split(',')
+              .map((x) => x.trim())
+              .filter(Boolean)
+          : []
+        const logoUrl = document.getElementById('newLogoUrl').value
+          ? document.getElementById('newLogoUrl').value
+          : `${new URL(websiteLink).origin}/favicon.ico`
+        const dateVal =
+          document.getElementById('newSubscriptionDate').value ||
+          new Date().toISOString().split('T')[0]
+        const ratingVal =
+          parseFloat(document.getElementById('newSubscriptionRating').value) ||
+          0
+
+        const newSubObject = {
+          serviceName,
+          websiteLink,
+          logo: logoUrl,
+          category: subscriptionCat,
+          dateSubscribed: dateVal,
+          notes: notesVal,
+          tags: tagsArr,
+          lastBilled: new Date().toISOString(),
+          isFavorite: false,
+          userRating: ratingVal,
+        }
+
+        allSubscriptionsData.subscriptions.unshift(newSubObject)
+        saveSubscriptionsData()
+
+        updateCategoryDatalists()
+        showAllCategoryFilters()
+        showAllSubscriptions()
+
+        const addSubModal = bootstrap.Modal.getInstance(
+          document.getElementById('addSubscriptionModal'),
+        )
+        addSubModal.hide()
+      }
+
+      /* ---------------------------------------------
+         9) Edit Subscription Modal
+      --------------------------------------------- */
+      function openEditSubscriptionModal(subscriptionLink) {
+        currentlyEditingSubscriptionLink = subscriptionLink
+        const foundItem = allSubscriptionsData.subscriptions.find(
+          (x) => x.websiteLink === subscriptionLink,
+        )
+        if (!foundItem) return
+
+        document.getElementById('editServiceName').value = foundItem.serviceName
+        document.getElementById('editWebsiteLink').value = foundItem.websiteLink
+        document.getElementById('editLogoUrl').value = foundItem.logo || ''
+        document.getElementById('editSubscriptionCategory').value =
+          foundItem.category || ''
+        document.getElementById('editSubscriptionNotes').value =
+          foundItem.notes || ''
+        document.getElementById(
+          'editSubscriptionTags',
+        ).value = foundItem.tags.join(', ')
+        document.getElementById('editSubscriptionDate').value =
+          foundItem.dateSubscribed
+        document.getElementById('editSubscriptionRating').value =
+          foundItem.userRating || 0
+
+        const editSubModal = new bootstrap.Modal(
+          document.getElementById('editSubscriptionModal'),
+        )
+        editSubModal.show()
+      }
+
+      function saveSubscriptionChanges() {
+        const foundItem = allSubscriptionsData.subscriptions.find(
+          (x) => x.websiteLink === currentlyEditingSubscriptionLink,
+        )
+        if (!foundItem) return
+
+        foundItem.serviceName = document.getElementById('editServiceName').value
+        foundItem.websiteLink = document.getElementById('editWebsiteLink').value
+        foundItem.logo = document.getElementById('editLogoUrl').value
+        foundItem.category = document.getElementById(
+          'editSubscriptionCategory',
+        ).value
+        foundItem.notes = document.getElementById('editSubscriptionNotes').value
+        const newTagsVal = document.getElementById('editSubscriptionTags').value
+        foundItem.tags = newTagsVal
+          ? newTagsVal
+              .split(',')
+              .map((x) => x.trim())
+              .filter(Boolean)
+          : []
+        foundItem.dateSubscribed = document.getElementById(
+          'editSubscriptionDate',
+        ).value
+        foundItem.userRating =
+          parseFloat(document.getElementById('editSubscriptionRating').value) ||
+          0
+
+        saveSubscriptionsData()
+
+        updateCategoryDatalists()
+        showAllCategoryFilters()
+        showAllSubscriptions()
+
+        const editSubModal = bootstrap.Modal.getInstance(
+          document.getElementById('editSubscriptionModal'),
+        )
+        editSubModal.hide()
+      }
+
+      function deleteCurrentSubscription() {
+        if (!currentlyEditingSubscriptionLink) return
+
+        allSubscriptionsData.subscriptions = allSubscriptionsData.subscriptions.filter(
+          (x) => x.websiteLink !== currentlyEditingSubscriptionLink,
+        )
+        saveSubscriptionsData()
+
+        showAllCategoryFilters()
+        showAllSubscriptions()
+
+        const editSubModal = bootstrap.Modal.getInstance(
+          document.getElementById('editSubscriptionModal'),
+        )
+        editSubModal.hide()
+      }
+
+      /* ---------------------------------------------
+         10) JSON Editor for Subscriptions & Searches
+      --------------------------------------------- */
+      function openJsonEditorOverlay() {
+        const overlay = document.getElementById('jsonEditOverlay')
+        const subsEditor = document.getElementById('jsonEditorSubscriptions')
+        const searchesEditor = document.getElementById('jsonEditorSearches')
+
+        // Sort subscriptions by date before showing
+        const sortedData = {
+          ...allSubscriptionsData,
+          subscriptions: [...allSubscriptionsData.subscriptions].sort(
+            (a, b) => new Date(b.dateSubscribed) - new Date(a.dateSubscribed),
+          ),
+        }
+
+        subsEditor.value = JSON.stringify(sortedData, null, 2)
+        searchesEditor.value = JSON.stringify(allSearchHistory, null, 2)
+
+        overlay.style.display = 'block'
+
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            closeJsonEditorOverlay()
+          }
+        })
+      }
+
+      function closeJsonEditorOverlay() {
+        document.getElementById('jsonEditOverlay').style.display = 'none'
+      }
+
+      // Apply the updated JSON for subscriptions
+      function applySubscriptionsJSON() {
+        try {
+          const editorData = document.getElementById('jsonEditorSubscriptions')
+            .value
+          const parsed = JSON.parse(editorData)
+          // Sort before saving
+          parsed.subscriptions.sort(
+            (a, b) => new Date(b.dateSubscribed) - new Date(a.dateSubscribed),
+          )
+          allSubscriptionsData = parsed
+          saveSubscriptionsData()
+          showAllCategoryFilters()
+          showAllSubscriptions()
+          showAlertMessage('Subscriptions saved successfully')
+        } catch (error) {
+          showAlertMessage('Invalid JSON format for subscriptions.', 'error')
+        }
+      }
+
+      // Apply the updated JSON for searches
+      function applySearchesJSON() {
+        try {
+          const editorData = document.getElementById('jsonEditorSearches').value
+          const parsed = JSON.parse(editorData)
+          allSearchHistory = parsed
+          localStorage.setItem(
+            'allSearchHistory',
+            JSON.stringify(allSearchHistory),
+          )
+          showAlertMessage('Searches saved successfully')
+        } catch (error) {
+          showAlertMessage('Invalid JSON format for searches.', 'error')
+        }
+      }
+
+      // Copy/Paste/Import/Export Subscriptions JSON
+      function copySubscriptionsJSONClipboard() {
+        const editor = document.getElementById('jsonEditorSubscriptions')
+        editor.select()
+        editor.setSelectionRange(0, 99999)
+        document.execCommand('copy')
+        showAlertMessage('Subscriptions JSON copied to clipboard')
+      }
+
+      function pasteSubscriptionsJSONClipboard() {
+        navigator.clipboard
+          .readText()
+          .then((text) => {
+            document.getElementById('jsonEditorSubscriptions').value = text
+            showAlertMessage('Subscriptions JSON pasted')
+          })
+          .catch(() => {
+            showAlertMessage('Failed to paste from clipboard', 'error')
+          })
+      }
+
+      function importSubscriptionsJSON() {
+        const fileInput = document.createElement('input')
+        fileInput.type = 'file'
+        fileInput.accept = '.json'
+        fileInput.onchange = (event) => {
+          const file = event.target.files[0]
+          if (file) {
+            const reader = new FileReader()
+            reader.onload = (e) => {
+              document.getElementById('jsonEditorSubscriptions').value =
+                e.target.result
+              showAlertMessage('Imported Subscriptions JSON')
+            }
+            reader.readAsText(file)
+          }
+        }
+        fileInput.click()
+      }
+
+      function exportSubscriptionsJSON() {
+        try {
+          const dataStr =
+            'data:text/json;charset=utf-8,' +
+            encodeURIComponent(JSON.stringify(allSubscriptionsData, null, 2))
+          const anchor = document.createElement('a')
+          anchor.setAttribute('href', dataStr)
+          anchor.setAttribute('download', 'subscriptions.json')
+          anchor.click()
+          showAlertMessage('Subscriptions JSON exported')
+        } catch {
+          showAlertMessage('Failed to export Subscriptions JSON', 'error')
+        }
+      }
+
+      // Copy/Paste/Import/Export Searches JSON
+      function copySearchesJSONClipboard() {
+        const editor = document.getElementById('jsonEditorSearches')
+        editor.select()
+        editor.setSelectionRange(0, 99999)
+        document.execCommand('copy')
+        showAlertMessage('Searches JSON copied to clipboard')
+      }
+
+      function pasteSearchesJSONClipboard() {
+        navigator.clipboard
+          .readText()
+          .then((text) => {
+            document.getElementById('jsonEditorSearches').value = text
+            showAlertMessage('Searches JSON pasted')
+          })
+          .catch(() => {
+            showAlertMessage('Failed to paste from clipboard', 'error')
+          })
+      }
+
+      function importSearchesJSON() {
+        const fileInput = document.createElement('input')
+        fileInput.type = 'file'
+        fileInput.accept = '.json'
+        fileInput.onchange = (event) => {
+          const file = event.target.files[0]
+          if (file) {
+            const reader = new FileReader()
+            reader.onload = (e) => {
+              document.getElementById('jsonEditorSearches').value =
+                e.target.result
+              showAlertMessage('Imported Searches JSON')
+            }
+            reader.readAsText(file)
+          }
+        }
+        fileInput.click()
+      }
+
+      function exportSearchesJSON() {
+        try {
+          const dataStr =
+            'data:text/json;charset=utf-8,' +
+            encodeURIComponent(JSON.stringify(allSearchHistory, null, 2))
+          const anchor = document.createElement('a')
+          anchor.setAttribute('href', dataStr)
+          anchor.setAttribute('download', 'searches.json')
+          anchor.click()
+          showAlertMessage('Searches JSON exported')
+        } catch {
+          showAlertMessage('Failed to export Searches JSON', 'error')
+        }
+      }
+
+      /* ---------------------------------------------
+         11) Settings Overlay
+      --------------------------------------------- */
+      function openSettingsOverlay() {
+        const overlay = document.getElementById('settingsOverlay')
+
+        // link open
+        document.querySelector(
+          `input[name="linkOpenOption"][value="${openLinkTarget}"]`,
+        ).checked = true
+
+        // theme
+        document.querySelector(
+          `input[name="themeOption"][value="${themePreference}"]`,
+        ).checked = true
+
+        // search engine
+        document.getElementById('defaultSearchEngine').value = searchEngineURL
+
+        // locks
+        document.getElementById('lockNavbar').checked = uiLockSettings.navbar
+        document.getElementById('lockControls').checked =
+          uiLockSettings.controls
+        document.getElementById('lockCategories').checked =
+          uiLockSettings.categories
+
+        // font
+        document.getElementById('fontFamily').value = fontSettings.family
+        document.getElementById('fontSize').value = fontSettings.size
+        document.getElementById(
+          'fontSizeValue',
+        ).textContent = `${fontSettings.size}px`
+
+        overlay.style.display = 'block'
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            closeSettingsOverlay()
+          }
+        })
+      }
+
+      function closeSettingsOverlay() {
+        document.getElementById('settingsOverlay').style.display = 'none'
+      }
+
+      function saveAllSettings() {
+        const chosenLinkOption = document.querySelector(
+          'input[name="linkOpenOption"]:checked',
+        ).value
+        const chosenTheme = document.querySelector(
+          'input[name="themeOption"]:checked',
+        ).value
+
+        openLinkTarget = chosenLinkOption
+        themePreference = chosenTheme
+        searchEngineURL =
+          document.getElementById('defaultSearchEngine').value ||
+          'https://duckduckgo.com/?q=%s'
+
+        uiLockSettings = {
+          navbar: document.getElementById('lockNavbar').checked,
+          controls: document.getElementById('lockControls').checked,
+          categories: document.getElementById('lockCategories').checked,
+        }
+
+        fontSettings = {
+          family: document.getElementById('fontFamily').value,
+          size: document.getElementById('fontSize').value,
+        }
+
+        // Apply them immediately
+        applyUILocksAndFontSettings()
+
+        // Save to localStorage
+        localStorage.setItem('openLinkTarget', openLinkTarget)
+        localStorage.setItem('themePreference', themePreference)
+        localStorage.setItem('searchEngineURL', searchEngineURL)
+        localStorage.setItem('uiLockSettings', JSON.stringify(uiLockSettings))
+        localStorage.setItem('fontSettings', JSON.stringify(fontSettings))
+
+        // Change the theme
+        document.documentElement.setAttribute('data-theme', themePreference)
+
+        closeSettingsOverlay()
+        showAllSubscriptions()
+      }
+
+      // Apply UI locks & font changes
+      function applyUILocksAndFontSettings() {
+        // font
+        document.body.style.fontFamily = fontSettings.family
+        document.body.style.fontSize = `${fontSettings.size}px`
+
+        // locks
+        const nav = document.getElementById('mainNavbar')
+        const controls = document.getElementById('topControlsRow')
+        const filters = document.getElementById('categoryFilters')
+
+        nav.classList.toggle('sticky', uiLockSettings.navbar)
+        controls.classList.toggle('sticky', uiLockSettings.controls)
+        filters.classList.toggle('sticky', uiLockSettings.categories)
+
+        if (uiLockSettings.controls) {
+          controls.style.top = uiLockSettings.navbar ? '76px' : '0'
+        } else {
+          controls.style.top = ''
+        }
+
+        if (uiLockSettings.categories) {
+          let offset = 0
+          if (uiLockSettings.navbar) offset += 76
+          if (uiLockSettings.controls) offset += 60
+          filters.style.top = offset ? `${offset}px` : '0'
+        } else {
+          filters.style.top = ''
+        }
+      }
+
+      /* ---------------------------------------------
+         12) Clearing All Data
+      --------------------------------------------- */
+      function clearAllLocalData() {
+        if (
+          confirm(
+            'Are you sure you want to delete all local data? This cannot be undone.',
+          )
+        ) {
+          localStorage.removeItem('allSubscriptionsData')
+          localStorage.removeItem('allSearchHistory')
+          localStorage.removeItem('currentSortOption')
+          localStorage.removeItem('currentViewStyle')
+          localStorage.removeItem('isGroupedByCategory')
+          localStorage.removeItem('openLinkTarget')
+          localStorage.removeItem('searchEngineURL')
+          localStorage.removeItem('themePreference')
+          localStorage.removeItem('uiLockSettings')
+          localStorage.removeItem('fontSettings')
+
+          allSubscriptionsData = { subscriptions: [] }
+          allSearchHistory = { searches: [] }
+          currentSortOption = 'dateSubscribed'
+          currentViewStyle = 'card'
+          isGroupedByCategory = false
+          openLinkTarget = '_blank'
+          searchEngineURL = 'https://duckduckgo.com/?q=%s'
+          themePreference = 'light'
+          uiLockSettings = {
+            navbar: false,
+            controls: false,
+            categories: false,
+          }
+          fontSettings = {
+            family: 'Nunito',
+            size: '16',
+          }
+
+          document.documentElement.setAttribute('data-theme', 'light')
+          applyUILocksAndFontSettings()
+
+          showAllCategoryFilters()
+          showAllSubscriptions()
+
+          closeSettingsOverlay()
+          showAlertMessage('All data has been cleared successfully')
+        }
+      }
+
+      /* ---------------------------------------------
+         13) Utility Functions
+      --------------------------------------------- */
+      function saveSubscriptionsData() {
+        localStorage.setItem(
+          'allSubscriptionsData',
+          JSON.stringify(allSubscriptionsData),
+        )
+      }
+
+      function showAlertMessage(msg, type = 'success') {
+        const alertBox = document.getElementById('alertContainer')
+        alertBox.textContent = msg
+        alertBox.className = `alert-container ${type}`
+        alertBox.style.display = 'block'
+        setTimeout(() => {
+          alertBox.style.display = 'none'
+        }, 3000)
+      }
+
+      function updateCategoryDatalists() {
+        const dataListIds = ['categoryOptions', 'editCategoryOptions']
+        const uniqueCats = [
+          ...new Set(allSubscriptionsData.subscriptions.map((x) => x.category)),
+        ].sort()
+
+        dataListIds.forEach((id) => {
+          const dl = document.getElementById(id)
+          if (!dl) return
+          dl.innerHTML = ''
+          uniqueCats.forEach((cat) => {
+            const opt = document.createElement('option')
+            opt.value = cat
+            dl.appendChild(opt)
+          })
+        })
+      }
+
+      // Keep the range input label updated
+      document.addEventListener('DOMContentLoaded', () => {
+        const fontSizeInput = document.getElementById('fontSize')
+        const fontSizeVal = document.getElementById('fontSizeValue')
+        if (fontSizeInput && fontSizeVal) {
+          fontSizeInput.addEventListener('input', (e) => {
+            fontSizeVal.textContent = `${e.target.value}px`
+          })
+        }
+      })
+
+      // Helper: Paste from clipboard into a specific field
+      function pasteClipboardIntoField(fieldId) {
+        navigator.clipboard
+          .readText()
+          .then((text) => {
+            const targetField = document.getElementById(fieldId)
+            if (targetField) {
+              targetField.value = text.trim()
+            }
+          })
+          .catch(() => {
+            showAlertMessage('Failed to paste from clipboard', 'error')
+          })
+      }
+    </script>
+  </body>
+</html>

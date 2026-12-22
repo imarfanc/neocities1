@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snippet Saver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .snippet-card {
+            transition: transform 0.2s;
+        }
+        .snippet-card:hover {
+            transform: translateY(-2px);
+        }
+        .view-mode-btn {
+            border: 2px solid transparent;
+        }
+        .view-mode-btn.active {
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-opacity-20 bg-gray-100 min-h-screen" style="background-image: url('https://picsum.photos/1920/1080'); background-size: cover; background-position: center;">
+
+    <!-- Sidebar -->
+    <div class="fixed left-0 top-0 h-full w-64 bg-white/50 glass-effect p-4">
+        <h2 class="text-xl font-bold mb-4">Boards</h2>
+        <div id="boards-list"></div>
+        <button onclick="window.uiManager.showAddBoardModal()" class="mt-4 w-full bg-blue-500 text-white p-2 rounded">
+            Add Board
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="pt-8 pb-16 pl-64 px-8">
+        <h1 class="text-3xl font-bold mb-8">Snippet Saver</h1>
+        <div class="flex gap-2 mb-4">
+            <button class="view-mode-btn p-2 rounded" onclick="window.uiManager.setViewMode('grid')" id="grid-btn">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <button class="view-mode-btn p-2 rounded" onclick="window.uiManager.setViewMode('compact')" id="compact-btn">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+            </button>
+            <button class="view-mode-btn p-2 rounded" onclick="window.uiManager.setViewMode('list')" id="list-btn">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+            </button>
+        </div>
+        <div id="snippets-container"></div>
+    </div>
+
+    <!-- Floating Button -->
+    <button onclick="window.uiManager.showAddSnippetModal()" class="fixed bottom-8 right-8 w-14 h-14 bg-blue-500 text-white rounded-full shadow-lg flex items-center justify-center text-2xl">
+        +
+    </button>
+
+    <!-- Modals -->
+    <div id="add-snippet-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-lg max-w-md w-full glass-effect">
+            <h3 class="text-xl font-bold mb-4">Add Snippet</h3>
+            <form id="snippet-form">
+                <div class="mb-4">
+                    <label>Name:</label>
+                    <input type="text" id="snippet-name" class="w-full mt-1 p-2 border rounded">
+                </div>
+                <div class="mb-4">
+                    <label>Board:</label>
+                    <select id="snippet-board" class="w-full mt-1 p-2 border rounded"></select>
+                </div>
+                <div class="mb-4">
+                    <label>Image URL:</label>
+                    <input type="text" id="snippet-image" class="w-full mt-1 p-2 border rounded">
+                </div>
+                <div class="mb-4">
+                    <label>Content:</label>
+                    <textarea id="snippet-content" class="w-full mt-1 p-2 border rounded"></textarea>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="window.uiManager.closeAddSnippetModal()" class="px-4 py-2 text-gray-500">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded">
+                        Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="add-board-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-lg max-w-md w-full glass-effect">
+            <h3 class="text-xl font-bold mb-4">Add Board</h3>
+            <form id="board-form">
+                <div class="mb-4">
+                    <label>Board Name:</label>
+                    <input type="text" id="board-name" class="w-full mt-1 p-2 border rounded">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="window.uiManager.closeAddBoardModal()" class="px-4 py-2 text-gray-500">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded">
+                        Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        class SnippetManager {
+            constructor() {
+                this.snippets = JSON.parse(localStorage.getItem('snippets')) || [];
+                this.boards = JSON.parse(localStorage.getItem('boards')) || ['Unsorted'];
+                this.currentSnippet = null;
+            }
+
+            save() {
+                localStorage.setItem('snippets', JSON.stringify(this.snippets));
+                localStorage.setItem('boards', JSON.stringify(this.boards));
+            }
+
+            addSnippet(snippet) {
+                snippet.id = Date.now();
+                this.snippets.push(snippet);
+                this.save();
+            }
+
+            updateSnippet(snippet) {
+                const index = this.snippets.findIndex(s => s.id === snippet.id);
+                if (index >= 0) {
+                    this.snippets[index] = snippet;
+                    this.save();
+                }
+            }
+
+            deleteSnippet(id) {
+                this.snippets = this.snippets.filter(s => s.id !== id);
+                this.save();
+            }
+
+            getSnippetsForBoard(board) {
+                return this.snippets.filter(s => s.board === board);
+            }
+
+            addBoard(name) {
+                if (!this.boards.includes(name)) {
+                    this.boards.push(name);
+                    this.save();
+                }
+            }
+        }
+
+        class UIManager {
+            constructor(snippetManager) {
+                this.snippetManager = snippetManager;
+                this.viewModes = ['grid', 'compact', 'list'];
+                this.currentViewMode = localStorage.getItem('viewMode') || 'grid';
+            }
+
+            initialize() {
+                this.renderBoards();
+                this.renderSnippets();
+                this.setViewMode(this.currentViewMode);
+                this.populateBoardSelect();
+                
+                document.getElementById('snippet-form').addEventListener('submit', (e) => this.handleSnippetSubmit(e));
+                document.getElementById('board-form').addEventListener('submit', (e) => this.handleBoardSubmit(e));
+            }
+
+            populateBoardSelect() {
+                const boardSelect = document.getElementById('snippet-board');
+                boardSelect.innerHTML = this.snippetManager.boards
+                    .map(board => `<option value="${board}">${board}</option>`)
+                    .join('');
+            }
+
+            renderBoards() {
+                const boardsList = document.getElementById('boards-list');
+                boardsList.innerHTML = '';
+                
+                this.snippetManager.boards.forEach(board => {
+                    const count = this.snippetManager.getSnippetsForBoard(board).length;
+                    const element = document.createElement('div');
+                    element.className = 'flex justify-between items-center p-2 hover:bg-white/30 rounded cursor-pointer';
+                    element.innerHTML = `
+                        <span>${board}</span>
+                        <span class="text-sm text-gray-600">${count}</span>
+                    `;
+                    boardsList.appendChild(element);
+                });
+            }
+
+            renderSnippets() {
+                const container = document.getElementById('snippets-container');
+                const snippets = this.snippetManager.snippets;
+                container.innerHTML = '';
+
+                if (this.currentViewMode === 'grid') {
+                    container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
+                    snippets.forEach(snippet => {
+                        const element = document.createElement('div');
+                        element.className = 'snippet-card glass-effect p-4 rounded-lg cursor-pointer bg-white/20';
+                        element.innerHTML = `
+                            ${snippet.headerImage ? `<img src="${snippet.headerImage}" class="w-full h-32 object-cover rounded mb-4">` : ''}
+                            <h3 class="font-bold mb-2">${snippet.name}</h3>
+                            <p class="text-gray-600">${snippet.text.substring(0, 100)}...</p>
+                        `;
+                        element.onclick = () => this.editSnippet(snippet);
+                        container.appendChild(element);
+                    });
+                } else if (this.currentViewMode === 'compact') {
+                    container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2';
+                    snippets.forEach(snippet => {
+                        const element = document.createElement('div');
+                        element.className = 'snippet-card glass-effect p-3 rounded cursor-pointer bg-white/20';
+                        element.innerHTML = `
+                            ${snippet.headerImage ? `<img src="${snippet.headerImage}" class="w-full h-20 object-cover rounded mb-2">` : ''}
+                            <h3 class="font-bold text-sm truncate">${snippet.name}</h3>
+                        `;
+                        element.onclick = () => this.editSnippet(snippet);
+                        container.appendChild(element);
+                    });
+                } else if (this.currentViewMode === 'list') {
+                    container.className = 'space-y-2';
+                    snippets.forEach(snippet => {
+                        const element = document.createElement('div');
+                        element.className = 'snippet-card glass-effect p-4 rounded cursor-pointer bg-white/20';
+                        element.innerHTML = `
+                            <div class="flex items-start gap-4">
+                                ${snippet.headerImage ? `
+                                <img src="${snippet.headerImage}" class="w-16 h-16 object-cover rounded">` : ''}
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start">
+                                        <h3 class="font-bold">${snippet.name}</h3>
+                                        <span class="text-sm text-gray-600">${snippet.board}</span>
+                                    </div>
+                                    <p class="text-gray-600 mt-2">${snippet.text}</p>
+                                </div>
+                            </div>
+                        `;
+                        element.onclick = () => this.editSnippet(snippet);
+                        container.appendChild(element);
+                    });
+                }
+            }
+
+            setViewMode(mode) {
+                this.currentViewMode = mode;
+                document.querySelectorAll('.view-mode-btn').forEach(btn => btn.classList.remove('active'));
+                document.getElementById(`${mode}-btn`).classList.add('active');
+                localStorage.setItem('viewMode', mode);
+                this.renderSnippets();
+            }
+
+            showAddSnippetModal() {
+                this.snippetManager.currentSnippet = null;
+                document.getElementById('snippet-form').reset();
+                document.getElementById('add-snippet-modal').classList.remove('hidden');
+            }
+
+            closeAddSnippetModal() {
+                document.getElementById('add-snippet-modal').classList.add('hidden');
+            }
+
+            showAddBoardModal() {
+                document.getElementById('board-form').reset();
+                document.getElementById('add-board-modal').classList.remove('hidden');
+            }
+
+            closeAddBoardModal() {
+                document.getElementById('add-board-modal').classList.add('hidden');
+            }
+
+            handleSnippetSubmit(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const snippet = {
+                    name: formData.get('snippet-name'),
+                    board: formData.get('snippet-board'),
+                    headerImage: formData.get('snippet-image'),
+                    text: formData.get('snippet-content')
+                };
+
+                if (this.snippetManager.currentSnippet) {
+                    Object.assign(this.snippetManager.currentSnippet, snippet);
+                    this.snippetManager.updateSnippet(this.snippetManager.currentSnippet);
+                } else {
+                    this.snippetManager.addSnippet(snippet);
+                }
+
+                this.closeAddSnippetModal();
+                this.renderSnippets();
+                this.renderBoards();
+            }
+
+            handleBoardSubmit(e) {
+                e.preventDefault();
+                const boardName = document.getElementById('board-name').value;
+                if (boardName.trim()) {
+                    this.snippetManager.addBoard(boardName);
+                    this.populateBoardSelect();
+                    this.closeAddBoardModal();
+                    this.renderBoards();
+                }
+            }
+
+            editSnippet(snippet) {
+                this.snippetManager.currentSnippet = snippet;
+                document.getElementById('snippet-name').value = snippet.name;
+                document.getElementById('snippet-board').value = snippet.board;
+                document.getElementById('snippet-image').value = snippet.headerImage || '';
+                document.getElementById('snippet-content').value = snippet.text;
+                this.showAddSnippetModal();
+            }
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            const snippetManager = new SnippetManager();
+            const uiManager = new UIManager(snippetManager);
+            window.uiManager = uiManager; // Make accessible to inline handlers
+            uiManager.initialize();
+        });
+    </script>
+</body>
+</html>

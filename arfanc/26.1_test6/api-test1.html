@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Test 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0d0d0d;
+      --bg-panel: #1a1a1a;
+      --bg-input: #252525;
+      --text-primary: #e0e0e0;
+      --text-secondary: #888;
+      --accent: #ff6b00;
+      --accent-hover: #ff8c33;
+      --border: #333;
+      --success: #00ff41;
+      --error: #ff3333;
+      --font-display: "Oswald", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-primary);
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      animation: pulse 2s infinite;
+    }
+
+    .status-dot.connected {
+      background: var(--success);
+    }
+
+    .status-dot.error {
+      background: var(--error);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+    }
+
+    .panel-header {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    button {
+      padding: 0.75rem 1.5rem;
+      background: var(--accent);
+      color: var(--bg-dark);
+      border: none;
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background 0.2s;
+      width: 100%;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button.secondary {
+      background: var(--bg-input);
+      color: var(--text-primary);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .file-list {
+      list-style: none;
+    }
+
+    .file-item {
+      padding: 0.75rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-color 0.2s;
+    }
+
+    .file-item:hover {
+      border-color: var(--accent);
+    }
+
+    .file-info {
+      flex: 1;
+    }
+
+    .file-name {
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .file-meta {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .file-actions button {
+      width: auto;
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+    }
+
+    .notification {
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .notification.success {
+      background: rgba(0, 255, 65, 0.1);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .notification.error {
+      background: rgba(255, 51, 51, 0.1);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .notification button {
+      width: auto;
+      padding: 0.5rem 1rem;
+      background: transparent;
+      color: inherit;
+    }
+
+    .empty-state {
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-secondary);
+      border: 1px dashed var(--border);
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 1rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+    }
+
+    .config-link {
+      display: inline-block;
+      margin-bottom: 1rem;
+      margin-left: 1.5rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .config-link:hover {
+      color: var(--accent);
+    }
+
+    .divider {
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="index.html" class="back-link">← BACK TO DASHBOARD</a>
+    <a href="api-config.html" class="config-link">CONFIGURE API KEY</a>
+    
+    <header>
+      <h1>API Test 1</h1>
+      <div class="status-indicator">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">CONNECTING...</span>
+      </div>
+    </header>
+
+    <div id="notifications"></div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-header">
+          <span>Create File</span>
+        </div>
+        <form id="createForm">
+          <div class="form-group">
+            <label>Filename</label>
+            <input type="text" id="createFilename" placeholder="example.json" required>
+          </div>
+          <div class="form-group">
+            <label>Content</label>
+            <textarea id="createContent" placeholder="File content..." required></textarea>
+          </div>
+          <button type="submit">Create File</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span>Files</span>
+          <button class="secondary" id="refreshBtn">Refresh</button>
+        </div>
+        <ul class="file-list" id="fileList"></ul>
+        <div class="empty-state" id="emptyState" style="display: none;">
+          No files found. Create your first file above.
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span>Read/Update File</span>
+      </div>
+      <form id="readForm">
+        <div class="form-group">
+          <label>Filename</label>
+          <input type="text" id="readFilename" placeholder="example.json" required>
+        </div>
+        <div class="btn-group">
+          <button type="submit">Read File</button>
+          <button type="button" class="secondary" id="loadUpdateBtn">Load for Update</button>
+        </div>
+      </form>
+      <div class="divider"></div>
+      <form id="updateForm">
+        <div class="form-group">
+          <label>Filename (Locked)</label>
+          <input type="text" id="updateFilename" disabled>
+        </div>
+        <div class="form-group">
+          <label>Content</label>
+          <textarea id="updateContent" placeholder="Loaded content will appear here..."></textarea>
+        </div>
+        <div class="btn-group">
+          <button type="submit" id="updateBtn" disabled>Update File</button>
+          <button type="button" class="secondary" id="deleteBtn" disabled>Delete File</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span>File Content Viewer</span>
+      </div>
+      <pre id="fileContent" style="background: var(--bg-input); padding: 1rem; overflow: auto; white-space: pre-wrap; color: var(--text-primary);">No content loaded</pre>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    const state = {
+      currentFile: null,
+    };
+
+    const elements = {
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+      notifications: document.getElementById('notifications'),
+      createForm: document.getElementById('createForm'),
+      createFilename: document.getElementById('createFilename'),
+      createContent: document.getElementById('createContent'),
+      fileList: document.getElementById('fileList'),
+      emptyState: document.getElementById('emptyState'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      readForm: document.getElementById('readForm'),
+      readFilename: document.getElementById('readFilename'),
+      loadUpdateBtn: document.getElementById('loadUpdateBtn'),
+      updateForm: document.getElementById('updateForm'),
+      updateFilename: document.getElementById('updateFilename'),
+      updateContent: document.getElementById('updateContent'),
+      updateBtn: document.getElementById('updateBtn'),
+      deleteBtn: document.getElementById('deleteBtn'),
+      fileContent: document.getElementById('fileContent'),
+    };
+
+    function setStatus(status, text) {
+      elements.statusDot.className = 'status-dot ' + status;
+      elements.statusText.textContent = text;
+    }
+
+    function showNotification(message, type) {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.innerHTML = `
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()">✕</button>
+      `;
+      elements.notifications.appendChild(notification);
+      setTimeout(() => notification.remove(), 5000);
+    }
+
+    async function loadFiles() {
+      try {
+        const files = await listFiles();
+        renderFiles(files);
+        setStatus('connected', 'CONNECTED');
+      } catch (error) {
+        setStatus('error', 'ERROR');
+        showNotification(error.message, 'error');
+      }
+    }
+
+    function renderFiles(files) {
+      elements.fileList.innerHTML = '';
+      
+      if (files.length === 0) {
+        elements.emptyState.style.display = 'block';
+        return;
+      }
+      
+      elements.emptyState.style.display = 'none';
+      
+      files.forEach(file => {
+        const li = document.createElement('li');
+        li.className = 'file-item';
+        li.innerHTML = `
+          <div class="file-info">
+            <div class="file-name">${file.filename}</div>
+            <div class="file-meta">Created: ${new Date(file.created_at).toLocaleString()}</div>
+          </div>
+          <div class="file-actions">
+            <button class="secondary" data-action="read" data-filename="${file.filename}">Read</button>
+            <button class="secondary" data-action="load" data-filename="${file.filename}">Edit</button>
+          </div>
+        `;
+        elements.fileList.appendChild(li);
+      });
+    }
+
+    elements.createForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const filename = elements.createFilename.value.trim();
+      const content = elements.createContent.value;
+      
+      try {
+        await createFile(filename, content);
+        showNotification(`File "${filename}" created successfully`, 'success');
+        elements.createForm.reset();
+        loadFiles();
+      } catch (error) {
+        showNotification(error.message, 'error');
+      }
+    });
+
+    elements.refreshBtn.addEventListener('click', loadFiles);
+
+    elements.readForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const filename = elements.readFilename.value.trim();
+      
+      try {
+        const file = await readFile(filename);
+        elements.fileContent.textContent = file.content;
+        showNotification(`File "${filename}" loaded`, 'success');
+      } catch (error) {
+        showNotification(error.message, 'error');
+      }
+    });
+
+    elements.loadUpdateBtn.addEventListener('click', async () => {
+      const filename = elements.readFilename.value.trim();
+      
+      try {
+        const file = await readFile(filename);
+        state.currentFile = file;
+        elements.updateFilename.value = file.filename;
+        elements.updateContent.value = file.content;
+        elements.updateBtn.disabled = false;
+        elements.deleteBtn.disabled = false;
+        elements.fileContent.textContent = file.content;
+        showNotification(`File "${filename}" loaded for editing`, 'success');
+      } catch (error) {
+        showNotification(error.message, 'error');
+      }
+    });
+
+    elements.fileList.addEventListener('click', async (e) => {
+      if (e.target.tagName !== 'BUTTON') return;
+      
+      const action = e.target.dataset.action;
+      const filename = e.target.dataset.filename;
+      
+      if (action === 'read') {
+        try {
+          const file = await readFile(filename);
+          elements.readFilename.value = filename;
+          elements.fileContent.textContent = file.content;
+          showNotification(`File "${filename}" loaded`, 'success');
+        } catch (error) {
+          showNotification(error.message, 'error');
+        }
+      } else if (action === 'load') {
+        try {
+          const file = await readFile(filename);
+          state.currentFile = file;
+          elements.updateFilename.value = file.filename;
+          elements.updateContent.value = file.content;
+          elements.updateBtn.disabled = false;
+          elements.deleteBtn.disabled = false;
+          elements.fileContent.textContent = file.content;
+          showNotification(`File "${filename}" loaded for editing`, 'success');
+        } catch (error) {
+          showNotification(error.message, 'error');
+        }
+      }
+    });
+
+    elements.updateForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.currentFile) return;
+      
+      const content = elements.updateContent.value;
+      
+      try {
+        await updateFile(state.currentFile.filename, content);
+        showNotification(`File "${state.currentFile.filename}" updated successfully`, 'success');
+        loadFiles();
+      } catch (error) {
+        showNotification(error.message, 'error');
+      }
+    });
+
+    elements.deleteBtn.addEventListener('click', async () => {
+      if (!state.currentFile) return;
+      
+      if (!confirm(`Are you sure you want to delete "${state.currentFile.filename}"?`)) return;
+      
+      try {
+        await deleteFile(state.currentFile.filename);
+        showNotification(`File "${state.currentFile.filename}" deleted successfully`, 'success');
+        state.currentFile = null;
+        elements.updateFilename.value = '';
+        elements.updateContent.value = '';
+        elements.updateBtn.disabled = true;
+        elements.deleteBtn.disabled = true;
+        elements.fileContent.textContent = 'No content loaded';
+        loadFiles();
+      } catch (error) {
+        showNotification(error.message, 'error');
+      }
+    });
+
+    loadFiles();
+  </script>
+</body>
+</html>

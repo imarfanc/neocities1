@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base href="/" />
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>kitchen</title>
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <!-- Custom Styles -->
+    <link
+      rel="stylesheet"
+      href="https://arfanc.neocities.org/hm/hm_order_kitchen/styles.css"
+    />
+  </head>
+  <body>
+    <div class="container mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>kitchen</h1>
+        <div class="d-flex align-items-center">
+          <!-- This badge is shown when the inventory is updated -->
+          <div id="updateMessage" class="me-2" style="display: none;">
+            <span class="badge bg-success">Updated!</span>
+          </div>
+          <!-- Reload from CSV button -->
+          <button
+            id="updateInventoryButton"
+            class="btn btn-link me-2"
+            aria-label="Update Inventory"
+          >
+            <i class="bi bi-arrow-clockwise" style="font-size: 1.5rem;"></i>
+          </button>
+          <!-- Removed Dark Mode Toggle; only dark mode is used -->
+          <button
+            id="settingsButton"
+            class="btn btn-link"
+            aria-label="Settings"
+          >
+            <i class="bi bi-gear-fill" style="font-size: 1.5rem;"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="inventory-list" class="mb-4">
+        <!-- Inventory items will be dynamically added here -->
+      </div>
+
+      <div class="d-flex">
+        <button id="saveData" class="btn btn-success me-2">Export</button>
+        <button id="shareData" class="btn btn-primary">Share</button>
+      </div>
+    </div>
+
+    <!-- Settings overlay -->
+    <div id="settingsOverlay" class="settings-overlay">
+      <div class="settings-content">
+        <a href="#" class="close-settings" id="closeSettings">&times;</a>
+        <h2 class="mb-4">Settings</h2>
+        <div
+          id="settingsUpdateMessage"
+          class="alert mb-3"
+          style="display: none;"
+        ></div>
+
+        <!-- User-provided CSV URL -->
+        <div class="mb-3">
+          <label for="csvURL" class="form-label mb-0">CSV File URL:</label>
+          <input
+            type="text"
+            class="form-control"
+            id="csvURL"
+            placeholder="https://example.org/ex.csv"
+            value="https://arfanc.neocities.org/hm/hm_order_kitchen/hm_Order.csv"
+          />
+        </div>
+
+        <button id="updateData" class="btn btn-custom">Update Inventory</button>
+        <button id="clearData" class="btn btn-danger ms-2">Clear</button>
+        <button id="clearAllData" class="btn btn-danger ms-2">
+          Delete All Data
+        </button>
+      </div>
+    </div>
+
+    <!-- Required Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.0/papaparse.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="https://arfanc.neocities.org/hm/hm_order_kitchen/script.js"></script>
+  </body>
+</html>

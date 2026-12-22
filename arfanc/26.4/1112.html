@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Multi-Item Margin Calculator</title>
+    <link rel="stylesheet" href="https://unpkg.com/missing.css@1.2.0" />
+
+  
+<style>
+/* Page background — same pattern as todo-v1 cards: blurred cover + Canvas scrim */
+      .rTRlubOFClNBvnx {
+        position: relative;
+        isolation: isolate;
+        min-height: 100dvh;
+      }
+      .jIgGDrlokvTZXwq {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .jIgGDrlokvTZXwq img {
+        position: absolute;
+        inset: -14px;
+        width: calc(100% + 28px);
+        height: calc(100% + 28px);
+        object-fit: cover;
+        filter: blur(11px);
+        transform: scale(1.06);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .jIgGDrlokvTZXwq img {
+          filter: blur(4px);
+        }
+      }
+      .zjTWcJOEGmUIhQb::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background: color-mix(in oklab, Canvas 64%, transparent);
+        pointer-events: none;
+      }
+      .hIIzhIgnPdCsnkU {
+        position: relative;
+        z-index: 2;
+      }
+      .MtDXkNGbUwZEaga {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 0.35rem;
+        flex: 1 1 12rem;
+        min-width: 0;
+      }
+      .MtDXkNGbUwZEaga > input[type="url"],
+      .MtDXkNGbUwZEaga > input[type="text"] {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: none;
+      }
+      .YpKxObwARlroZUg {
+        display: inline-flex;
+        align-items: stretch;
+        gap: 0.25rem;
+        flex-shrink: 0;
+      }
+      .YpKxObwARlroZUg button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.28rem 0.45rem;
+        margin: 0;
+        border-radius: 4px;
+        box-shadow: none;
+      }
+      .wkfnqAvGVWDrinp {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 0.35rem;
+        max-width: 18rem;
+        min-width: 0;
+      }
+      .wkfnqAvGVWDrinp > input[type="url"] {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .vNMCUXliTsltdLH {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .eHDvqSPRWFipSGF {
+        max-width: min(100% - 2rem, 44rem);
+        margin-inline: auto;
+        padding: 1rem 1rem 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .EtvBRpTbjGQmQEP {
+        max-width: min(100% - 2rem, 44rem);
+        margin-inline: auto;
+        padding: 1.5rem 1rem 0;
+      }
+      .EtvBRpTbjGQmQEP h1 {
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .EtvBRpTbjGQmQEP h1 .rbXuaoPprviohCo {
+        flex-shrink: 0;
+        color: var(--primary, inherit);
+      }
+      .DyEDWcGTLhacvid {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .DyEDWcGTLhacvid:focus {
+        position: fixed;
+        left: 1rem;
+        top: 1rem;
+        z-index: 100;
+        width: auto;
+        height: auto;
+        margin: 0;
+        clip: auto;
+        padding: 0.5rem 0.75rem;
+        overflow: visible;
+        white-space: normal;
+      }
+      .jeCLfhhgevVrWSs {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      /* Per-item background — same pattern as todo-v1 .BSkTIOVPBKbTjYB */
+      .bVSSNybBAvqFduX {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .tZaCKQeypiyfvHx::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: color-mix(in oklab, Canvas 64%, transparent);
+        pointer-events: none;
+      }
+      .oGmZIywCRhciUAI {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .oGmZIywCRhciUAI img {
+        position: absolute;
+        inset: -14px;
+        width: calc(100% + 28px);
+        height: calc(100% + 28px);
+        object-fit: cover;
+        filter: blur(11px);
+        transform: scale(1.06);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .oGmZIywCRhciUAI img {
+          filter: blur(4px);
+        }
+      }
+      .frKWjZzLEwXRvmM {
+        position: relative;
+        z-index: 2;
+      }
+      .bVSSNybBAvqFduX h3 {
+        margin: 0 0 0.35rem;
+        font-size: 1.05rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .bVSSNybBAvqFduX h3 .rbXuaoPprviohCo {
+        flex-shrink: 0;
+        opacity: 0.9;
+      }
+      .lGbcCMEPNJZddBq {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.35rem 1rem;
+        font-size: 0.9rem;
+        margin: 0.5rem 0 0;
+      }
+      .lGbcCMEPNJZddBq dt {
+        margin: 0;
+        font-weight: 600;
+      }
+      .lGbcCMEPNJZddBq dd {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .puhEpFVhssxtfZl {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+      }
+      .puhEpFVhssxtfZl .rbXuaoPprviohCo {
+        vertical-align: -0.15em;
+        margin-inline-end: 0.2em;
+      }
+      .cDypaQdjRNbBtcp {
+        margin: 0.25rem 0 0;
+        font-size: 0.82rem;
+      }
+      .MSDXygsiNcMbLPP textarea {
+        width: 100%;
+        min-height: 12rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.8rem;
+        line-height: 1.4;
+        box-sizing: border-box;
+      }
+      .dawBpBBeyaYpGpC {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        align-items: center;
+      }
+      .dawBpBBeyaYpGpC .rbXuaoPprviohCo {
+        vertical-align: -0.15em;
+        margin-inline-end: 0.2em;
+      }
+      .ZfUtfAfmdgmNlMs {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .FiunzMnYTIQBdOa {
+        margin-bottom: 0.75rem;
+      }
+      .mNlwPSyPClWGPeJ {
+        margin: 0 0 0.5rem;
+      }
+      .pAoYMisQMGzdWmw {
+        margin: 0.5rem 0 0;
+      }
+      .tijnQOhZJfbiUcf {
+        margin: 0;
+      }
+      .zBvCdMPoyyfVGjg {
+        font-size: 0.85rem;
+      }
+      .DmBuaYzxPqJRyyV {
+        font-size: 0.9rem;
+      }
+      .tDrVzseQlsWphwK {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      .tDrVzseQlsWphwK label {
+        font-size: 0.85rem;
+      }
+      .gQlEezKpFAKlEtW {
+        font-variant-numeric: tabular-nums;
+        transition: outline-color 0.15s ease, outline-offset 0.15s ease;
+      }
+      .EJewgytbgQFQZlf {
+        outline: 2px solid var(--primary, LinkText);
+        outline-offset: 2px;
+      }
+      #BUPygfDbmrkNfPY {
+        max-width: min(100vw - 2rem, 28rem);
+        width: min(100vw - 2rem, 28rem);
+        margin: auto;
+        padding: 0;
+        border: none;
+        background: transparent;
+      }
+      #BUPygfDbmrkNfPY::backdrop {
+        background: color-mix(in srgb, var(--fg, CanvasText) 35%, transparent);
+      }
+      /* Single scroll root: cap height so wheel / trackpad scroll the form, not the page. */
+      #yyMpzJSmiysqnAV.kRhbwIoeHpQzljL {
+        padding: 1rem 1.15rem 1.15rem;
+        box-sizing: border-box;
+        max-height: min(90dvh, calc(100vh - 1.5rem));
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+      }
+      .kRhbwIoeHpQzljL h3 {
+        margin: 0 0 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .SLYDnpIJyBuCggo {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .SLYDnpIJyBuCggo input[type="number"],
+      .SLYDnpIJyBuCggo input[type="text"] {
+        width: 100%;
+        max-width: 18rem;
+        box-sizing: border-box;
+      }
+      .bKWpSYVIMdYlcLS {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .bKWpSYVIMdYlcLS > label[for="dlg-include-fees"] {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .bKWpSYVIMdYlcLS .BHrVixpaofHEBYG {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        align-items: flex-end;
+      }
+      .LfrTtFSyXTCfPqd {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      .dddLMaNzYXyeRsh dl {
+        margin: 0.5rem 0 0;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.2rem 1rem;
+        font-size: 0.88rem;
+      }
+      .dddLMaNzYXyeRsh dt {
+        margin: 0;
+        font-weight: 600;
+      }
+      .dddLMaNzYXyeRsh dd {
+        margin: 0;
+      }
+      .OJWcdhBMqYfeLKb button[name="clear-row"] {
+        margin-inline-end: auto;
+      }
+      .kRhbwIoeHpQzljL .QGntEuRWkdjdtGp {
+        margin-top: 1rem;
+      }
+</style>
+</head>
+  <body>
+    <div id="page-shell" class="rTRlubOFClNBvnx zjTWcJOEGmUIhQb">
+      <div class="jIgGDrlokvTZXwq" id="page-bg-layer" aria-hidden="true">
+        <img id="page-bg-img" src="" alt="" decoding="async" />
+      </div>
+      <div class="hIIzhIgnPdCsnkU">
+    <a class="DyEDWcGTLhacvid" href="#main">Skip to main content</a>
+
+    <header class="EtvBRpTbjGQmQEP">
+      <h1>
+        <span class="rbXuaoPprviohCo" data-icon="mdi:calculator-variant" style="font-size: 1.5rem" aria-hidden="true"></span>
+        Margin calculator
+      </h1>
+      <p class="subtitle">Up to five items — pricing and card fees are set per item. Data lives in this browser; export or edit JSON below.</p>
+    </header>
+
+    <main id="main" class="eHDvqSPRWFipSGF">
+      <section class="QGntEuRWkdjdtGp" aria-label="List actions">
+        <button type="button" id="add-item" title="Add an item (max 5)">
+          <span class="rbXuaoPprviohCo" data-icon="mdi:plus" aria-hidden="true"></span>
+          Add item
+        </button>
+        <button type="button" id="reset-all" class="plain">
+          <span class="rbXuaoPprviohCo" data-icon="mdi:refresh" aria-hidden="true"></span>
+          Clear all
+        </button>
+        <hr aria-orientation="vertical" />
+        <span class="MtDXkNGbUwZEaga">
+          <label for="page-bg-url" class="vNMCUXliTsltdLH">Page background image URL</label>
+          <input
+            type="url"
+            id="page-bg-url"
+            name="page_background_url"
+            placeholder="https://… (page background, optional)"
+            autocomplete="off"
+            spellcheck="false"
+            title="Blurred full-page background (todo-v1 style)"
+          />
+          <span class="YpKxObwARlroZUg" role="group" aria-label="Background URL tools">
+            <button type="button" id="page-bg-clear" class="border plain" title="Clear background URL" aria-label="Clear background URL">
+              <span class="rbXuaoPprviohCo" data-icon="mdi:close" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="page-bg-paste" class="border plain" title="Paste from clipboard" aria-label="Paste URL from clipboard">
+              <span class="rbXuaoPprviohCo" data-icon="mdi:content-paste" aria-hidden="true"></span>
+            </button>
+          </span>
+        </span>
+      </section>
+
+      <section class="box plain bg" aria-labelledby="items-heading" id="items-section">
+        <h2 id="items-heading" class="titlebar ZfUtfAfmdgmNlMs">
+          <span class="rbXuaoPprviohCo" data-icon="mdi:format-list-bulleted" aria-hidden="true"></span>
+          Items
+        </h2>
+        <p class="subtitle FiunzMnYTIQBdOa">
+          <small>Each card is one line item. <strong>History</strong> is folded in as “last saved” on each item — there is no separate history list.</small>
+        </p>
+        <ul id="item-list" class="jeCLfhhgevVrWSs" role="list"></ul>
+        <p id="items-empty" class="subtitle" hidden>
+          <small>No items yet. Use <strong>Add item</strong> to create one.</small>
+        </p>
+      </section>
+
+      <section class="box warn border bg" aria-labelledby="json-heading" id="json-section">
+        <h2 id="json-heading" class="titlebar ZfUtfAfmdgmNlMs">
+          <span class="rbXuaoPprviohCo" data-icon="mdi:code-json" aria-hidden="true"></span>
+          Data (JSON)
+        </h2>
+        <p class="subtitle mNlwPSyPClWGPeJ">
+          <small>Edit the full app state, then <strong>Apply</strong>, or use Copy / load from the current in-memory data.</small>
+        </p>
+        <div class="dawBpBBeyaYpGpC" role="toolbar" aria-label="JSON actions">
+          <button type="button" id="json-refresh" title="Replace editor with current data">
+            <span class="rbXuaoPprviohCo" data-icon="mdi:sync" aria-hidden="true"></span>
+            Load from data
+          </button>
+          <button type="button" id="json-format">
+            <span class="rbXuaoPprviohCo" data-icon="mdi:format-align-left" aria-hidden="true"></span>
+            Format
+          </button>
+          <button type="button" id="json-copy">
+            <span class="rbXuaoPprviohCo" data-icon="mdi:content-copy" aria-hidden="true"></span>
+            Copy
+          </button>
+          <button type="button" id="json-apply" class="ok">
+            <span class="rbXuaoPprviohCo" data-icon="mdi:check" aria-hidden="true"></span>
+            Apply
+          </button>
+        </div>
+        <div class="MSDXygsiNcMbLPP">
+          <label for="json-textarea" class="vNMCUXliTsltdLH">JSON</label>
+          <textarea id="json-textarea" spellcheck="false" rows="12" autocomplete="off"></textarea>
+        </div>
+        <p id="json-error" class="bad color pAoYMisQMGzdWmw DmBuaYzxPqJRyyV" role="alert" hidden></p>
+      </section>
+    </main>
+      </div>
+    </div>
+
+    <dialog id="BUPygfDbmrkNfPY" aria-labelledby="dialog-title">
+      <form class="box plain bg kRhbwIoeHpQzljL" id="yyMpzJSmiysqnAV" novalidate>
+        <h3 id="dialog-title" class="ZfUtfAfmdgmNlMs">
+          <span class="rbXuaoPprviohCo" data-icon="mdi:pencil" aria-hidden="true"></span>
+          <span id="dialog-title-text">Edit item</span>
+        </h3>
+
+        <div class="SLYDnpIJyBuCggo">
+          <div class="tDrVzseQlsWphwK">
+            <label for="dlg-name">Name</label>
+            <input type="text" id="dlg-name" name="name" maxlength="80" placeholder="e.g. Blue widget" autocomplete="name" />
+          </div>
+
+          <div class="tDrVzseQlsWphwK">
+            <label for="dlg-background-url">Item background image URL</label>
+            <span class="wkfnqAvGVWDrinp">
+              <input
+                type="url"
+                id="dlg-background-url"
+                name="background_url"
+                placeholder="https://… (optional, todo-v1 style blur)"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span class="YpKxObwARlroZUg" role="group" aria-label="Item background URL tools">
+                <button type="button" id="dlg-bg-url-clear" class="border plain" title="Clear" aria-label="Clear item background URL">
+                  <span class="rbXuaoPprviohCo" data-icon="mdi:close" aria-hidden="true"></span>
+                </button>
+                <button type="button" id="dlg-bg-url-paste" class="border plain" title="Paste" aria-label="Paste URL from clipboard">
+                  <span class="rbXuaoPprviohCo" data-icon="mdi:content-paste" aria-hidden="true"></span>
+                </button>
+              </span>
+            </span>
+          </div>
+
+          <div class="bKWpSYVIMdYlcLS box plain border" aria-labelledby="dlg-pricing-label">
+            <strong id="dlg-pricing-label" class="titlebar ZfUtfAfmdgmNlMs zBvCdMPoyyfVGjg">
+              <span class="rbXuaoPprviohCo" data-icon="mdi:credit-card-outline" aria-hidden="true"></span>
+              Pricing &amp; card fees
+            </strong>
+            <label for="dlg-include-fees">
+              <input type="checkbox" id="dlg-include-fees" checked />
+              Include card processing fees in profit
+            </label>
+            <div class="BHrVixpaofHEBYG">
+              <div class="tDrVzseQlsWphwK">
+                <label for="dlg-card-fee-pct">Card fee %</label>
+                <input type="number" id="dlg-card-fee-pct" min="0" step="0.01" value="2.1" />
+              </div>
+              <div class="tDrVzseQlsWphwK">
+                <label for="dlg-fixed-fee">Fixed fee ($)</label>
+                <input type="number" id="dlg-fixed-fee" min="0" step="0.01" value="0.15" />
+              </div>
+            </div>
+            <p id="dlg-fee-note" class="subtitle tijnQOhZJfbiUcf zBvCdMPoyyfVGjg"></p>
+          </div>
+
+          <div class="tDrVzseQlsWphwK">
+            <label for="dlg-cost">Cost</label>
+            <input type="number" id="dlg-cost" name="cost" min="0" step="0.01" placeholder="0.00" autocomplete="off" />
+          </div>
+          <div class="tDrVzseQlsWphwK">
+            <label for="dlg-target">Target margin %</label>
+            <input
+              type="number"
+              id="dlg-target"
+              name="target"
+              min="0"
+              max="99.99"
+              step="0.01"
+              placeholder="0"
+              autocomplete="off"
+            />
+            <div class="LfrTtFSyXTCfPqd" id="dlg-presets" role="group" aria-label="Margin presets"></div>
+          </div>
+          <div class="tDrVzseQlsWphwK">
+            <label for="dlg-price">Selling price</label>
+            <input type="number" id="dlg-price" name="price" min="0" step="0.01" placeholder="0.00" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="dddLMaNzYXyeRsh box info border" id="dlg-preview" hidden>
+          <strong class="ZfUtfAfmdgmNlMs"
+            ><span class="rbXuaoPprviohCo" data-icon="mdi:eye-outline" aria-hidden="true"></span> Preview</strong
+          >
+          <dl id="dlg-preview-dl"></dl>
+        </div>
+
+        <div class="QGntEuRWkdjdtGp" role="group" aria-label="Dialog actions">
+          <button type="button" name="clear-row" id="dlg-clear" class="plain">
+            <span class="rbXuaoPprviohCo" data-icon="mdi:trash-can-outline" aria-hidden="true"></span>
+            Clear
+          </button>
+          <button type="button" id="dlg-cancel" value="cancel" class="plain">Cancel</button>
+          <button type="submit" id="dlg-save" value="default">
+            <span class="rbXuaoPprviohCo" data-icon="mdi:content-save-outline" aria-hidden="true"></span>
+            Save
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/iconify/3.1.1/iconify.min.js"></script>
+  
+<script>
+(function () {
+        "use strict";
+
+        var MAX_ITEMS = 5;
+        var PRESETS = [6, 10, 35, 40];
+        var STORAGE_KEY = "multi_item_margin_calc_v2";
+        /** Default full-page background (todo-v1 style: blurred cover + scrim). */
+        var DEFAULT_PAGE_BACKGROUND_URL =
+          "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=1920&q=80&auto=format&fit=crop";
+
+        var ACCENT_CLASSES = ["info", "ok", "warn"];
+
+        /** @type {string} */
+        var pageBackgroundUrl = DEFAULT_PAGE_BACKGROUND_URL;
+
+        function applyPageBackground() {
+          var shell = document.getElementById("page-shell");
+          var img = document.getElementById("page-bg-img");
+          var url = pageBackgroundUrl && String(pageBackgroundUrl).trim();
+          if (!url) {
+            shell.classList.remove("zjTWcJOEGmUIhQb");
+            img.removeAttribute("src");
+            return;
+          }
+          shell.classList.add("zjTWcJOEGmUIhQb");
+          img.src = url;
+        }
+
+        function nowIso() {
+          return new Date().toISOString();
+        }
+
+        function round2(n) {
+          if (typeof n !== "number" || !isFinite(n)) return 0;
+          return Math.round(n * 100) / 100;
+        }
+
+        function parseNumStr(s) {
+          if (s == null || String(s).trim() === "") return NaN;
+          var v = parseFloat(String(s).replace(/,/g, ""));
+          return isFinite(v) ? v : NaN;
+        }
+
+        function getDialogSettings() {
+          var include = document.getElementById("dlg-include-fees").checked;
+          var feePct = parseNumStr(document.getElementById("dlg-card-fee-pct").value);
+          var fixed = parseNumStr(document.getElementById("dlg-fixed-fee").value);
+          return {
+            includeFees: include,
+            cardFeePct: isFinite(feePct) && feePct >= 0 ? feePct : 0,
+            fixedFee: isFinite(fixed) && fixed >= 0 ? fixed : 0,
+          };
+        }
+
+        function updateDialogFeeNote() {
+          var s = getDialogSettings();
+          document.getElementById("dlg-fee-note").textContent =
+            "Card fee: " + round2(s.cardFeePct) + "% + $" + round2(s.fixedFee) + " per transaction.";
+        }
+
+        function computeRow(cost, sellingPrice, settings) {
+          var sp = sellingPrice;
+          var c = cost;
+          var totalProfit = sp - c;
+          var marginPct = sp > 0 ? (totalProfit / sp) * 100 : 0;
+          var grossProfit = totalProfit;
+          var cardFee = sp * (settings.cardFeePct / 100) + settings.fixedFee;
+          var netProfit = settings.includeFees ? grossProfit - cardFee : grossProfit;
+          var netMarginPct = sp > 0 ? (netProfit / sp) * 100 : 0;
+          return {
+            totalProfit: totalProfit,
+            marginPct: marginPct,
+            grossProfit: grossProfit,
+            cardFee: cardFee,
+            netProfit: netProfit,
+            netMarginPct: netMarginPct,
+          };
+        }
+
+        function sellingPriceFromTarget(cost, targetMarginPct) {
+          var m = targetMarginPct / 100;
+          if (m >= 1 || m < 0) return NaN;
+          if (cost < 0) return NaN;
+          return cost / (1 - m);
+        }
+
+        function targetMarginFromSellingPrice(cost, sellingPrice) {
+          if (sellingPrice <= 0) return NaN;
+          return ((sellingPrice - cost) / sellingPrice) * 100;
+        }
+
+        function emptyItem() {
+          return {
+            name: "",
+            background_url: "",
+            cost: "",
+            target: "",
+            price: "",
+            drive: "target",
+            includeFees: true,
+            cardFeePct: "2.1",
+            fixedFee: "0.15",
+            updatedAt: null,
+          };
+        }
+
+        /** @type {ReturnType<typeof emptyItem>[]} */
+        var items = [];
+
+        var dialog = document.getElementById("BUPygfDbmrkNfPY");
+        var form = document.getElementById("yyMpzJSmiysqnAV");
+        var dlgName = document.getElementById("dlg-name");
+        var dlgInclude = document.getElementById("dlg-include-fees");
+        var dlgCardPct = document.getElementById("dlg-card-fee-pct");
+        var dlgFixed = document.getElementById("dlg-fixed-fee");
+        var dlgCost = document.getElementById("dlg-cost");
+        var dlgTarget = document.getElementById("dlg-target");
+        var dlgPrice = document.getElementById("dlg-price");
+        var dlgBackgroundUrl = document.getElementById("dlg-background-url");
+        var dlgTitleText = document.getElementById("dialog-title-text");
+        var dlgPreview = document.getElementById("dlg-preview");
+        var dlgPreviewDl = document.getElementById("dlg-preview-dl");
+        var editingIndex = -1;
+        var draftDrive = "target";
+
+        /** No cost / target / price entered (name alone does not count as “filled”). */
+        function rowDataEmpty(it) {
+          return (
+            (it.cost === "" || it.cost == null) &&
+            (it.target === "" || it.target == null) &&
+            (it.price === "" || it.price == null)
+          );
+        }
+
+        function getItemSettings(it) {
+          var feePct = parseNumStr(it.cardFeePct);
+          var fixed = parseNumStr(it.fixedFee);
+          return {
+            includeFees: !!it.includeFees,
+            cardFeePct: isFinite(feePct) && feePct >= 0 ? feePct : 0,
+            fixedFee: isFinite(fixed) && fixed >= 0 ? fixed : 0,
+          };
+        }
+
+        function resolveDraft(d) {
+          var cost = parseNumStr(d.cost);
+          var target = parseNumStr(d.target);
+          var price = parseNumStr(d.price);
+          var drive = d.drive || "target";
+          var outPrice = price;
+          var outTarget = target;
+          if (drive === "target") {
+            if (isFinite(cost) && cost >= 0 && isFinite(target) && target >= 0 && target < 100) {
+              var sp = sellingPriceFromTarget(cost, target);
+              if (isFinite(sp) && sp > 0) outPrice = sp;
+            }
+          } else {
+            if (isFinite(cost) && cost >= 0 && isFinite(price) && price > 0) {
+              var im = targetMarginFromSellingPrice(cost, price);
+              if (isFinite(im)) outTarget = im;
+            }
+          }
+          return { cost: cost, target: outTarget, price: outPrice, drive: drive };
+        }
+
+        function formatMoney(n) {
+          return "$" + round2(n).toFixed(2);
+        }
+
+        function formatPct(n) {
+          return round2(n).toFixed(2) + "%";
+        }
+
+        function formatInputCell(s, isPct) {
+          var n = parseNumStr(s);
+          if (!isFinite(n)) return "—";
+          return isPct ? round2(n).toFixed(2) + "%" : formatMoney(n);
+        }
+
+        function formatTime(iso) {
+          if (!iso) return "—";
+          try {
+            return new Date(iso).toLocaleString();
+          } catch (e) {
+            return "—";
+          }
+        }
+
+        function flashNode(el) {
+          if (!el) return;
+          el.classList.add("EJewgytbgQFQZlf");
+          clearTimeout(el._flashT);
+          el._flashT = setTimeout(function () {
+            el.classList.remove("EJewgytbgQFQZlf");
+          }, 200);
+        }
+
+        function renderItemList() {
+          var ul = document.getElementById("item-list");
+          var emptyP = document.getElementById("items-empty");
+          ul.innerHTML = "";
+          if (!items.length) {
+            emptyP.hidden = false;
+            if (window.Iconify && typeof window.Iconify.scan === "function") window.Iconify.scan(ul);
+            return;
+          }
+          emptyP.hidden = true;
+          items.forEach(function (it, index) {
+            var r = resolveDraft({
+              cost: it.cost,
+              target: it.target,
+              price: it.price,
+              drive: it.drive || "target",
+            });
+            var settings = getItemSettings(it);
+            var accent = ACCENT_CLASSES[index % ACCENT_CLASSES.length];
+            var bgUrl = it.background_url && String(it.background_url).trim();
+            var li = document.createElement("li");
+            li.setAttribute("role", "listitem");
+            li.className = "bVSSNybBAvqFduX box" +
+              accent +
+              " border bg" +
+              (bgUrl ? " item-card--has-bg" : "");
+
+            if (bgUrl) {
+              var bgLayer = document.createElement("div");
+              bgLayer.className = "oGmZIywCRhciUAI";
+              bgLayer.setAttribute("aria-hidden", "true");
+              var bgImg = document.createElement("img");
+              bgImg.alt = "";
+              bgImg.decoding = "async";
+              bgImg.loading = "lazy";
+              bgImg.src = bgUrl;
+              bgLayer.appendChild(bgImg);
+              li.appendChild(bgLayer);
+            }
+
+            var inner = document.createElement("div");
+            inner.className = "frKWjZzLEwXRvmM";
+
+            var nameDisplay = (it.name && String(it.name).trim()) || "Unnamed item";
+            var h3 = document.createElement("h3");
+            h3.innerHTML =
+              '<span class="iconify" data-icon="mdi:package-variant" aria-hidden="true"></span> ' + escapeHtml(nameDisplay);
+
+            var sub = document.createElement("p");
+            sub.className = "subtitle cDypaQdjRNbBtcp";
+            sub.innerHTML =
+              "<small>Last saved: " +
+              (it.updatedAt
+                ? "<span class=\"calc-out\">" + escapeHtml(formatTime(it.updatedAt)) + "</span>"
+                : "—") +
+              "</small>";
+
+            var dl = document.createElement("dl");
+            dl.className = "lGbcCMEPNJZddBq";
+
+            function addRow(label, value) {
+              var dt = document.createElement("dt");
+              dt.textContent = label;
+              var dd = document.createElement("dd");
+              dd.className = "gQlEezKpFAKlEtW";
+              dd.textContent = value;
+              dl.appendChild(dt);
+              dl.appendChild(dd);
+            }
+
+            addRow("Cost", it.cost === "" ? "—" : formatInputCell(it.cost, false));
+            addRow("Target", it.target === "" ? "—" : formatInputCell(it.target, true));
+            addRow("Sell", it.price === "" ? "—" : formatInputCell(it.price, false));
+            if (it.includeFees) {
+              addRow("Card fees in profit", "On (" + round2(settings.cardFeePct) + "% + $" + round2(settings.fixedFee) + ")");
+            } else {
+              addRow("Card fees in profit", "Off (fee still shown)");
+            }
+
+            if (isFinite(r.cost) && isFinite(r.price) && r.price > 0) {
+              var out = computeRow(r.cost, r.price, settings);
+              addRow("Net profit", formatMoney(out.netProfit));
+              addRow("Net margin", formatPct(out.netMarginPct));
+            } else {
+              addRow("Net profit", "—");
+              addRow("Net margin", "—");
+            }
+
+            var actions = document.createElement("div");
+            actions.className = "puhEpFVhssxtfZl";
+            var editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.setAttribute("data-index", String(index));
+            editBtn.innerHTML = '<span class="iconify" data-icon="mdi:pencil" aria-hidden="true"></span> Edit';
+            editBtn.addEventListener("click", function () {
+              openDialog(index);
+            });
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "plain";
+            delBtn.setAttribute("data-index", String(index));
+            delBtn.innerHTML = '<span class="iconify" data-icon="mdi:delete-outline" aria-hidden="true"></span> Remove';
+            delBtn.addEventListener("click", function () {
+              items.splice(index, 1);
+              saveState();
+              renderItemList();
+              syncJsonFromState();
+            });
+            actions.appendChild(editBtn);
+            actions.appendChild(delBtn);
+
+            inner.appendChild(h3);
+            inner.appendChild(sub);
+            inner.appendChild(dl);
+            inner.appendChild(actions);
+            li.appendChild(inner);
+            ul.appendChild(li);
+          });
+          if (window.Iconify && typeof window.Iconify.scan === "function") {
+            window.Iconify.scan(ul);
+            window.Iconify.scan(document.getElementById("items-section"));
+          }
+        }
+
+        function escapeHtml(s) {
+          return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function openDialog(index) {
+          if (index < 0 || index >= items.length) return;
+          editingIndex = index;
+          var it = items[index];
+          dlgTitleText.textContent =
+            (rowDataEmpty(it) ? "Add details" : "Edit") + " · " + (it.name && it.name.trim() ? it.name : "Item " + (index + 1));
+          dlgName.value = it.name || "";
+          dlgBackgroundUrl.value = it.background_url != null ? String(it.background_url) : "";
+          dlgInclude.checked = it.includeFees !== false;
+          dlgCardPct.value = it.cardFeePct != null && it.cardFeePct !== "" ? it.cardFeePct : "2.1";
+          dlgFixed.value = it.fixedFee != null && it.fixedFee !== "" ? it.fixedFee : "0.15";
+          dlgCost.value = it.cost;
+          dlgTarget.value = it.target;
+          dlgPrice.value = it.price;
+          draftDrive = it.drive || "target";
+          dlgName.setCustomValidity("");
+          dlgCost.setCustomValidity("");
+          dlgTarget.setCustomValidity("");
+          dlgPrice.setCustomValidity("");
+          updateDialogFeeNote();
+          syncDialogFields();
+          dialog.showModal();
+          setTimeout(function () {
+            dlgName.focus();
+          }, 0);
+        }
+
+        function closeDialog() {
+          if (dialog.open) dialog.close();
+          editingIndex = -1;
+        }
+
+        function readDialogDraft() {
+          return {
+            name: dlgName.value.trim(),
+            background_url: dlgBackgroundUrl.value.trim(),
+            cost: dlgCost.value.trim(),
+            target: dlgTarget.value.trim(),
+            price: dlgPrice.value.trim(),
+            drive: draftDrive,
+            includeFees: dlgInclude.checked,
+            cardFeePct: dlgCardPct.value.trim(),
+            fixedFee: dlgFixed.value.trim(),
+          };
+        }
+
+        function syncDialogFields() {
+          var d = readDialogDraft();
+          var r = resolveDraft(d);
+          if (draftDrive === "target" && isFinite(r.cost) && r.cost >= 0 && isFinite(r.target) && r.target >= 0 && r.target < 100) {
+            var sp = sellingPriceFromTarget(r.cost, r.target);
+            if (isFinite(sp) && sp > 0) dlgPrice.value = String(round2(sp));
+          } else if (draftDrive === "price" && isFinite(r.cost) && r.cost >= 0 && isFinite(r.price) && r.price > 0) {
+            var im = targetMarginFromSellingPrice(r.cost, r.price);
+            if (isFinite(im)) dlgTarget.value = String(round2(im));
+          }
+          updateDialogPreview();
+        }
+
+        function updateDialogPreview() {
+          var d = readDialogDraft();
+          var r = resolveDraft(d);
+          var settings = getDialogSettings();
+          if (!isFinite(r.cost) || !isFinite(r.price) || r.price <= 0) {
+            dlgPreview.hidden = true;
+            return;
+          }
+          var out = computeRow(r.cost, r.price, settings);
+          dlgPreview.hidden = false;
+          dlgPreviewDl.innerHTML =
+            "<dt>Total profit</dt><dd class=\"calc-out\">" +
+            formatMoney(out.totalProfit) +
+            "</dd><dt>Margin %</dt><dd class=\"calc-out\">" +
+            formatPct(out.marginPct) +
+            "</dd><dt>Card fee</dt><dd class=\"calc-out\">" +
+            formatMoney(out.cardFee) +
+            "</dd><dt>Net profit</dt><dd class=\"calc-out\">" +
+            formatMoney(out.netProfit) +
+            "</dd><dt>Net margin %</dt><dd class=\"calc-out\">" +
+            formatPct(out.netMarginPct) +
+            "</dd>";
+          flashNode(dlgPreview);
+        }
+
+        function validateAndSave() {
+          var d = readDialogDraft();
+          var cost = parseNumStr(d.cost);
+          if (d.cost !== "" && isFinite(cost) && cost < 0) {
+            dlgCost.setCustomValidity("Cost cannot be negative.");
+            dlgCost.reportValidity();
+            return false;
+          }
+          var target = parseNumStr(d.target);
+          if (d.target !== "" && isFinite(target) && (target < 0 || target >= 100)) {
+            dlgTarget.setCustomValidity("Target margin must be between 0 and 100 (exclusive of 100).");
+            dlgTarget.reportValidity();
+            return false;
+          }
+          if (d.price !== "" && isFinite(parseNumStr(d.price)) && parseNumStr(d.price) <= 0) {
+            dlgPrice.setCustomValidity("Selling price must be greater than zero.");
+            dlgPrice.reportValidity();
+            return false;
+          }
+          var resolved = resolveDraft({ cost: d.cost, target: d.target, price: d.price, drive: d.drive });
+          if (!isFinite(resolved.cost) || resolved.cost < 0) {
+            dlgCost.setCustomValidity("Enter a valid non-negative cost.");
+            dlgCost.reportValidity();
+            return false;
+          }
+          if (!isFinite(resolved.price) || resolved.price <= 0) {
+            dlgPrice.setCustomValidity("Enter a target margin and/or selling price.");
+            dlgPrice.reportValidity();
+            return false;
+          }
+          var feePct = parseNumStr(d.cardFeePct);
+          var fix = parseNumStr(d.fixedFee);
+          if (d.cardFeePct !== "" && (!isFinite(feePct) || feePct < 0)) {
+            document.getElementById("dlg-card-fee-pct").setCustomValidity("Invalid percentage.");
+            document.getElementById("dlg-card-fee-pct").reportValidity();
+            return false;
+          }
+          if (d.fixedFee !== "" && (!isFinite(fix) || fix < 0)) {
+            document.getElementById("dlg-fixed-fee").setCustomValidity("Invalid fee.");
+            document.getElementById("dlg-fixed-fee").reportValidity();
+            return false;
+          }
+          dlgCost.setCustomValidity("");
+          dlgTarget.setCustomValidity("");
+          dlgPrice.setCustomValidity("");
+          document.getElementById("dlg-card-fee-pct").setCustomValidity("");
+          document.getElementById("dlg-fixed-fee").setCustomValidity("");
+
+          items[editingIndex] = {
+            name: d.name,
+            background_url: d.background_url || "",
+            cost: String(round2(resolved.cost)),
+            target: String(round2(resolved.target)),
+            price: String(round2(resolved.price)),
+            drive: draftDrive,
+            includeFees: dlgInclude.checked,
+            cardFeePct: d.cardFeePct === "" ? "2.1" : String(round2(feePct)),
+            fixedFee: d.fixedFee === "" ? "0.15" : String(round2(fix)),
+            updatedAt: nowIso(),
+          };
+          saveState();
+          renderItemList();
+          syncJsonFromState();
+          return true;
+        }
+
+        function saveState() {
+          try {
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({
+                version: 2,
+                pageBackgroundUrl: pageBackgroundUrl,
+                items: items,
+              }),
+            );
+          } catch (e) {}
+        }
+
+        function loadState() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+              items = [];
+              pageBackgroundUrl = DEFAULT_PAGE_BACKGROUND_URL;
+              return;
+            }
+            var o = JSON.parse(raw);
+            if (Object.prototype.hasOwnProperty.call(o, "pageBackgroundUrl") && o.pageBackgroundUrl !== null) {
+              pageBackgroundUrl = String(o.pageBackgroundUrl).trim();
+            } else {
+              pageBackgroundUrl = DEFAULT_PAGE_BACKGROUND_URL;
+            }
+            if (o && Array.isArray(o.items)) {
+              items = o.items.map(function (x) {
+                return {
+                  name: x.name != null ? String(x.name) : "",
+                  background_url: x.background_url != null ? String(x.background_url) : "",
+                  cost: x.cost != null ? String(x.cost) : "",
+                  target: x.target != null ? String(x.target) : "",
+                  price: x.price != null ? String(x.price) : "",
+                  drive: x.drive === "price" ? "price" : "target",
+                  includeFees: x.includeFees !== false,
+                  cardFeePct: x.cardFeePct != null ? String(x.cardFeePct) : "2.1",
+                  fixedFee: x.fixedFee != null ? String(x.fixedFee) : "0.15",
+                  updatedAt: x.updatedAt != null ? x.updatedAt : null,
+                };
+              });
+            } else {
+              items = [];
+            }
+          } catch (e) {
+            items = [];
+            pageBackgroundUrl = DEFAULT_PAGE_BACKGROUND_URL;
+          }
+        }
+
+        function getStateObject() {
+          return { version: 2, pageBackgroundUrl: pageBackgroundUrl, items: items };
+        }
+
+        function syncJsonFromState() {
+          document.getElementById("json-textarea").value = JSON.stringify(getStateObject(), null, 2);
+          var urlInp = document.getElementById("page-bg-url");
+          if (urlInp) urlInp.value = pageBackgroundUrl;
+          document.getElementById("json-error").hidden = true;
+        }
+
+        function applyJsonFromEditor() {
+          var el = document.getElementById("json-error");
+          var text = document.getElementById("json-textarea").value;
+          try {
+            var o = JSON.parse(text);
+            if (!o || !Array.isArray(o.items)) throw new Error('JSON must be an object with an "items" array.');
+            if (o.items.length > MAX_ITEMS) throw new Error("At most " + MAX_ITEMS + " items allowed.");
+            if (Object.prototype.hasOwnProperty.call(o, "pageBackgroundUrl") && o.pageBackgroundUrl !== null) {
+              pageBackgroundUrl = String(o.pageBackgroundUrl).trim();
+            } else {
+              pageBackgroundUrl = DEFAULT_PAGE_BACKGROUND_URL;
+            }
+            document.getElementById("page-bg-url").value = pageBackgroundUrl;
+            applyPageBackground();
+            items = o.items.map(function (x, i) {
+              return {
+                name: x.name != null ? String(x.name) : "",
+                background_url: x.background_url != null ? String(x.background_url) : "",
+                cost: x.cost != null ? String(x.cost) : "",
+                target: x.target != null ? String(x.target) : "",
+                price: x.price != null ? String(x.price) : "",
+                drive: x.drive === "price" ? "price" : "target",
+                includeFees: x.includeFees !== false,
+                cardFeePct: x.cardFeePct != null ? String(x.cardFeePct) : "2.1",
+                fixedFee: x.fixedFee != null ? String(x.fixedFee) : "0.15",
+                updatedAt: x.updatedAt != null ? x.updatedAt : null,
+              };
+            });
+            saveState();
+            renderItemList();
+            syncJsonFromState();
+            el.hidden = true;
+            el.textContent = "";
+          } catch (err) {
+            el.hidden = false;
+            el.textContent = err && err.message ? err.message : "Invalid JSON.";
+          }
+        }
+
+        function fillPresets() {
+          var host = document.getElementById("dlg-presets");
+          host.innerHTML = PRESETS.map(function (p) {
+            return '<button type="button" data-preset="' + p + '">' + p + "%</button>";
+          }).join("");
+          host.querySelectorAll("button[data-preset]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var p = parseFloat(btn.getAttribute("data-preset"));
+              if (!isFinite(p)) return;
+              dlgTarget.value = String(p);
+              draftDrive = "target";
+              syncDialogFields();
+              dlgTarget.focus();
+            });
+          });
+        }
+
+        function wire() {
+          document.getElementById("add-item").addEventListener("click", function () {
+            if (items.length >= MAX_ITEMS) {
+              alert("Maximum " + MAX_ITEMS + " items.");
+              return;
+            }
+            items.push(emptyItem());
+            saveState();
+            renderItemList();
+            syncJsonFromState();
+            openDialog(items.length - 1);
+          });
+
+          document.getElementById("reset-all").addEventListener("click", function () {
+            if (items.length && !confirm("Remove all items?")) return;
+            items = [];
+            saveState();
+            renderItemList();
+            syncJsonFromState();
+          });
+
+          form.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            if (validateAndSave()) {
+              closeDialog();
+            }
+          });
+
+          document.getElementById("dlg-cancel").addEventListener("click", function () {
+            closeDialog();
+          });
+
+          document.getElementById("dlg-clear").addEventListener("click", function () {
+            if (editingIndex < 0) return;
+            items[editingIndex] = emptyItem();
+            items[editingIndex].updatedAt = null;
+            saveState();
+            dlgName.value = "";
+            dlgBackgroundUrl.value = "";
+            dlgInclude.checked = true;
+            dlgCardPct.value = "2.1";
+            dlgFixed.value = "0.15";
+            dlgCost.value = "";
+            dlgTarget.value = "";
+            dlgPrice.value = "";
+            draftDrive = "target";
+            updateDialogFeeNote();
+            syncDialogFields();
+            renderItemList();
+            syncJsonFromState();
+          });
+
+          dialog.addEventListener("cancel", function () {
+            editingIndex = -1;
+          });
+
+          ["dlg-name", "dlg-cost", "dlg-target", "dlg-price", "dlg-card-fee-pct", "dlg-fixed-fee"].forEach(function (id) {
+            var el = document.getElementById(id);
+            el.addEventListener("input", function () {
+              if (id === "dlg-cost" || id === "dlg-target") draftDrive = "target";
+              if (id === "dlg-price") draftDrive = "price";
+              if (id === "dlg-name") return;
+              if (id === "dlg-card-fee-pct" || id === "dlg-fixed-fee" || id === "dlg-include-fees") {
+                updateDialogFeeNote();
+              }
+              syncDialogFields();
+            });
+          });
+          dlgInclude.addEventListener("change", function () {
+            updateDialogFeeNote();
+            syncDialogFields();
+          });
+
+          document.getElementById("json-refresh").addEventListener("click", syncJsonFromState);
+          document.getElementById("json-format").addEventListener("click", function () {
+            var ta = document.getElementById("json-textarea");
+            try {
+              ta.value = JSON.stringify(JSON.parse(ta.value), null, 2);
+              document.getElementById("json-error").hidden = true;
+            } catch (e) {
+              document.getElementById("json-error").hidden = false;
+              document.getElementById("json-error").textContent = e && e.message ? e.message : "Invalid JSON.";
+            }
+          });
+          document.getElementById("json-copy").addEventListener("click", function () {
+            var ta = document.getElementById("json-textarea");
+            var v = ta.value;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(v);
+            } else {
+              ta.select();
+              document.execCommand("copy");
+            }
+          });
+          document.getElementById("json-apply").addEventListener("click", applyJsonFromEditor);
+
+          var pageBgInput = document.getElementById("page-bg-url");
+          pageBgInput.addEventListener("input", function () {
+            pageBackgroundUrl = pageBgInput.value.trim();
+            applyPageBackground();
+          });
+          pageBgInput.addEventListener("change", function () {
+            pageBackgroundUrl = pageBgInput.value.trim();
+            saveState();
+            syncJsonFromState();
+          });
+          document.getElementById("page-bg-clear").addEventListener("click", function () {
+            pageBgInput.value = "";
+            pageBackgroundUrl = "";
+            applyPageBackground();
+            saveState();
+            syncJsonFromState();
+            pageBgInput.focus();
+          });
+          document.getElementById("page-bg-paste").addEventListener("click", function () {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+              navigator.clipboard.readText().then(function (t) {
+                pageBgInput.value = String(t).trim();
+                pageBackgroundUrl = pageBgInput.value.trim();
+                applyPageBackground();
+                saveState();
+                syncJsonFromState();
+              });
+            }
+          });
+
+          document.getElementById("dlg-bg-url-clear").addEventListener("click", function () {
+            dlgBackgroundUrl.value = "";
+            dlgBackgroundUrl.focus();
+          });
+          document.getElementById("dlg-bg-url-paste").addEventListener("click", function () {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+              navigator.clipboard.readText().then(function (t) {
+                dlgBackgroundUrl.value = String(t).trim();
+                dlgBackgroundUrl.focus();
+              });
+            }
+          });
+        }
+
+        loadState();
+        document.getElementById("page-bg-url").value = pageBackgroundUrl;
+        applyPageBackground();
+        fillPresets();
+        wire();
+        renderItemList();
+        syncJsonFromState();
+        if (window.Iconify && typeof window.Iconify.scan === "function") {
+          window.Iconify.scan(document.body);
+        }
+      })();
+</script>
+</body>
+</html>

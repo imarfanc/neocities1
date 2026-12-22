@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Tailwind browser build (for prototyping) -->
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+
+    <!-- Lineicons 2.x (so 'lni lni-clipboard' / 'lni lni-pencil-alt' / 'lni lni-trash-can' work) -->
+    <link rel="stylesheet" href="https://cdn.lineicons.com/2.0/LineIcons.css" />
+
+    <!-- Tailwind custom CSS -->
+    <!-- (We use normal CSS for the .toast animation to avoid the "unknown utility class: animation" error.) -->
+    <style type="text/tailwindcss">
+      /* Use a variable + custom class for small card width (instead of "w-52") */
+      :root {
+        /* Card dimensions */
+        --card-width-small: 10rem;
+        --card-height-small: 8rem;
+        --card-width-normal: 16rem;
+        --card-height-normal: 12rem;
+        --card-height-list: 6rem;
+
+        /* Card content dimensions */
+        --card-padding-small: 0.75rem;
+        --card-padding-normal: 1rem;
+        --card-padding-list: 1rem;
+        --title-height-small: 1.25rem;
+        --title-height-normal: 1.5rem;
+        --title-height-list: 1.25rem;
+        --content-height-small: calc(
+          var(--card-height-small) - var(--card-padding-small) * 2 -
+            var(--title-height-small) - 0.25rem
+        );
+        --content-height-normal: calc(
+          var(--card-height-normal) - var(--card-padding-normal) * 2 -
+            var(--title-height-normal) - 0.25rem
+        );
+        --content-height-list: calc(
+          var(--card-height-list) - var(--card-padding-list) * 2 -
+            var(--title-height-list)
+        );
+
+        /* Modal dimensions */
+        --modal-width: 48rem;
+        --modal-padding: 2rem;
+      }
+      .card--small {
+        width: var(--card-width-small);
+        height: var(--card-height-small);
+      }
+      .card--normal {
+        width: var(--card-width-normal);
+        height: var(--card-height-normal);
+      }
+      .card--list {
+        height: var(--card-height-list);
+      }
+
+      #prompt-modal > div {
+        width: var(--modal-width);
+        padding: var(--modal-padding);
+      }
+
+      #page-modal > div {
+        width: calc(var(--modal-width) - 8rem);
+        padding: var(--modal-padding);
+      }
+
+      /* Black borders for form fields */
+      input,
+      textarea,
+      select {
+        @apply border border-black focus:ring-black focus:border-black;
+      }
+    </style>
+
+    <!-- Plain CSS keyframes for the toast fade in/out -->
+    <style>
+      .toast {
+        animation: fadeInOut 3s forwards;
+      }
+      @keyframes fadeInOut {
+        0% {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        10% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        90% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+    </style>
+
+    <link rel="icon" href="data:," />
+    <!-- Prevent favicon 404 -->
+    <title>Prompt Manager</title>
+  </head>
+  <body class="bg-gray-50 min-h-screen">
+    <div id="app-wrapper" class="flex h-screen overflow-hidden">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="w-64 bg-white border-r p-4 flex flex-col">
+        <h1 id="sidebar-title" class="text-xl font-bold mb-6">Prompt Pages</h1>
+        <nav id="pages-list" class="space-y-1 flex-1 overflow-auto">
+          <!-- Pages injected here -->
+        </nav>
+        <button
+          id="add-page-btn"
+          class="mt-4 inline-flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-gray-500 bg-gray-50 border border-gray-200 rounded hover:bg-gray-100"
+          onclick="openAddPageModal()"
+        >
+          + Add Page
+        </button>
+      </aside>
+
+      <!-- Main Content -->
+      <main id="main-content" class="flex-1 p-6 overflow-auto">
+        <header id="main-header" class="flex justify-between items-center mb-6">
+          <!-- View Switcher -->
+          <div id="view-switcher" class="flex gap-2">
+            <button
+              id="view-cards-large"
+              class="p-2 rounded hover:bg-gray-100"
+              onclick="toggleView('cards')"
+            >
+              <i class="lni lni-grid-alt text-xl"></i>
+            </button>
+            <button
+              id="view-cards-small"
+              class="p-2 rounded hover:bg-gray-100"
+              onclick="toggleView('small')"
+            >
+              <i class="lni lni-grid text-xl"></i>
+            </button>
+            <button
+              id="view-cards-list"
+              class="p-2 rounded hover:bg-gray-100"
+              onclick="toggleView('list')"
+            >
+              <i class="lni lni-list text-xl"></i>
+            </button>
+          </div>
+
+          <!-- Add Prompt -->
+          <button
+            id="add-prompt-header-btn"
+            class="bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 flex items-center gap-2"
+            onclick="openAddPromptModal()"
+          >
+            + Add Prompt
+          </button>
+        </header>
+
+        <!-- Prompts Container -->
+        <div
+          id="prompts-container"
+          class="grid gap-4"
+          style="
+            grid-template-columns: repeat(
+              auto-fill,
+              minmax(var(--card-width-normal), 1fr)
+            );
+          "
+        >
+          <!-- Cards rendered via JS -->
+        </div>
+      </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div
+      id="toast-container"
+      class="fixed bottom-4 right-4 space-y-2 z-50"
+    ></div>
+
+    <!-- Prompt Modal -->
+    <div
+      id="prompt-modal"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40"
+    >
+      <div
+        id="prompt-modal-content"
+        class="bg-white rounded-lg shadow-lg w-full max-w-md p-6 relative"
+      >
+        <h2 id="prompt-modal-title" class="text-xl font-semibold mb-4">
+          Add Prompt
+        </h2>
+        <form id="prompt-form" onsubmit="savePrompt(event)">
+          <input type="hidden" id="edit-prompt-id" />
+          <div id="prompt-form-grid" class="grid grid-cols-2 gap-x-4 gap-y-3">
+            <label
+              id="prompt-title-label"
+              for="prompt-title"
+              class="text-sm font-medium text-gray-700"
+            >
+              Title
+            </label>
+            <input type="text" id="prompt-title" class="w-full" required />
+
+            <label
+              id="prompt-content-label"
+              for="prompt-content"
+              class="text-sm font-medium text-gray-700"
+            >
+              Content
+            </label>
+            <textarea
+              id="prompt-content"
+              rows="4"
+              class="w-full"
+              required
+            ></textarea>
+
+            <label
+              id="prompt-page-label"
+              for="prompt-page"
+              class="text-sm font-medium text-gray-700"
+            >
+              Page
+            </label>
+            <select id="prompt-page" class="w-full" required></select>
+
+            <label
+              id="prompt-color-label"
+              for="prompt-color"
+              class="text-sm font-medium text-gray-700"
+            >
+              Color
+            </label>
+            <div id="color-swatch-container" class="flex gap-1">
+              <!-- JS will inject clickable color boxes here -->
+            </div>
+            <input type="hidden" id="chosen-color" />
+          </div>
+          <div id="prompt-form-actions" class="flex justify-end gap-2 mt-6">
+            <button
+              id="prompt-cancel-btn"
+              type="button"
+              class="px-4 py-2 bg-gray-100 text-gray-700 rounded hover:bg-gray-200"
+              onclick="closePromptModal()"
+            >
+              Cancel
+            </button>
+            <button
+              id="prompt-save-btn"
+              type="submit"
+              class="px-4 py-2 bg-black text-white rounded hover:bg-gray-800"
+            >
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Page Modal -->
+    <div
+      id="page-modal"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40"
+    >
+      <div class="bg-white rounded-lg shadow-lg w-full max-w-sm p-6 relative">
+        <h2 class="text-xl font-semibold mb-4">Add Page</h2>
+        <form onsubmit="savePage(event)">
+          <div class="mb-4">
+            <label
+              for="page-name"
+              class="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Page Name
+            </label>
+            <input type="text" id="page-name" class="w-full" required />
+          </div>
+          <div class="flex justify-end gap-2 mt-6">
+            <button
+              type="button"
+              class="px-4 py-2 bg-gray-100 text-gray-700 rounded hover:bg-gray-200"
+              onclick="closeAddPageModal()"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 bg-black text-white rounded hover:bg-gray-800"
+            >
+              Add
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      /*****************************************************
+       * GLOBAL CONFIG & CONSTANTS
+       *****************************************************/
+      // Duration for toast removal (ms)
+      const TOAST_DURATION = 3000
+
+      // 9 background-color classes from Tailwind for random card coloring
+      const COLOR_PALETTE = [
+        'bg-red-100',
+        'bg-yellow-100',
+        'bg-green-100',
+        'bg-blue-100',
+        'bg-indigo-100',
+        'bg-purple-100',
+        'bg-pink-100',
+        'bg-gray-100',
+        'bg-orange-100',
+      ]
+
+      // Simple helper for conditional class strings
+      const classNames = (...classes) => classes.filter(Boolean).join(' ')
+
+      // Global state
+      let prompts = JSON.parse(localStorage.getItem('prompts')) || []
+      let pages = JSON.parse(localStorage.getItem('pages')) || [
+        'Marketing',
+        'Development',
+      ]
+      let currentPage = 'all'
+      let currentView = 'cards'
+
+      window.addEventListener('DOMContentLoaded', () => {
+        renderPages()
+        renderPrompts()
+        populatePageSelect()
+      })
+
+      function savePromptsToLocalStorage() {
+        localStorage.setItem('prompts', JSON.stringify(prompts))
+      }
+      function savePagesToLocalStorage() {
+        localStorage.setItem('pages', JSON.stringify(pages))
+      }
+
+      /*****************************************************
+       * VIEW MODES
+       *****************************************************/
+      function toggleView(view) {
+        currentView = view
+        const container = document.getElementById('prompts-container')
+
+        // Update grid layout based on view
+        if (view === 'small') {
+          container.style.gridTemplateColumns = `repeat(auto-fill, minmax(var(--card-width-small), 1fr))`
+        } else if (view === 'list') {
+          container.style.gridTemplateColumns = '1fr'
+        } else {
+          container.style.gridTemplateColumns = `repeat(auto-fill, minmax(var(--card-width-normal), 1fr))`
+        }
+
+        renderPrompts()
+      }
+
+      /*****************************************************
+       * PAGE MANAGEMENT
+       *****************************************************/
+      function renderPages() {
+        const pagesList = document.getElementById('pages-list')
+        pagesList.innerHTML = ''
+
+        // Special "All Prompts" row (cannot delete)
+        const allCount = prompts.length
+        const allRow = document.createElement('div')
+        allRow.className = classNames(
+          'px-4 py-2 rounded hover:bg-gray-100 flex items-center justify-between',
+          currentPage === 'all' ? 'bg-gray-200 font-medium' : '',
+        )
+
+        const allBtn = document.createElement('button')
+        allBtn.type = 'button'
+        allBtn.className = 'w-full text-left'
+        allBtn.innerHTML = `All Prompts <span class="text-sm text-gray-500 ml-1">(${allCount})</span>`
+        allBtn.onclick = () => {
+          currentPage = 'all'
+          renderPages()
+          renderPrompts()
+        }
+        allRow.appendChild(allBtn)
+        pagesList.appendChild(allRow)
+
+        // Each custom page
+        pages.forEach((pageName) => {
+          const count = prompts.filter((p) => p.page === pageName).length
+
+          // Container row
+          const row = document.createElement('div')
+          row.className =
+            'px-4 py-2 rounded hover:bg-gray-100 flex items-center justify-between'
+
+          // Page button
+          const pageBtn = document.createElement('button')
+          pageBtn.type = 'button'
+          pageBtn.className = classNames(
+            'text-left flex-1',
+            pageName === currentPage
+              ? 'bg-gray-200 font-medium px-2 py-1 rounded'
+              : '',
+          )
+          pageBtn.innerHTML = `
+          ${pageName}
+          <span class="text-sm text-gray-500 ml-1">(${count})</span>
+        `
+          pageBtn.onclick = () => {
+            currentPage = pageName
+            renderPages()
+            renderPrompts()
+          }
+
+          // Delete page button
+          // (Doesn't remove prompts from localStorage, just removes from pages array)
+          const delBtn = document.createElement('button')
+          delBtn.type = 'button'
+          delBtn.className = 'text-red-500 ml-2 hover:text-red-700'
+          delBtn.innerHTML = '<i class="lni lni-close"></i>'
+          delBtn.onclick = () => deletePage(pageName)
+
+          row.appendChild(pageBtn)
+          row.appendChild(delBtn)
+          pagesList.appendChild(row)
+        })
+      }
+
+      function openAddPageModal() {
+        document.getElementById('page-modal').classList.remove('hidden')
+      }
+      function closeAddPageModal() {
+        document.getElementById('page-modal').classList.add('hidden')
+        document.getElementById('page-name').value = ''
+      }
+      function savePage(event) {
+        event.preventDefault()
+        const pageName = document.getElementById('page-name').value.trim()
+        if (!pageName) return
+        pages.push(pageName)
+        savePagesToLocalStorage()
+        closeAddPageModal()
+        renderPages()
+        populatePageSelect()
+        showToast(`Page "${pageName}" added!`)
+      }
+
+      function deletePage(pageName) {
+        if (!confirm(`Delete the "${pageName}" page?`)) return
+        pages = pages.filter((p) => p !== pageName)
+        // If we deleted the current page, switch to "all"
+        if (currentPage === pageName) {
+          currentPage = 'all'
+        }
+        savePagesToLocalStorage()
+        renderPages()
+        populatePageSelect()
+        showToast(`Page "${pageName}" deleted.`)
+      }
+
+      /*****************************************************
+       * PROMPT MANAGEMENT
+       *****************************************************/
+      function renderPrompts() {
+        const container = document.getElementById('prompts-container')
+        const filtered =
+          currentPage === 'all'
+            ? prompts
+            : prompts.filter((p) => p.page === currentPage)
+
+        container.innerHTML = ''
+
+        filtered.forEach((p) => {
+          // Outer card
+          const card = document.createElement('div')
+          // Give each card an id & use random color class
+          card.id = `prompt-${p.id}`
+          card.className = classNames(
+            p.color || 'bg-white',
+            'rounded-lg shadow-sm border relative group',
+            currentView === 'small'
+              ? 'card--small p-[var(--card-padding-small)]'
+              : '',
+            currentView === 'cards'
+              ? 'card--normal p-[var(--card-padding-normal)]'
+              : '',
+            currentView === 'list'
+              ? 'card--list p-[var(--card-padding-list)] flex flex-row justify-between items-center'
+              : '',
+          )
+
+          // Main text area
+          const contentWrapper = document.createElement('div')
+          if (currentView === 'list') {
+            contentWrapper.className = 'flex-grow pr-2'
+          }
+
+          const titleElem = document.createElement('h3')
+          titleElem.className = classNames(
+            'font-medium mb-1 truncate',
+            currentView === 'small' ? 'text-[var(--title-height-small)]' : '',
+            currentView === 'cards' ? 'text-[var(--title-height-normal)]' : '',
+            currentView === 'list' ? 'text-[var(--title-height-list)]' : '',
+          )
+          titleElem.textContent = p.title
+
+          const contentElem = document.createElement('p')
+          contentElem.className = classNames(
+            'text-gray-600 text-sm whitespace-pre-wrap break-words overflow-hidden',
+            currentView === 'small'
+              ? 'h-[var(--content-height-small)] truncate'
+              : '',
+            currentView === 'cards'
+              ? 'h-[var(--content-height-normal)] line-clamp-6'
+              : '',
+            currentView === 'list' ? 'h-[var(--content-height-list)]' : '',
+          )
+          contentElem.textContent = p.content
+
+          contentWrapper.appendChild(titleElem)
+          contentWrapper.appendChild(contentElem)
+
+          // Button container
+          const btnContainer = document.createElement('div')
+          btnContainer.className = classNames(
+            'flex gap-2 mt-2',
+            currentView === 'list'
+              ? 'mt-0'
+              : 'absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity',
+          )
+
+          // Copy
+          const copyBtn = document.createElement('button')
+          copyBtn.className =
+            'p-1.5 rounded hover:bg-gray-100 flex items-center'
+          copyBtn.onclick = () => copyPrompt(p.content)
+          copyBtn.innerHTML =
+            currentView === 'list'
+              ? '<i class="lni lni-clipboard"></i><span class="ml-1 text-sm">Copy</span>'
+              : '<i class="lni lni-clipboard"></i>'
+
+          // Edit
+          const editBtn = document.createElement('button')
+          editBtn.className =
+            'p-1.5 rounded hover:bg-gray-100 flex items-center'
+          editBtn.onclick = () => openEditPromptModal(p.id)
+          editBtn.innerHTML =
+            currentView === 'list'
+              ? '<i class="lni lni-pencil-alt"></i><span class="ml-1 text-sm">Edit</span>'
+              : '<i class="lni lni-pencil-alt"></i>'
+
+          // Delete
+          const deleteBtn = document.createElement('button')
+          deleteBtn.className =
+            'p-1.5 rounded hover:bg-red-50 text-red-600 flex items-center'
+          deleteBtn.onclick = () => deletePrompt(p.id)
+          deleteBtn.innerHTML =
+            currentView === 'list'
+              ? '<i class="lni lni-trash-can"></i><span class="ml-1 text-sm">Delete</span>'
+              : '<i class="lni lni-trash-can"></i>'
+
+          btnContainer.appendChild(copyBtn)
+          btnContainer.appendChild(editBtn)
+          btnContainer.appendChild(deleteBtn)
+
+          card.appendChild(contentWrapper)
+          card.appendChild(btnContainer)
+          container.appendChild(card)
+        })
+
+        // Adjust container layout
+        switch (currentView) {
+          case 'cards':
+            container.className =
+              'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
+            break
+          case 'small':
+            container.className = 'flex flex-wrap gap-4'
+            break
+          case 'list':
+            container.className = 'flex flex-col space-y-2'
+            break
+        }
+      }
+
+      // Modal click-outside handlers
+      document.getElementById('prompt-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'prompt-modal') {
+          closePromptModal()
+        }
+      })
+
+      document.getElementById('page-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'page-modal') {
+          closeAddPageModal()
+        }
+      })
+
+      function openAddPromptModal() {
+        document.getElementById('prompt-modal').classList.remove('hidden')
+        const swatchContainer = document.getElementById(
+          'color-swatch-container',
+        )
+        swatchContainer.innerHTML = ''
+        COLOR_PALETTE.forEach((colorClass) => {
+          const box = document.createElement('div')
+          box.className = classNames(
+            'w-6 h-6 rounded cursor-pointer border hover:border-black',
+            colorClass,
+          )
+          box.onclick = () => {
+            document.getElementById('chosen-color').value = colorClass
+            // Remove selected border from all swatches
+            swatchContainer
+              .querySelectorAll('div')
+              .forEach((swatch) =>
+                swatch.classList.remove('border-black', 'border-2'),
+              )
+            // Add selected border to clicked swatch
+            box.classList.add('border-black', 'border-2')
+          }
+          swatchContainer.appendChild(box)
+        })
+      }
+
+      function openEditPromptModal(promptId) {
+        const promptToEdit = prompts.find((p) => p.id === promptId)
+        if (!promptToEdit) return
+        document.getElementById('edit-prompt-id').value = promptToEdit.id
+        document.getElementById('prompt-title').value = promptToEdit.title
+        document.getElementById('prompt-content').value = promptToEdit.content
+        document.getElementById('prompt-page').value = promptToEdit.page
+        document.getElementById('prompt-modal-title').textContent =
+          'Edit Prompt'
+        document.getElementById('prompt-modal').classList.remove('hidden')
+      }
+
+      function closePromptModal() {
+        document.getElementById('prompt-modal').classList.add('hidden')
+      }
+
+      function savePrompt(event) {
+        event.preventDefault()
+        const editId = document.getElementById('edit-prompt-id').value
+        const title = document.getElementById('prompt-title').value.trim()
+        const content = document.getElementById('prompt-content').value.trim()
+        const page = document.getElementById('prompt-page').value
+        if (!title || !content || !page) return
+
+        if (editId) {
+          // Edit mode
+          const index = prompts.findIndex((p) => p.id === editId)
+          if (index >= 0) {
+            const colorEl = document.getElementById('chosen-color')
+            const chosenColor = colorEl ? colorEl.value : 'bg-white'
+            prompts[index] = {
+              ...prompts[index],
+              title,
+              content,
+              page,
+              color: chosenColor,
+            }
+            showToast('Prompt updated!')
+          }
+        } else {
+          // Add mode (random color from palette)
+          const randomColor =
+            COLOR_PALETTE[Math.floor(Math.random() * COLOR_PALETTE.length)]
+          const newPrompt = {
+            id: generateId(),
+            title,
+            content,
+            page,
+            color: randomColor,
+          }
+          prompts.push(newPrompt)
+          showToast('Prompt added!')
+        }
+
+        savePromptsToLocalStorage()
+        closePromptModal()
+        renderPrompts()
+      }
+
+      function deletePrompt(promptId) {
+        if (!confirm('Are you sure you want to delete this prompt?')) return
+        prompts = prompts.filter((p) => p.id !== promptId)
+        savePromptsToLocalStorage()
+        renderPrompts()
+        showToast('Prompt deleted!')
+      }
+
+      /*****************************************************
+       * COPY LOGIC
+       *****************************************************/
+      function copyPrompt(text) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast('Copied to clipboard!'))
+          .catch(() => alert('Failed to copy text'))
+      }
+
+      /*****************************************************
+       * PAGE SELECT (in Prompt Modal)
+       *****************************************************/
+      function populatePageSelect() {
+        const select = document.getElementById('prompt-page')
+        select.innerHTML = ''
+        pages.forEach((p) => {
+          const option = document.createElement('option')
+          option.value = p
+          option.textContent = p
+          select.appendChild(option)
+        })
+      }
+
+      /*****************************************************
+       * UTILITIES
+       *****************************************************/
+      function generateId() {
+        return Math.random().toString(36).substring(2, 9)
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toast-container')
+        const toast = document.createElement('div')
+        toast.className = 'toast bg-black text-white px-4 py-2 rounded shadow'
+        toast.textContent = message
+        container.appendChild(toast)
+        setTimeout(() => {
+          container.removeChild(toast)
+        }, TOAST_DURATION)
+      }
+    </script>
+  </body>
+</html>

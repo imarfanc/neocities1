@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bootstrap Input Test</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
+      crossorigin="anonymous"
+    />
+    <style>
+      .connected-fields .form-control {
+        border-radius: 0;
+        border-right: 0;
+        border-left: 0;
+      }
+
+      .connected-fields .form-control:first-child {
+        border-top-left-radius: 0.25rem;
+        border-top-right-radius: 0.25rem;
+      }
+      .connected-fields .form-control:last-child {
+        border-bottom-left-radius: 0.25rem;
+        border-bottom-right-radius: 0.25rem;
+      }
+      .form-label {
+        margin-bottom: 0.5rem;
+      }
+    </style>
+  </head>
+  <body class="dark-mode">
+    <div class="container">
+      <h1>Bootstrap Input Field Styles</h1>
+
+      <!-- Style 1: Basic Form Groups -->
+      <h2>Basic Form Groups</h2>
+      <form>
+        <!-- Text Input -->
+        <div class="mb-3">
+          <label for="txt1" class="form-label">Text Input</label>
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            id="txt1"
+            placeholder="Enter text"
+          />
+        </div>
+        <!-- Password Input -->
+        <div class="mb-3">
+          <label for="pwd1" class="form-label">Password</label>
+          <input
+            type="password"
+            class="form-control form-control-sm"
+            id="pwd1"
+          />
+        </div>
+        <!-- Email Input -->
+        <div class="mb-3">
+          <label for="email1" class="form-label">Email address</label>
+          <input
+            type="email"
+            class="form-control form-control-sm"
+            id="email1"
+            placeholder="name@example.com"
+          />
+        </div>
+        <!-- Number Input -->
+        <div class="mb-3">
+          <label for="num1" class="form-label">Number</label>
+          <input type="number" class="form-control form-control-sm" id="num1" />
+        </div>
+        <!-- Select Input -->
+        <div class="mb-3">
+          <label for="sel1" class="form-label">Select</label>
+          <select class="form-select form-select-sm" id="sel1">
+            <option selected>Open this select menu</option>
+            <option value="1">One</option>
+            <option value="2">Two</option>
+            <option value="3">Three</option>
+          </select>
+        </div>
+      </form>
+
+      <!-- Style 2: Floating Labels -->
+      <h2>Floating Labels</h2>
+      <form class="row g-3">
+        <!-- Floating Text Input -->
+        <div class="form-floating mb-3 col-md-3">
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            id="txt2"
+            placeholder="Enter text"
+          />
+          <label for="txt2">Text Input</label>
+        </div>
+        <!-- Floating Password Input -->
+        <div class="form-floating mb-3 col-md-3">
+          <input
+            type="password"
+            class="form-control form-control-sm"
+            id="pwd2"
+            placeholder="Password"
+          />
+          <label for="pwd2">Password</label>
+        </div>
+        <!-- Floating Email Input -->
+        <div class="form-floating mb-3 col-md-3">
+          <input
+            type="email"
+            class="form-control form-control-sm"
+            id="email2"
+            placeholder="name@example.com"
+          />
+          <label for="email2">Email address</label>
+        </div>
+        <!-- Floating Number Input -->
+        <div class="form-floating mb-3 col-md-3">
+          <input
+            type="number"
+            class="form-control form-control-sm"
+            id="num2"
+            placeholder="Number"
+          />
+          <label for="num2">Number</label>
+        </div>
+        <!-- Floating Select Input -->
+        <div class="form-floating mb-3 col-md-3">
+          <select
+            class="form-select form-select-sm"
+            id="sel2"
+            aria-label="Floating label select example"
+          >
+            <option selected>Open this select menu</option>
+            <option value="1">One</option>
+            <option value="2">Two</option>
+            <option value="3">Three</option>
+          </select>
+          <label for="sel2">Select</label>
+        </div>
+      </form>
+
+      <!-- Style 3: Input Group -->
+      <h2>Input Group</h2>
+      <form>
+        <!-- Input Group Text -->
+        <div class="input-group mb-3 col-md-3">
+          <span class="input-group-text" id="ig1">
+            Text
+          </span>
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            aria-label="Sizing example input"
+            aria-describedby="ig1"
+          />
+        </div>
+        <!-- Input Group Password -->
+        <div class="input-group mb-3 col-md-3">
+          <span class="input-group-text" id="ig2">Password</span>
+          <input
+            type="password"
+            class="form-control form-control-sm"
+            aria-label="Password"
+            aria-describedby="ig2"
+          />
+        </div>
+        <!-- Input Group Email -->
+        <div class="input-group mb-3 col-md-3">
+          <span class="input-group-text" id="ig3">@</span>
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            placeholder="Username"
+            aria-label="Username"
+            aria-describedby="ig3"
+          />
+        </div>
+        <!-- Input Group Number -->
+        <div class="input-group mb-3 col-md-3">
+          <span class="input-group-text">$</span>
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            aria-label="Amount (to the nearest dollar)"
+          />
+          <span class="input-group-text">.00</span>
+        </div>
+        <!-- Input Group Select -->
+        <div class="input-group mb-3 col-md-3">
+          <label class="input-group-text" for="inputGroupSelect01">
+            Options
+          </label>
+          <select id="inputGroupSelect01" class="form-select form-select-sm">
+            <option selected>Choose...</option>
+            <option value="1">One</option>
+            <option value="2">Two</option>
+            <option value="3">Three</option>
+          </select>
+        </div>
+      </form>
+
+      <!-- Style 4: Form Control Sizes -->
+      <h2>Form Control Sizes</h2>
+      <form>
+        <!-- Large Text Input -->
+        <div class="mb-3 col-md-3">
+          <input
+            class="form-control form-control-sm"
+            type="text"
+            placeholder=".form-control-sm"
+            aria-label=".form-control-sm example"
+          />
+        </div>
+        <!-- Default Text Input -->
+        <div class="mb-3 col-md-3">
+          <input
+            class="form-control form-control-sm"
+            type="text"
+            placeholder="Default input"
+            aria-label="default input example"
+          />
+        </div>
+        <!-- Small Text Input -->
+        <div class="mb-3 col-md-3">
+          <input
+            class="form-control form-control-sm"
+            type="text"
+            placeholder=".form-control-sm"
+            aria-label=".form-control-sm example"
+          />
+        </div>
+        <!-- Large Select Input -->
+        <div class="mb-3 col-md-3">
+          <select
+            class="form-select form-select-sm"
+            aria-label=".form-select-sm example"
+          >
+            <option selected>Open this select menu</option>
+            <option value="1">One</option>
+            <option value="2">Two</option>
+            <option value="3">Three</option>
+          </select>
+        </div>
+        <!-- Small Select Input -->
+        <div class="mb-3 col-md-3">
+          <select
+            class="form-select form-select-sm"
+            aria-label=".form-select-sm example"
+          >
+            <option selected>Open this select menu</option>
+            <option value="1">One</option>
+            <option value="2">Two</option>
+            <option value="3">Three</option>
+          </select>
+        </div>
+      </form>
+
+      <!-- Style 5: Form Row -->
+      <h2>Form Row</h2>
+      <form class="row">
+        <div class="col-md-3 mb-3">
+          <label for="txt3" class="form-label">Text</label>
+          <input type="text" class="form-control form-control-sm" id="txt3" />
+        </div>
+        <div class="col-md-3 mb-3">
+          <label for="pwd3" class="form-label">Password</label>
+          <input
+            type="password"
+            class="form-control form-control-sm"
+            id="pwd3"
+          />
+        </div>
+        <div class="col-md-3 mb-3">
+          <label for="email3" class="form-label">Email</label>
+          <input
+            type="email"
+            class="form-control form-control-sm"
+            id="email3"
+          />
+        </div>
+        <div class="col-md-3 mb-3">
+          <label for="num3" class="form-label">Number</label>
+          <input type="number" class="form-control form-control-sm" id="num3" />
+        </div>
+        <div class="col-md-3 mb-3">
+          <label for="sel3" class="form-label">Select</label>
+          <select id="sel3" class="form-select form-select-sm">
+            <option selected>Choose...</option>
+            <option value="1">One</option>
+            <option value="2">Two</option>
+            <option value="3">Three</option>
+          </select>
+        </div>
+      </form>
+
+      <!-- Style 6: Form Grid -->
+      <h2>Form Grid</h2>
+      <form class="row g-3">
+        <div class="col-sm-3">
+          <label for="txt4" class="form-label">Text</label>
+          <input type="text" class="form-control form-control-sm" id="txt4" />
+        </div>
+        <div class="col-sm-3">
+          <label for="pwd4" class="form-label">Password</label>
+          <input
+            type="password"
+            class="form-control form-control-sm"
+            id="pwd4"
+          />
+        </div>
+        <div class="col-md-3">
+          <label for="email4" class="form-label">Email</label>
+          <input
+            type="email"
+            class="form-control form-control-sm"
+            id="email4"
+          />
+        </div>
+        <div class="col-md-3">
+          <label for="num4" class="form-label">Number</label>
+          <input type="number" class="form-control form-control-sm" id="num4" />
+        </div>
+        <div class="col-12 col-md-3">
+          <label for="sel4" class="form-label">Select</label>
+          <select id="sel4" class="form-select form-select-sm">
+            <option selected>Choose...</option>
+            <option value="1">One</option>
+            <option value="2">Two</option>
+            <option value="3">Three</option>
+          </select>
+        </div>
+      </form>
+
+      <!-- Style 7: Connected Fields -->
+      <h2>Connected Fields</h2>
+      <div class="connected-fields col-md-3">
+        <label for="field1" class="form-label">Field 1</label>
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          id="field1"
+          placeholder="Field 1"
+        />
+        <label for="field2" class="form-label">Field 2</label>
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          id="field2"
+          placeholder="Field 2"
+        />
+        <label for="field3" class="form-label">Field 3</label>
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          id="field3"
+          placeholder="Field 3"
+        />
+        <label for="field4" class="form-label">Field 4</label>
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          id="field4"
+          placeholder="Field 4"
+        />
+      </div>
+      <h2>the end</h2>
+    </div>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

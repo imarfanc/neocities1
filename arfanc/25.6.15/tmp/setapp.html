@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription vs. Individual Apps Comparison</title>
+    <script type="importmap">
+        {
+            "imports": {}
+        }
+    </script>
+    <style>
+        body {
+            font-family: serif;
+            margin: 20px;
+            color: #333;
+        }
+
+        #comparison-container {
+            display: flex;
+            gap: 20px; /* Space between columns */
+            margin-top: 20px;
+        }
+
+        #setapp-column,
+        #individual-apps-column {
+            flex: 1; /* Make columns take equal width */
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        #setapp-column h2,
+        #individual-apps-column h2 {
+            margin-top: 0;
+            text-align: center;
+        }
+
+        #setapp-column p,
+        #individual-apps-column p,
+        #individual-apps-column ul {
+            margin-bottom: 10px;
+        }
+
+        #individual-apps-column ul {
+            list-style-type: none; /* Remove default bullet points */
+            padding-left: 0;
+        }
+
+        #individual-apps-column li {
+            margin-bottom: 5px;
+        }
+
+        a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        #summary-comparison {
+            margin-top: 30px;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #e6f7ff;
+        }
+    </style>
+</head>
+<body>
+    <h1>Subscription vs. Individual Apps Comparison</h1>
+
+    <div id="comparison-container">
+        <div id="setapp-column">
+            <h2>Setapp Subscription</h2>
+            <a href="https://setapp.com">Setapp Subscription Link</a>
+            <p><strong>Setapp Power User</strong></p>
+            <p>Price: $13.49/mo</p>
+            <p>Devices: For 4 Macs, For 4 iOS devices</p>
+            <p><strong>Total Setapp Cost: $13.49/month</strong></p>
+        </div>
+
+        <div id="individual-apps-column">
+            <h2>Individual Apps Cost</h2>
+            <p>Assuming an average cost of $2/month per app (for calculation purposes, actual prices may vary).</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>App Name</th>
+                        <th>Monthly Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><a href="https://folivora.ai/">BetterTouchTool</a></td>
+                        <td>$1.17/mo ($14/year)</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://cleanshot.com/">CleanShot</a></td>
+                        <td>$2.42/mo ($29/year)</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://pasteapp.io/">Paste</a></td>
+                        <td>$2.42/mo ($29/year)</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://textsniper.app/">TextSniper</a></td>
+                        <td>$0.83/mo ($10/year)</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://soulver.app/">Soulver</a></td>
+                        <td>$2.91/mo ($34.95/year)</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://displaybuddy.app/">DisplayBuddy</a></td>
+                        <td>$1.58/mo ($19/year)</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://sindresorhus.com/supercharge">Supercharge</a></td>
+                        <td>$1.50/mo ($18/year)</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p><strong>Total Individual Apps Cost: $12.83/month</strong> (7 apps)</p>
+        </div>
+    </div>
+
+    <div id="summary-comparison">
+        <h2>Comparison</h2>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+            <thead>
+                <tr>
+                    <th style="text-align: left; padding: 8px; border-bottom: 1px solid #ddd;">Plan</th>
+                    <th style="text-align: right; padding: 8px; border-bottom: 1px solid #ddd;">Monthly</th>
+                    <th style="text-align: right; padding: 8px; border-bottom: 1px solid #ddd;">Yearly</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee;">Setapp</td>
+                    <td style="text-align: right; padding: 8px; border-bottom: 1px solid #eee;">$13.49</td>
+                    <td style="text-align: right; padding: 8px; border-bottom: 1px solid #eee;">$161.88</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee;">Individual Apps</td>
+                    <td style="text-align: right; padding: 8px; border-bottom: 1px solid #eee;">$12.83</td>
+                    <td style="text-align: right; padding: 8px; border-bottom: 1px solid #eee;">$154.00</td>
+                </tr>
+                <tr style="font-weight: bold;">
+                    <td style="padding: 8px;">Monthly Savings</td>
+                    <td style="text-align: right; padding: 8px;" colspan="2">$0.66</td>
+                </tr>
+                <tr style="font-weight: bold;">
+                    <td style="padding: 8px;">Yearly Savings</td>
+                    <td style="text-align: right; padding: 8px;" colspan="2">$7.88</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>In this scenario, buying individual apps is currently cheaper by $0.66/month. However, Setapp includes many more apps than just these seven, offering potential future savings if more included apps are utilized.</p>
+    </div>
+</body>
+</html>

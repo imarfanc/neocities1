@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perp Position Planner</title>
+  <style>
+    :root{
+      --bg:#f8fafc;--fg:#111827;--primary:#6366f1;--primary-dk:#4f46e5;--border:#e2e8f0;--card:#ffffff;--alt:#f1f5f9;--alt2:#f9fafb
+    }
+    *{box-sizing:border-box}
+    body{background:var(--bg);color:var(--fg);font-family:system-ui,Arial,sans-serif;margin:0;padding:2rem}
+    h1{font-size:1.4rem;margin:0 0 1.5rem}
+    h2{font-size:1.1rem;margin:0 0 1rem}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:0.75rem;box-shadow:0 1px 3px rgba(0,0,0,0.05);padding:1.25rem;margin-bottom:2rem}
+    label{font-size:0.875rem;font-weight:600;display:block;margin-bottom:0.25rem}
+    input{width:100%;padding:0.55rem;border:1px solid var(--border);border-radius:0.5rem;font-size:0.875rem;margin-bottom:0.9rem}
+    input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px rgba(99,102,241,0.2)}
+    button{cursor:pointer;border:none;border-radius:0.5rem;background:var(--primary);color:#fff;font-size:0.875rem;padding:0.6rem 1rem;margin-top:0.25rem;transition:background 0.2s}
+    button:hover{background:var(--primary-dk)}
+    button.danger{background:#ef4444}
+    table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:0.8125rem}
+    th,td{padding:0.5rem;border-bottom:1px solid var(--border);text-align:right}
+    th{text-align:center;background:var(--alt);font-weight:600}
+    tr:nth-child(even){background:var(--alt2)}
+    .grid{display:grid;gap:1.1rem}
+    @media(min-width:640px){.grid-cols-2{grid-template-columns:1fr 1fr}}
+    .summary{display:flex;gap:2rem;flex-wrap:wrap;font-size:0.9rem;margin-top:1rem}
+    .summary div{background:var(--alt);padding:0.5rem 0.75rem;border-radius:0.5rem;border:1px solid var(--border)}
+    .summary span{font-weight:600}
+  </style>
+</head>
+<body>
+  <h1>Perp Position Planner</h1>
+
+  <div class="card">
+    <h2>Add Position</h2>
+    <div class="grid grid-cols-2">
+      <div>
+        <label>Entry Price (USD)<input id="price" type="number" step="0.01" value="147.25"></label>
+      </div>
+      <div>
+        <label>Collateral (USDC)<input id="collateral" type="number" step="0.01" value="10"></label>
+      </div>
+      <div>
+        <label>Slider Leverage (×)<input id="leverage" type="number" step="0.1" value="2"></label>
+      </div>
+      <div>
+        <label>Asset Symbol (e.g. SOL)<input id="symbol" type="text" value="Asset"></label>
+      </div>
+      <div>
+        <label>Up-front Fee % of Notional<input id="feeRate" type="number" step="0.0001" value="0.0008"></label>
+      </div>
+      <div>
+        <label>Maintenance Constant k (liq≈avg×(1-k/L))<input id="mmConst" type="number" step="0.0001" value="0.9"></label>
+      </div>
+    </div>
+    <button onclick="addPosition()">Add Position</button>
+    <button class="danger" onclick="resetAll()">Reset Table</button>
+  </div>
+
+  <div class="card">
+    <h2>Ledger</h2>
+    <table id="ledger">
+      <thead>
+        <tr><th>#</th><th>Qty</th><th>Entry Px</th><th>Notional</th><th>Net Collat.</th><th>Cum Notional</th><th>Cum Coll.</th><th>Eff Lvg</th><th>Avg Entry</th><th>Liq Px</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p id="hint" style="text-align:center">📋 No positions yet.</p>
+
+    <div class="summary" id="totals" style="display:none">
+      <div>Total Collateral: <span id="totColl">0</span></div>
+      <div>Position Size: <span id="totQty">0</span> <span id="sym"></span> / <span id="totNotional">$0</span></div>
+      <div>Effective Leverage: <span id="totLev">0</span>×</div>
+      <div>Current Liq Px: <span id="totLiq">0</span></div>
+    </div>
+  </div>
+
+<script>
+  const pos=[];
+  function addPosition(){
+    const price=parseFloat(val('price'));if(!price) return;
+    const C=parseFloat(val('collateral'));if(!C) return;
+    const L=parseFloat(val('leverage'));if(!L) return;
+    const f=parseFloat(val('feeRate'))||0;
+    const k=parseFloat(val('mmConst'))||0.9;
+    const symbol=document.getElementById('symbol').value.trim()||'Asset';
+
+    // net collateral solves: net = C - (net*L)*f  => net = C/(1+L f)
+    const netColl=C/(1+L*f);
+    const notional=netColl*L;
+    const qty=notional/price;
+    pos.push({price,C,L,f,netColl,notional,qty,symbol});
+    render(k);
+  }
+  function val(id){return document.getElementById(id).value}
+  function resetAll(){pos.length=0;render()}
+  function render(k=0.9){
+    const tb=document.querySelector('#ledger tbody');tb.innerHTML='';
+    const hint=document.getElementById('hint');
+    const totals=document.getElementById('totals');
+    if(pos.length===0){hint.style.display='block';totals.style.display='none';return;}
+    hint.style.display='none';totals.style.display='flex';
+
+    let cumNotional=0,cumColl=0,totalQty=0,avgEntry=0,liqPx=0,symbol="";
+    pos.forEach((p,i)=>{
+      cumNotional+=p.notional;
+      cumColl+=p.netColl;
+      totalQty+=p.qty;
+      symbol=p.symbol;
+      avgEntry=(avgEntry* (totalQty-p.qty) + p.price*p.qty)/totalQty;
+      const effLev=cumNotional/cumColl;
+      liqPx=avgEntry*(1-(k/effLev));
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${i+1}</td><td>${p.qty.toFixed(4)}</td><td>${p.price.toFixed(2)}</td><td>$${p.notional.toFixed(2)}</td><td>${p.netColl.toFixed(2)}</td><td>$${cumNotional.toFixed(2)}</td><td>${cumColl.toFixed(2)}</td><td>${effLev.toFixed(1)}×</td><td>${avgEntry.toFixed(2)}</td><td>${liqPx.toFixed(2)}</td>`;
+      tb.appendChild(tr);
+    });
+    // summary box
+    document.getElementById('totColl').textContent=cumColl.toFixed(2)+' USDC';
+    document.getElementById('totQty').textContent=totalQty.toFixed(4);
+    document.getElementById('sym').textContent=symbol;
+    document.getElementById('totNotional').textContent='$'+cumNotional.toFixed(2);
+    document.getElementById('totLev').textContent=(cumNotional/cumColl).toFixed(1);
+    document.getElementById('totLiq').textContent=liqPx.toFixed(2);
+  }
+</script>
+</body>
+</html>

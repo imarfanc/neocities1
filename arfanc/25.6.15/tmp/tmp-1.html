@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nord">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Snippets</title>
+
+  <!-- 1) Vue 3 global build -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  
+  <!-- DaisyUI CSS (with all themes) -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@latest" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@latest/themes.css" rel="stylesheet" type="text/css" />
+  <!-- Tailwind CSS via browser script -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@latest"></script>
+  <!-- Iconify -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/iconify/3.1.1/iconify.min.js"></script>
+
+</head>
+
+
+<body class="p-6">
+  <div id="app" class="max-w-xl mx-auto"></div>
+
+  <script>
+    const { createApp, ref } = Vue;
+
+    createApp({
+      // Inline template—no external HTML needed
+      template: `
+        <div class="space-y-6">
+          <h1 class="text-3xl font-bold text-center">Snippets</h1>
+          <div 
+            v-for="s in snippets" 
+            :key="s.id"
+            class="card bg-base-300 shadow cursor-pointer"
+            @click="copySnippet(s.text)"
+          >
+            <div class="card-body">
+              <pre class="whitespace-pre-wrap font-mono">{{ s.text }}</pre>
+            </div>
+          </div>
+        </div>
+      `
+  /*
+   ╭═════════════════════════════════════════╮
+   │ ======= Template Section =======        │
+   │ Below this comment is the setup()       │
+   │ function that handles snippet logic.    │
+   ╰═════════════════════════════════════════╯
+  */
+  ,
+      setup() {
+        // 3 multiline hardcoded snippets
+        const snippets = ref([
+          {
+            id: 1,
+            text: `function sum(a, b) {
+  return a + b;
+}
+
+console.log(sum(2, 3));`
+          },
+          {
+            id: 2,
+            text: `<template>
+  <div class="example">
+    <!-- Vue template snippet -->
+    <p>Hello from Vue!</p>
+  </div>
+</template>`
+          },
+          {
+            id: 3,
+            text: `# Sample Markdown
+- Item one
+- Item two
+\`\`\`bash
+npm install vue
+\`\`\``
+          }
+        ]);
+        /*
+         ╭═════════════════════════════════════════╮
+         │ ======= Snippet Definitions =======     │
+         │ These are the hardcoded snippets       │
+         │ available for copying.                 │
+         ╰═════════════════════════════════════════╯
+        */
+  
+        const copySnippet = async txt => {
+          await navigator.clipboard.writeText(txt);
+        };
+
+        return { snippets, copySnippet };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

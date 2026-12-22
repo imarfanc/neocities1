@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aqua">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coaching Session App</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" />
+  <script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+</head>
+<body class="min-h-screen bg-base-200 p-6">
+  <div id="toastContainer" class="fixed top-4 right-4 space-y-2 z-50"></div>
+
+  <div class="max-w-3xl mx-auto space-y-4">
+    <div class="flex justify-end space-x-2">
+      <button id="exportBtn" class="btn btn-secondary">Export Data</button>
+      <label class="btn btn-secondary cursor-pointer">
+        Import Data
+        <input id="importInput" type="file" accept="application/json" class="hidden" />
+      </label>
+    </div>
+
+    <div class="tabs tabs-lift w-full">
+      <!-- Review -->
+      <label class="tab"><input type="radio" name="session_tabs" checked /> <span class="iconify mr-2" data-icon="mdi:history"></span>Review</label>
+      <div class="tab-content p-6 bg-base-100 border border-base-300 w-full">
+        <div class="flex items-start mb-4">
+          <div id="reviewDisplay" class="flex-grow whitespace-pre-line p-2 bg-base-200 rounded-xl"></div>
+          <button id="reviewEditBtn" class="btn btn-ghost btn-sm ml-2"><span class="iconify" data-icon="mdi:pencil"></span></button>
+        </div>
+        <textarea id="reviewEditor" class="textarea textarea-bordered w-full hidden mb-4" rows="4"></textarea>
+        <h3 class="font-semibold mb-2">Review Checklist</h3>
+        <ul id="reviewTasks" class="list-none space-y-2"></ul>
+        <label for="modal-add-review-task" class="btn btn-sm btn-outline mt-2">Add Task</label>
+      </div>
+
+      <!-- Notes -->
+      <label class="tab"><input type="radio" name="session_tabs" /> <span class="iconify mr-2" data-icon="mdi:note-multiple-outline"></span>Notes</label>
+      <div class="tab-content p-6 bg-base-100 border border-base-300 w-full">
+        <button id="showNoteFormBtn" class="btn btn-primary mb-4">Add Note</button>
+        <div id="noteForm" class="hidden space-y-4">
+          <div class="flex gap-2">
+            <button data-speaker="Jack" class="btn btn-outline">Jack</button>
+            <button data-speaker="Jill" class="btn btn-outline">Jill</button>
+            <button data-speaker="John" class="btn btn-outline">John</button>
+          </div>
+          <textarea id="noteInput" class="textarea textarea-bordered w-full" rows="2"></textarea>
+          <button id="saveNoteBtn" class="btn btn-primary">Save Note</button>
+        </div>
+        <div id="notesList" class="space-y-2"></div>
+      </div>
+
+      <!-- Summary -->
+      <label class="tab"><input type="radio" name="session_tabs" /> <span class="iconify mr-2" data-icon="mdi:clipboard-text-outline"></span>Summary</label>
+      <div class="tab-content p-6 bg-base-100 border border-base-300 w-full">
+        <div class="flex items-start mb-4">
+          <div id="summaryDisplay" class="flex-grow whitespace-pre-line p-2 bg-base-200 rounded-xl"></div>
+          <button id="summaryEditBtn" class="btn btn-ghost btn-sm ml-2"><span class="iconify" data-icon="mdi:pencil"></span></button>
+        </div>
+        <textarea id="summaryEditor" class="textarea textarea-bordered w-full hidden mb-4" rows="3"></textarea>
+        <h3 class="font-semibold mb-2">Summary Checklist</h3>
+        <ul id="summaryTasks" class="list-none space-y-2"></ul>
+        <label for="modal-add-summary-task" class="btn btn-sm btn-outline mt-2">Add Task</label>
+      </div>
+
+      <!-- Plan -->
+      <label class="tab"><input type="radio" name="session_tabs" /> <span class="iconify mr-2" data-icon="mdi:calendar-plus"></span>Plan</label>
+      <div class="tab-content p-6 bg-base-100 border border-base-300 w-full">
+        <div class="flex items-start mb-4">
+          <div id="planDisplay" class="flex-grow whitespace-pre-line p-2 bg-base-200 rounded-xl"></div>
+          <button id="planEditBtn" class="btn btn-ghost btn-sm ml-2"><span class="iconify" data-icon="mdi:pencil"></span></button>
+        </div>
+        <textarea id="planEditor" class="textarea textarea-bordered w-full hidden mb-4" rows="3"></textarea>
+        <h3 class="font-semibold mb-2">Plan Checklist</h3>
+        <ul id="planTasks" class="list-none space-y-2"></ul>
+        <label for="modal-add-plan-task" class="btn btn-sm btn-outline mt-2">Add Task</label>
+      </div>
+    </div>
+
+    <!-- Modals for Adding Tasks -->
+    <input id="modal-add-review-task" type="checkbox" class="modal-toggle" />
+    <div class="modal"><div class="modal-box"><h3 class="font-bold text-lg">Add Review Task</h3><input id="reviewTaskInput" class="input input-bordered w-full mt-2" placeholder="Task description" /><div class="modal-action"><button id="saveReviewTaskBtn" class="btn">Save</button><label for="modal-add-review-task" class="btn btn-ghost">Cancel</label></div></div></div>
+    <input id="modal-add-summary-task" type="checkbox" class="modal-toggle" />
+    <div class="modal"><div class="modal-box"><h3 class="font-bold text-lg">Add Summary Task</h3><input id="summaryTaskInput" class="input input-bordered w-full mt-2" placeholder="Task description" /><div class="modal-action"><button id="saveSummaryTaskBtn" class="btn">Save</button><label for="modal-add-summary-task" class="btn btn-ghost">Cancel</label></div></div></div>
+    <input id="modal-add-plan-task" type="checkbox" class="modal-toggle" />
+    <div class="modal"><div class="modal-box"><h3 class="font-bold text-lg">Add Plan Task</h3><input id="planTaskInput" class="input input-bordered w-full mt-2" placeholder="Task description" /><div class="modal-action"><button id="savePlanTaskBtn" class="btn">Save</button><label for="modal-add-plan-task" class="btn btn-ghost">Cancel</label></div></div></div>
+  </div>
+
+  <script>
+    const VERSION = 1;
+    const sd = {version:VERSION,reviewPrevious:'',notes:[],sessionSummary:'',futurePlan:'',reviewTasks:[],summaryTasks:[],planTasks:[]};
+    const toast=(m,t='success')=>{const e=document.createElement('div');e.className=`alert alert-${t} shadow-lg`;e.innerHTML=`<div>${m}</div>`;document.getElementById('toastContainer').appendChild(e);setTimeout(()=>e.remove(),3000)};
+    function setEditable(display,editor,btn,key){btn.onclick=()=>{const edit=!editor.classList.contains('hidden');if(edit){sd[key]=editor.value;display.textContent=editor.value;editor.classList.add('hidden');display.classList.remove('hidden');btn.querySelector('.iconify').dataset.icon='mdi:pencil'}else{editor.value=sd[key];editor.classList.remove('hidden');display.classList.add('hidden');btn.querySelector('.iconify').dataset.icon='mdi:content-save'}}}
+    setEditable(reviewDisplay,reviewEditor,reviewEditBtn,'reviewPrevious');
+    setEditable(summaryDisplay,summaryEditor,summaryEditBtn,'sessionSummary');
+    setEditable(planDisplay,planEditor,planEditBtn,'futurePlan');
+
+    // Notes
+    let sel=null;showNoteFormBtn.onclick=()=>noteForm.classList.toggle('hidden');document.querySelectorAll('#noteForm button').forEach(b=>b.onclick=()=>{sel=b.dataset.speaker;document.querySelectorAll('#noteForm button').forEach(x=>x.classList.replace('btn-primary','btn-outline'));b.classList.replace('btn-outline','btn-primary')});saveNoteBtn.onclick=()=>{const txt=noteInput.value.trim();if(!sel||!txt)return toast('Please select speaker & enter note','error');sd.notes.push({speaker:sel,text:txt,timestamp:new Date().toLocaleTimeString()});noteInput.value='';sel=null;document.querySelectorAll('#noteForm button').forEach(x=>x.classList.replace('btn-primary','btn-outline'));renderNotes();toast('Note added')};
+    const renderNotes=()=>{notesList.innerHTML='';sd.notes.forEach(n=>{const d=document.createElement('div');d.className=`chat ${n.speaker==='Jack'?'chat-start':'chat-end'}`;d.innerHTML=`<div class='chat-image avatar'><div class='w-10 h-10 rounded-full bg-base-300 flex items-center justify-center'><span>${n.speaker[0]}</span></div></div><div class='chat-header'>${n.speaker}<time class='text-xs opacity-50 ml-2'>${n.timestamp}</time></div><div class='chat-bubble whitespace-pre-line'>${n.text}</div>`;notesList.appendChild(d)})};
+
+    // Checklist helpers
+    function renderList(sec){const ul=document.getElementById(sec+'Tasks');ul.innerHTML='';sd[sec+'Tasks'].forEach((t,i)=>{const li=document.createElement('li');li.className='flex items-center';li.innerHTML=`<input type='checkbox' class='checkbox' data-sec='${sec}' data-idx='${i}' ${t.done?'checked':''}/> <span class='ml-2'>${t.text}</span>`;ul.appendChild(li)});ul.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{sd[cb.dataset.sec+'Tasks'][cb.dataset.idx].done=cb.checked})}
+    const setupModal=(sec)=>{document.getElementById('save'+sec.charAt(0).toUpperCase()+sec.slice(1)+'TaskBtn').onclick=()=>{const inp=document.getElementById(sec+'TaskInput');const v=inp.value.trim();if(!v)return toast('Enter task','error');sd[sec+'Tasks'].push({text:v,done:false});inp.value='';document.getElementById('modal-add-'+sec+'-task').checked=false;renderList(sec);toast('Task added')}};
+    ['review','summary','plan'].forEach(sec=>setupModal(sec));
+
+    exportBtn.onclick=()=>{const now=new Date();const fn=`session-v${VERSION}-${now.getFullYear()%100}.${now.getMonth()+1}.${now.getDate()}.json`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(sd,null,2)],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('Exported')};
+
+    importInput.onchange=e=>{
+      const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{
+        let d;try{d=JSON.parse(ev.target.result)}catch{return toast('Invalid JSON','error')};
+        if(d.version!==VERSION)return toast('Version mismatch','error');
+        Object.assign(sd,d);
+        reviewDisplay.textContent=sd.reviewPrevious;
+        summaryDisplay.textContent=sd.sessionSummary;
+        planDisplay.textContent=sd.futurePlan;
+        renderNotes();['review','summary','plan'].forEach(renderList);
+        toast('Import OK')};
+      r.readAsText(f);e.target.value=''};
+
+    // Initial render
+    renderNotes();['review','summary','plan'].forEach(renderList);
+  </script>
+</body>
+</html>

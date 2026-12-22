@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>firefox Launch – Static</title>
+    <link rel="icon" href="../src/icon.svg" type="image/png" />
+
+    <!-- DaisyUI & Tailwind (via CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@latest" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@latest"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@latest/themes.css" rel="stylesheet" type="text/css" />
+
+    <!-- Iconify -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/iconify/3.1.1/iconify.min.js"></script>
+
+    <!-- Local styles & libs -->
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="ContextMenu.css" />
+
+    <!-- App scripts -->
+    <script src="ContextMenu.js"></script>
+    <script type="module" src="app.js"></script>
+    <script src="notes.js"></script>
+
+    <!-- Note modal font overrides -->
+    <style>
+      .note-modal-content {
+        font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace !important;
+      }
+      .note-modal-content * {
+        font-family: inherit !important;
+      }
+    </style>
+  </head>
+  <body class="bg-gradient-to-br from-base-100 to-base-200 min-h-screen">
+    <!-- The entire original body from src/index.html was copied verbatim below to keep the frontend identical -->
+    <div class="container mx-auto px-4 py-8">
+      <!-- Header -->
+      <div id="header" class="mb-12 flex items-center justify-between">
+        <div class="flex items-center">
+          <h1 class="flex items-center justify-center text-5xl font-bold text-primary italic">
+            <img
+              src="icon.svg"
+              alt="Firefox Logo"
+              class="mr-4 inline-block h-12 w-12"
+            >
+            firefox Launch
+          </h1>
+          <span
+            class="iconify ml-2 h-5 w-5 text-primary cursor-pointer"
+            data-icon="material-symbols:add"
+            onclick="openLinkModal()"
+            title="Add New Link"
+          ></span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- Note Icon -->
+          <span
+            id="note-icon"
+            class="iconify hover:text-secondary-focus h-8 w-8 cursor-pointer text-secondary transition-colors duration-200"
+            data-icon="material-symbols:note-outline"
+            onclick="document.getElementById('note_modal').showModal()"
+            title="Open Note"
+          >
+          </span>
+
+          <!-- Settings Icon -->
+          <span
+            id="settings-icon"
+            class="iconify hover:text-secondary-focus h-8 w-8 cursor-pointer text-secondary transition-colors duration-200"
+            data-icon="material-symbols:settings"
+            onclick="document.getElementById('settings_modal').showModal()"
+            title="Open Settings"
+          >
+          </span>
+        </div>
+      </div>
+
+      <!-- Note Modal -->
+      <dialog
+        id="note_modal"
+        class="modal"
+        onclick="event.target === this && this.close()"
+      >
+        <div class="modal-box w-full max-w-3xl relative note-modal-content">
+          <!-- Modal Header -->
+          <div class="mb-6 flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-accent italic">Note</h1>
+
+            <!-- Action Icons -->
+            <div class="flex items-center gap-4">
+              <!-- Save Note -->
+              <span
+                id="save-note-icon"
+                class="iconify hover:text-secondary-focus h-7 w-7 cursor-pointer text-secondary transition-colors duration-200"
+                data-icon="material-symbols:save"
+                onclick="saveNote()"
+                title="Save Note"
+              ></span>
+
+              <!-- Edit Note -->
+              <span
+                id="edit-note-icon"
+                class="iconify hover:text-secondary-focus h-7 w-7 cursor-pointer text-secondary transition-colors duration-200"
+                data-icon="material-symbols:edit"
+                onclick="toggleEditNote()"
+                title="Toggle Edit Mode"
+              ></span>
+            </div>
+          </div>
+
+          <!-- Note Form -->
+          <form class="space-y-6">
+            <!-- Content -->
+            <label class="form-control w-full">
+              <span class="label-text mb-1">Content</span>
+              <div
+                id="note-content-view"
+                class="textarea textarea-bordered h-64 w-full font-mono text-sm p-3 bg-base-200 overflow-y-auto whitespace-pre-wrap"
+                style="display: block;"
+              >
+              </div>
+              <textarea
+                id="note-content-edit"
+                placeholder="Enter your note content..."
+                class="textarea textarea-bordered h-64 w-full font-mono text-sm textarea-md"
+                style="display: none;"
+              ></textarea>
+            </label>
+
+            <!-- Metadata Stats -->
+            <div class="stats bg-base-300 border border-base-100 w-fit mt-4">
+              <div class="stat">
+                <div class="stat-title">Created</div>
+                <div id="note-created" class="stat-value text-sm">-</div>
+              </div>
+              <div class="stat">
+                <div class="stat-title">Last Modified</div>
+                <div id="note-modified" class="stat-value text-sm">-</div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Link Modal -->
+      <dialog
+        id="link_modal"
+        class="modal"
+        onclick="event.target === this && this.close()"
+      >
+        <div class="modal-box w-full max-w-2xl relative">
+          <h3 class="text-2xl font-bold text-accent italic mb-6">Add New Link</h3>
+          <form id="link-form" class="space-y-4">
+            <!-- Responsive grid: Title & Size share first row, others span full width -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Title -->
+              <label class="form-control">
+                <span class="label-text">Title</span>
+                <input
+                  type="text"
+                  name="title"
+                  id="link-title"
+                  class="input input-bordered"
+                  placeholder="Link title"
+                  required
+                />
+              </label>
+
+              <!-- Size -->
+              <label class="form-control">
+                <span class="label-text">Size</span>
+                <select name="size" id="link-size" class="select select-bordered">
+                  <option value="1x1">1x1 - Small</option>
+                  <option value="2x1" selected>2x1 - Wide</option>
+                  <option value="2x2">2x2 - Medium</option>
+                  <option value="4x1">4x1 - Extra Wide</option>
+                  <option value="4x2">4x2 - Large</option>
+                  <option value="8x1">8x1 - Full Width</option>
+                </select>
+              </label>
+
+              <!-- Description (full width) -->
+              <label class="form-control md:col-span-2">
+                <span class="label-text">Description</span>
+                <input
+                  type="text"
+                  name="description"
+                  id="link-description"
+                  class="input input-bordered"
+                  placeholder="Brief description"
+                />
+              </label>
+
+              <!-- URL (full width) -->
+              <label class="form-control md:col-span-2">
+                <span class="label-text">URL</span>
+                <input
+                  type="url"
+                  name="url"
+                  id="link-url"
+                  class="input input-bordered"
+                  placeholder="https://example.com"
+                  required
+                />
+              </label>
+
+              <!-- Image URL (full width) -->
+              <label class="form-control md:col-span-2">
+                <span class="label-text">Image URL</span>
+                <input
+                  type="url"
+                  name="image"
+                  id="link-image"
+                  class="input input-bordered"
+                  placeholder="https://example.com/image.jpg"
+                  required
+                />
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label class="form-control">
+                <label class="label cursor-pointer justify-start">
+                  <input
+                    type="checkbox"
+                    name="showTitle"
+                    id="link-overlay-title"
+                    class="checkbox checkbox-primary mr-3"
+                  />
+                  <span class="label-text">Show title overlay</span>
+                </label>
+              </label>
+
+              <label class="form-control">
+                <label class="label cursor-pointer justify-start">
+                  <input
+                    type="checkbox"
+                    name="showDescription"
+                    id="link-overlay-description"
+                    class="checkbox checkbox-primary mr-3"
+                  />
+                  <span class="label-text">Show description overlay</span>
+                </label>
+              </label>
+            </div>
+            
+            <div class="modal-action">
+              <button type="button" class="btn" onclick="document.getElementById('link_modal').close()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Link</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Settings Modal -->
+      <dialog
+        id="settings_modal"
+        class="modal"
+        onclick="event.target === this && this.close()"
+      >
+        <div class="modal-box w-full max-w-sm relative">
+          <h3 class="text-2xl font-bold text-accent italic mb-6">Settings</h3>
+          <form class="space-y-4">
+            <div class="form-control">
+              <span class="label-text mb-2">Open Links In:</span>
+              <div class="flex items-center gap-4">
+                <label class="label cursor-pointer">
+                  <input
+                    type="radio"
+                    name="link-preference"
+                    class="radio checked:bg-primary"
+                    value="_blank"
+                    id="link-preference-new-tab"
+                  />
+                  <span class="label-text ml-2">New Tab</span>
+                </label>
+                <label class="label cursor-pointer">
+                  <input
+                    type="radio"
+                    name="link-preference"
+                    class="radio checked:bg-primary"
+                    value="_self"
+                    id="link-preference-current-tab"
+                  />
+                  <span class="label-text ml-2">Current Tab</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="divider"></div>
+
+            <!-- Export / Import Links -->
+            <div class="flex flex-col gap-4">
+              <button type="button" class="btn btn-secondary" onclick="exportLinks()">
+                Export Links
+              </button>
+              <button type="button" class="btn" onclick="triggerImport()">
+                Import Links
+              </button>
+              <!-- hidden file input for import -->
+              <input type="file" id="link-import-input" accept="application/json" class="hidden" />
+            </div>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- Main Grid Container -->
+      <div id="grid-container" class="mx-auto grid gap-4"></div>
+    </div>
+  </body>
+</html> 

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <style>
+    body { font-family: serif; max-width: 800px; margin: 4rem auto; padding: 2rem; }
+    h1 { margin-bottom: 2rem; }
+    nav ul { list-style: none; padding: 0; }
+    nav li { margin-bottom: 0.75rem; }
+    nav a { color: #000; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    strong { display: block; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+    i { font-size: 0.75rem; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>Dashboard</h1>
+  <nav>
+    <ul></ul>
+  </nav>
+  <script src="api.js"></script>
+  <script>
+    async function loadDashboard() {
+      try {
+        const [apps, visits] = await Promise.all([
+          fetch('apps.json').then(r => r.json()),
+          getVisits()
+        ]);
+        
+        const grouped = {};
+        apps.forEach(app => {
+          if (!grouped[app.category]) grouped[app.category] = [];
+          grouped[app.category].push(app);
+        });
+        
+        const nav = document.querySelector('nav ul');
+        nav.innerHTML = Object.entries(grouped)
+          .map(([category, items]) => `
+            <li><strong>${category}</strong></li>
+            ${items.map(app => {
+              const count = visits[app.url] || 0;
+              return `<li><a href="${app.url}">${app.name}</a> <i>(${count})</i></li>`;
+            }).join('')}
+          `)
+          .join('');
+      } catch (error) {
+        console.error('Failed to load dashboard:', error);
+      }
+    }
+    loadDashboard();
+  </script>
+</body>
+</html>

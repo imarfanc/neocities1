@@ -1,0 +1,1022 @@
+<html>
+    <head>
+        <base href="https://safe-drop.money-counter.app/" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Custom Money Counter - Dark Mode</title>
+        <style>
+            body {
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                margin: 0;
+                padding: 0;
+                display: flex;
+                background-color: #121212;
+                color: #e0e0e0;
+            }
+            .sidebar {
+                width: 400px;
+                background-color: #1e1e1e;
+                color: #e0e0e0;
+                padding: 20px;
+                box-sizing: border-box;
+                height: 100vh;
+                overflow-y: auto;
+            }
+            .main-content {
+                flex-grow: 1;
+                padding: 20px;
+                box-sizing: border-box;
+                height: 100vh;
+                overflow-y: auto;
+            }
+            h1,
+            h2,
+            h3 {
+                color: #bb86fc;
+                text-align: center;
+                margin-bottom: 20px;
+            }
+            .input-group {
+                margin-bottom: 15px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .input-group label {
+                flex: 1;
+                margin-right: 15px;
+                font-size: 16px;
+            }
+            .input-group input {
+                flex: 2;
+                padding: 8px;
+                font-size: 16px;
+                border: none;
+                background-color: #333333;
+                color: #e0e0e0;
+                border-radius: 6px;
+            }
+            .input-group input[type="number"] {
+                flex: unset;
+                width: 5rem;
+            }
+            .input-group input[type="text"] {
+                flex: 2;
+            }
+            .input-preview {
+                flex: 1;
+                margin-left: 15px;
+                font-size: 16px;
+                color: #03dac6;
+            }
+            button {
+                background-color: #bb86fc;
+                color: #121212;
+                border: none;
+                padding: 14px 20px;
+                font-size: 18px;
+                cursor: pointer;
+                border-radius: 6px;
+                transition: background-color 0.3s;
+                width: 100%;
+                margin-top: 20px;
+                font-weight: bold;
+            }
+            button:hover {
+                background-color: #9156e0;
+            }
+            table {
+                width: 100%;
+                border-collapse: separate;
+                border-spacing: 0;
+                background-color: #1e1e1e;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+                margin-top: 20px;
+                border-radius: 10px;
+                overflow: hidden;
+            }
+            th,
+            td {
+                padding: 15px;
+                text-align: right;
+                position: relative;
+            }
+            th {
+                background-color: #bb86fc;
+                color: #121212;
+                font-weight: bold;
+                text-transform: uppercase;
+            }
+            tr:nth-child(even) {
+                background-color: #2a2a2a;
+            }
+            tr:last-child {
+                font-weight: bold;
+                background-color: #4a4a4a;
+                color: #03dac6;
+                font-size: 1.1em;
+                text-transform: uppercase;
+            }
+            td:hover {
+                background-color: #3a3a3a;
+            }
+            td:hover::after {
+                content: attr(data-calculation);
+                position: absolute;
+                bottom: 100%;
+                left: 50%;
+                transform: translateX(-50%);
+                background-color: #4a4a4a;
+                color: #fff;
+                padding: 8px;
+                border-radius: 4px;
+                white-space: nowrap;
+                z-index: 1;
+                font-size: 14px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            }
+            .summary {
+                background-color: #1e1e1e;
+                padding: 20px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                display: inline-block;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            }
+            .summary p {
+                margin: 10px 0;
+                font-size: 16px;
+            }
+            .summary .bill-count {
+                font-weight: bold;
+                font-style: italic;
+            }
+            #exampleValues {
+                background-color: #03dac6;
+                margin-bottom: 30px;
+            }
+            #exampleValues:hover {
+                background-color: #00b3a6;
+            }
+            #exportCSV,
+            #printContent {
+                background-color: #cf6679;
+                margin-top: 20px;
+                width: calc(50% - 10px);
+                display: inline-block;
+            }
+            #exportCSV:hover,
+            #printContent:hover {
+                background-color: #b54a5a;
+            }
+            .input-section {
+                margin-bottom: 20px;
+                padding-bottom: 15px;
+                border-bottom: 1px solid #333;
+            }
+            .input-row {
+                display: flex;
+                gap: 20px;
+                margin-bottom: 15px;
+            }
+            .input-row .input-group {
+                flex: 1;
+                margin-bottom: 0;
+            }
+            .spacer {
+                height: 500px;
+            }
+            .summary-table {
+                width: 100%;
+                margin-top: 20px;
+            }
+            .summary-table th,
+            .summary-table td {
+                text-align: left;
+                padding: 10px;
+            }
+            .summary-table th {
+                background-color: #2a2a2a;
+                color: #bb86fc;
+            }
+            .date-time {
+                text-align: center;
+                margin-bottom: 20px;
+                font-size: 18px;
+                color: #03dac6;
+            }
+            #clock {
+                font-size: 24px;
+                font-weight: bold;
+            }
+            .button-group {
+                display: flex;
+                justify-content: space-between;
+            }
+            @media print {
+                body,
+                html {
+                    width: 100%;
+                    height: auto;
+                    margin: 0;
+                    padding: 0;
+                }
+                body * {
+                    visibility: hidden;
+                }
+                .main-content,
+                .main-content * {
+                    visibility: visible;
+                }
+                .main-content {
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    width: 100%;
+                    background-color: white;
+                    color: black;
+                    overflow: visible;
+                    height: auto;
+                }
+                .main-content h2,
+                .summary-table th {
+                    color: black;
+                }
+                .summary,
+                .summary-table,
+                table {
+                    background-color: white;
+                    box-shadow: none;
+                    page-break-inside: avoid;
+                }
+                #exportCSV,
+                #printContent,
+                .spacer {
+                    display: none;
+                }
+                th {
+                    background-color: #f0f0f0;
+                    color: black;
+                }
+                tr:nth-child(even) {
+                    background-color: #f9f9f9;
+                }
+                tr:last-child {
+                    background-color: #e0e0e0;
+                    color: black;
+                }
+            }
+            /* Hide number input spinners */
+            input[type="number"]::-webkit-inner-spin-button,
+            input[type="number"]::-webkit-outer-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+            input[type="number"] {
+                -moz-appearance: textfield;
+                appearance: textfield;
+            }
+            .running-totals {
+                background-color: #2a2a2a;
+                padding: 15px;
+                border-radius: 6px;
+                margin: 20px 0;
+            }
+            .running-totals h3 {
+                margin-top: 0;
+                margin-bottom: 15px;
+            }
+            .total-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 8px;
+            }
+            .total-row:last-child {
+                margin-top: 15px;
+                padding-top: 15px;
+                border-top: 1px solid #444;
+                font-weight: bold;
+                color: #03dac6;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="sidebar">
+            <h1>Money Counter</h1>
+            <div class="date-time">
+                <div id="date"></div>
+                <div id="clock"></div>
+                <div id="week"></div>
+            </div>
+            <div class="running-totals">
+                <h3>Running Totals</h3>
+                <div class="total-row">
+                    <span>$1 Bills:</span>
+                    <span id="runningOnes">$0</span>
+                </div>
+                <div class="total-row">
+                    <span>$2 Bills:</span>
+                    <span id="runningTwos">$0</span>
+                </div>
+                <div class="total-row">
+                    <span>$5 Bills:</span>
+                    <span id="runningFives">$0</span>
+                </div>
+                <div class="total-row">
+                    <span>$10 Bills:</span>
+                    <span id="runningTens">$0</span>
+                </div>
+                <div class="total-row">
+                    <span>$20 Bills:</span>
+                    <span id="runningTwenties">$0</span>
+                </div>
+                <div class="total-row">
+                    <span>$50 Bills:</span>
+                    <span id="runningFifties">$0</span>
+                </div>
+                <div class="total-row">
+                    <span>$100 Bills:</span>
+                    <span id="runningHundreds">$0</span>
+                </div>
+                <div class="total-row">
+                    <span>Grand Total:</span>
+                    <span id="runningTotal">$0</span>
+                </div>
+            </div>
+            <button id="exampleValues">Add Example Values</button>
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="entryName">Entry Name:</label>
+                    <input
+                        type="text"
+                        id="entryName"
+                        placeholder="#Entry Name"
+                    />
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="entryAmount">Entry Amount:</label>
+                    <input
+                        type="number"
+                        id="entryAmount"
+                        placeholder="0.00"
+                        step="0.01"
+                    />
+                </div>
+            </div>
+            <div class="input-section">
+                <h3>Common Bills</h3>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="ones">$1 bills:</label>
+                        <input type="number" id="ones" min="0" />
+                        <span class="input-preview" id="onesPreview"></span>
+                    </div>
+                    <div class="input-group">
+                        <label for="fives">$5 bills:</label>
+                        <input type="number" id="fives" min="0" />
+                        <span class="input-preview" id="fivesPreview"></span>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="tens">$10 bills:</label>
+                        <input type="number" id="tens" min="0" />
+                        <span class="input-preview" id="tensPreview"></span>
+                    </div>
+                    <div class="input-group">
+                        <label for="twenties">$20 bills:</label>
+                        <input type="number" id="twenties" min="0" />
+                        <span class="input-preview" id="twentiesPreview"></span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="hundreds">$100 bills:</label>
+                    <input type="number" id="hundreds" min="0" />
+                    <span class="input-preview" id="hundredsPreview"></span>
+                </div>
+            </div>
+            <div class="input-section">
+                <h3>Other Bills</h3>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="twos">$2 bills:</label>
+                        <input type="number" id="twos" min="0" />
+                        <span class="input-preview" id="twosPreview"></span>
+                    </div>
+                    <div class="input-group">
+                        <label for="fifties">$50 bills:</label>
+                        <input type="number" id="fifties" min="0" />
+                        <span class="input-preview" id="fiftiesPreview"></span>
+                    </div>
+                </div>
+            </div>
+            <button id="newEntry">New Entry</button>
+        </div>
+        <div class="main-content">
+            <h2>Money Count Summary</h2>
+            <div class="summary" id="summarySectionContent">
+                <p>No entries yet. Start adding your money count!</p>
+            </div>
+            <table id="summary">
+                <thead>
+                    <tr>
+                        <th>Entry #</th>
+                        <th>Name</th>
+                        <th>Amount</th>
+                        <th>$1</th>
+                        <th>$2</th>
+                        <th>$5</th>
+                        <th>$10</th>
+                        <th>$20</th>
+                        <th>$50</th>
+                        <th>$100</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div class="button-group">
+                <button id="exportCSV">Export as CSV</button>
+                <button id="printContent">Print</button>
+            </div>
+            <div class="spacer"></div>
+        </div>
+
+        <script>
+            let entryCount = 0;
+            const entries = [];
+
+            function addNewEntry() {
+                const entryName =
+                    document.getElementById("entryName").value.trim() ||
+                    `#Entry ${entryCount + 1}`;
+                const entryAmount =
+                    parseFloat(document.getElementById("entryAmount").value) ||
+                    0;
+                const ones =
+                    parseInt(document.getElementById("ones").value) || 0;
+                const twos =
+                    parseInt(document.getElementById("twos").value) || 0;
+                const fives =
+                    parseInt(document.getElementById("fives").value) || 0;
+                const tens =
+                    parseInt(document.getElementById("tens").value) || 0;
+                const twenties =
+                    parseInt(document.getElementById("twenties").value) || 0;
+                const fifties =
+                    parseInt(document.getElementById("fifties").value) || 0;
+                const hundreds =
+                    parseInt(document.getElementById("hundreds").value) || 0;
+
+                const total =
+                    ones +
+                    twos * 2 +
+                    fives * 5 +
+                    tens * 10 +
+                    twenties * 20 +
+                    fifties * 50 +
+                    hundreds * 100;
+
+                entryCount++;
+                entries.push({
+                    entryName,
+                    entryAmount,
+                    ones,
+                    twos,
+                    fives,
+                    tens,
+                    twenties,
+                    fifties,
+                    hundreds,
+                    total,
+                });
+
+                updateSummary();
+                updateSummarySection();
+                updateRunningSidebar();
+                clearInputs();
+            }
+
+            document
+                .getElementById("newEntry")
+                .addEventListener("click", addNewEntry);
+
+            // Allow Enter key to submit new entry
+            document.querySelectorAll(".input-group input").forEach((input) => {
+                input.addEventListener("keypress", function (e) {
+                    if (e.key === "Enter") {
+                        addNewEntry();
+                    }
+                });
+            });
+
+            function updateSummary() {
+                const tbody = document.querySelector("#summary tbody");
+                tbody.innerHTML = "";
+
+                // Update the table header first
+                const thead = document.querySelector("#summary thead tr");
+                thead.innerHTML = `
+                    <th>Entry #</th>
+                    <th>Name</th>
+                    <th>Amount</th>
+                    <th>$1</th>
+                    <th>$2</th>
+                    <th>$5</th>
+                    <th>$10</th>
+                    <th>$20</th>
+                    <th>$50</th>
+                    <th>$100</th>
+                    <th>Total</th>
+                `;
+
+                entries.forEach((entry, index) => {
+                    const row = tbody.insertRow();
+                    row.insertCell().textContent = index + 1;
+                    row.insertCell().textContent = entry.entryName;
+                    row.insertCell().textContent = formatCurrency(
+                        entry.entryAmount,
+                    );
+                    row.insertCell().textContent = formatNumber(entry.ones);
+                    row.insertCell().textContent = formatNumber(entry.twos);
+                    row.insertCell().textContent = formatNumber(entry.fives);
+                    row.insertCell().textContent = formatNumber(entry.tens);
+                    row.insertCell().textContent = formatNumber(entry.twenties);
+                    row.insertCell().textContent = formatNumber(entry.fifties);
+                    row.insertCell().textContent = formatNumber(entry.hundreds);
+                    row.insertCell().textContent = formatCurrency(entry.total);
+
+                    // Add data-calculation attributes
+                    row.cells[2].setAttribute(
+                        "data-calculation",
+                        `${entry.ones} x $1 = $${entry.ones}`,
+                    );
+                    row.cells[3].setAttribute(
+                        "data-calculation",
+                        `${entry.twos} x $2 = $${entry.twos * 2}`,
+                    );
+                    row.cells[4].setAttribute(
+                        "data-calculation",
+                        `${entry.fives} x $5 = $${entry.fives * 5}`,
+                    );
+                    row.cells[5].setAttribute(
+                        "data-calculation",
+                        `${entry.tens} x $10 = $${entry.tens * 10}`,
+                    );
+                    row.cells[6].setAttribute(
+                        "data-calculation",
+                        `${entry.twenties} x $20 = $${entry.twenties * 20}`,
+                    );
+                    row.cells[7].setAttribute(
+                        "data-calculation",
+                        `${entry.fifties} x $50 = $${entry.fifties * 50}`,
+                    );
+                    row.cells[8].setAttribute(
+                        "data-calculation",
+                        `${entry.hundreds} x $100 = $${entry.hundreds * 100}`,
+                    );
+                    row.cells[9].setAttribute(
+                        "data-calculation",
+                        `Total = $${entry.total}`,
+                    );
+                });
+
+                const totalRow = tbody.insertRow();
+                totalRow.insertCell().textContent = "Total";
+                totalRow.insertCell().textContent = "";
+                totalRow.insertCell().textContent = formatCurrency(
+                    entries.reduce((sum, entry) => sum + entry.entryAmount, 0),
+                );
+                totalRow.insertCell().textContent = formatNumber(
+                    entries.reduce((sum, entry) => sum + entry.ones, 0),
+                );
+                totalRow.insertCell().textContent = formatNumber(
+                    entries.reduce((sum, entry) => sum + entry.twos, 0),
+                );
+                totalRow.insertCell().textContent = formatNumber(
+                    entries.reduce((sum, entry) => sum + entry.fives, 0),
+                );
+                totalRow.insertCell().textContent = formatNumber(
+                    entries.reduce((sum, entry) => sum + entry.tens, 0),
+                );
+                totalRow.insertCell().textContent = formatNumber(
+                    entries.reduce((sum, entry) => sum + entry.twenties, 0),
+                );
+                totalRow.insertCell().textContent = formatNumber(
+                    entries.reduce((sum, entry) => sum + entry.fifties, 0),
+                );
+                totalRow.insertCell().textContent = formatNumber(
+                    entries.reduce((sum, entry) => sum + entry.hundreds, 0),
+                );
+                totalRow.insertCell().textContent = formatCurrency(
+                    entries.reduce((sum, entry) => sum + entry.total, 0),
+                );
+
+                // Add data-calculation attributes for total row
+                const totalOnes = entries.reduce(
+                    (sum, entry) => sum + entry.ones,
+                    0,
+                );
+                const totalTwos = entries.reduce(
+                    (sum, entry) => sum + entry.twos,
+                    0,
+                );
+                const totalFives = entries.reduce(
+                    (sum, entry) => sum + entry.fives,
+                    0,
+                );
+                const totalTens = entries.reduce(
+                    (sum, entry) => sum + entry.tens,
+                    0,
+                );
+                const totalTwenties = entries.reduce(
+                    (sum, entry) => sum + entry.twenties,
+                    0,
+                );
+                const totalFifties = entries.reduce(
+                    (sum, entry) => sum + entry.fifties,
+                    0,
+                );
+                const totalHundreds = entries.reduce(
+                    (sum, entry) => sum + entry.hundreds,
+                    0,
+                );
+                const grandTotal = entries.reduce(
+                    (sum, entry) => sum + entry.total,
+                    0,
+                );
+
+                totalRow.cells[2].setAttribute(
+                    "data-calculation",
+                    `${totalOnes} x $1 = $${totalOnes}`,
+                );
+                totalRow.cells[3].setAttribute(
+                    "data-calculation",
+                    `${totalTwos} x $2 = $${totalTwos * 2}`,
+                );
+                totalRow.cells[4].setAttribute(
+                    "data-calculation",
+                    `${totalFives} x $5 = $${totalFives * 5}`,
+                );
+                totalRow.cells[5].setAttribute(
+                    "data-calculation",
+                    `${totalTens} x $10 = $${totalTens * 10}`,
+                );
+                totalRow.cells[6].setAttribute(
+                    "data-calculation",
+                    `${totalTwenties} x $20 = $${totalTwenties * 20}`,
+                );
+                totalRow.cells[7].setAttribute(
+                    "data-calculation",
+                    `${totalFifties} x $50 = $${totalFifties * 50}`,
+                );
+                totalRow.cells[8].setAttribute(
+                    "data-calculation",
+                    `${totalHundreds} x $100 = $${totalHundreds * 100}`,
+                );
+                totalRow.cells[9].setAttribute(
+                    "data-calculation",
+                    `Grand Total = $${grandTotal}`,
+                );
+            }
+
+            function updateSummarySection() {
+                const summarySection = document.getElementById(
+                    "summarySectionContent",
+                );
+                const totalEntries = entries.length;
+                const grandTotal = entries.reduce(
+                    (sum, entry) => sum + entry.total,
+                    0,
+                );
+                const averageTotal = grandTotal / totalEntries;
+
+                const totalOnes = entries.reduce(
+                    (sum, entry) => sum + entry.ones,
+                    0,
+                );
+                const totalTwos = entries.reduce(
+                    (sum, entry) => sum + entry.twos,
+                    0,
+                );
+                const totalFives = entries.reduce(
+                    (sum, entry) => sum + entry.fives,
+                    0,
+                );
+                const totalTens = entries.reduce(
+                    (sum, entry) => sum + entry.tens,
+                    0,
+                );
+                const totalTwenties = entries.reduce(
+                    (sum, entry) => sum + entry.twenties,
+                    0,
+                );
+                const totalFifties = entries.reduce(
+                    (sum, entry) => sum + entry.fifties,
+                    0,
+                );
+                const totalHundreds = entries.reduce(
+                    (sum, entry) => sum + entry.hundreds,
+                    0,
+                );
+
+                const bundlesOnes = Math.floor(totalOnes / 20);
+                const bundlesFives = Math.floor(totalFives / 20);
+                const bundlesTens = Math.floor(totalTens / 10);
+
+                summarySection.innerHTML = `
+        <p>Total Entries: ${totalEntries}</p>
+        <p>Grand Total: ${formatCurrency(grandTotal)}</p>
+        <p>Average Total per Entry: ${formatCurrency(averageTotal)}</p>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Denomination</th>
+                    <th>Count</th>
+                    <th>Value</th>
+                    <th>Bundles</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>$1</td>
+                    <td>${formatNumber(totalOnes)}</td>
+                    <td>${formatCurrency(totalOnes)}</td>
+                    <td>${bundlesOnes} bundle(s) and ${totalOnes % 20} loose</td>
+                </tr>
+                <tr>
+                    <td>$2</td>
+                    <td>${formatNumber(totalTwos)}</td>
+                    <td>${formatCurrency(totalTwos * 2)}</td>
+                    <td>N/A</td>
+                </tr>
+                <tr>
+                    <td>$5</td>
+                    <td>${formatNumber(totalFives)}</td>
+                    <td>${formatCurrency(totalFives * 5)}</td>
+                    <td>${bundlesFives} bundle(s) and ${totalFives % 20} loose</td>
+                </tr>
+                <tr>
+                    <td>$10</td>
+                    <td>${formatNumber(totalTens)}</td>
+                    <td>${formatCurrency(totalTens * 10)}</td>
+                    <td>${bundlesTens} bundle(s) and ${totalTens % 10} loose</td>
+                </tr>
+                <tr>
+                    <td>$20</td>
+                    <td>${formatNumber(totalTwenties)}</td>
+                    <td>${formatCurrency(totalTwenties * 20)}</td>
+                    <td>N/A</td>
+                </tr>
+                <tr>
+                    <td>$50</td>
+                    <td>${formatNumber(totalFifties)}</td>
+                    <td>${formatCurrency(totalFifties * 50)}</td>
+                    <td>N/A</td>
+                </tr>
+                <tr>
+                    <td>$100</td>
+                    <td>${formatNumber(totalHundreds)}</td>
+                    <td>${formatCurrency(totalHundreds * 100)}</td>
+                    <td>N/A</td>
+                </tr>
+            </tbody>
+        </table>
+    `;
+            }
+
+            function updateRunningSidebar() {
+                const totalOnes = entries.reduce(
+                    (sum, entry) => sum + entry.ones,
+                    0,
+                );
+                const totalTwos = entries.reduce(
+                    (sum, entry) => sum + entry.twos,
+                    0,
+                );
+                const totalFives = entries.reduce(
+                    (sum, entry) => sum + entry.fives,
+                    0,
+                );
+                const totalTens = entries.reduce(
+                    (sum, entry) => sum + entry.tens,
+                    0,
+                );
+                const totalTwenties = entries.reduce(
+                    (sum, entry) => sum + entry.twenties,
+                    0,
+                );
+                const totalFifties = entries.reduce(
+                    (sum, entry) => sum + entry.fifties,
+                    0,
+                );
+                const totalHundreds = entries.reduce(
+                    (sum, entry) => sum + entry.hundreds,
+                    0,
+                );
+                const grandTotal = entries.reduce(
+                    (sum, entry) => sum + entry.total,
+                    0,
+                );
+
+                document.getElementById("runningOnes").textContent =
+                    formatCurrency(totalOnes);
+                document.getElementById("runningTwos").textContent =
+                    formatCurrency(totalTwos * 2);
+                document.getElementById("runningFives").textContent =
+                    formatCurrency(totalFives * 5);
+                document.getElementById("runningTens").textContent =
+                    formatCurrency(totalTens * 10);
+                document.getElementById("runningTwenties").textContent =
+                    formatCurrency(totalTwenties * 20);
+                document.getElementById("runningFifties").textContent =
+                    formatCurrency(totalFifties * 50);
+                document.getElementById("runningHundreds").textContent =
+                    formatCurrency(totalHundreds * 100);
+                document.getElementById("runningTotal").textContent =
+                    formatCurrency(grandTotal);
+            }
+
+            function clearInputs() {
+                document.getElementById("entryName").value = "#";
+                document.getElementById("entryAmount").value = "";
+                document.getElementById("ones").value = "";
+                document.getElementById("twos").value = "";
+                document.getElementById("fives").value = "";
+                document.getElementById("tens").value = "";
+                document.getElementById("twenties").value = "";
+                document.getElementById("fifties").value = "";
+                document.getElementById("hundreds").value = "";
+                updateInputPreviews();
+
+                document.getElementById("entryName").focus();
+
+                document.getElementById("entryName").select();
+            }
+
+            function formatNumber(num) {
+                return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            }
+
+            function formatCurrency(num) {
+                return "$" + num.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, "$&,");
+            }
+
+            function addExampleValues() {
+                document.getElementById("entryName").value = "#Example Entry";
+                document.getElementById("ones").value = "15";
+                document.getElementById("twos").value = "5";
+                document.getElementById("fives").value = "8";
+                document.getElementById("tens").value = "6";
+                document.getElementById("twenties").value = "4";
+                document.getElementById("fifties").value = "2";
+                document.getElementById("hundreds").value = "1";
+                updateInputPreviews();
+            }
+
+            function exportToCSV() {
+                let csvContent = "data:text/csv;charset=utf-8,";
+                csvContent += "Entry #,Name,$1,$2,$5,$10,$20,$50,$100,Total\n";
+
+                entries.forEach((entry, index) => {
+                    csvContent += `${index + 1},${entry.entryName},${entry.ones},${entry.twos},${entry.fives},${entry.tens},${entry.twenties},${entry.fifties},${entry.hundreds},${entry.total}\n`;
+                });
+
+                const totalOnes = entries.reduce(
+                    (sum, entry) => sum + entry.ones,
+                    0,
+                );
+                const totalTwos = entries.reduce(
+                    (sum, entry) => sum + entry.twos,
+                    0,
+                );
+                const totalFives = entries.reduce(
+                    (sum, entry) => sum + entry.fives,
+                    0,
+                );
+                const totalTens = entries.reduce(
+                    (sum, entry) => sum + entry.tens,
+                    0,
+                );
+                const totalTwenties = entries.reduce(
+                    (sum, entry) => sum + entry.twenties,
+                    0,
+                );
+                const totalFifties = entries.reduce(
+                    (sum, entry) => sum + entry.fifties,
+                    0,
+                );
+                const totalHundreds = entries.reduce(
+                    (sum, entry) => sum + entry.hundreds,
+                    0,
+                );
+                const grandTotal = entries.reduce(
+                    (sum, entry) => sum + entry.total,
+                    0,
+                );
+
+                csvContent += `Total,,${totalOnes},${totalTwos},${totalFives},${totalTens},${totalTwenties},${totalFifties},${totalHundreds},${grandTotal}\n`;
+
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "money_count_summary.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            function printContent() {
+                window.print();
+            }
+
+            function updateInputPreviews() {
+                const denominations = [1, 2, 5, 10, 20, 50, 100];
+                const inputIds = [
+                    "ones",
+                    "twos",
+                    "fives",
+                    "tens",
+                    "twenties",
+                    "fifties",
+                    "hundreds",
+                ];
+
+                inputIds.forEach((id, index) => {
+                    const input = document.getElementById(id);
+                    const preview = document.getElementById(`${id}Preview`);
+                    const value = parseInt(input.value) || 0;
+                    const total = value * denominations[index];
+                    preview.textContent = total > 0 ? `$${total}` : "";
+                });
+            }
+
+            function updateDateTime() {
+                const now = new Date();
+                const dateOptions = {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                };
+                const timeOptions = {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: true,
+                };
+
+                document.getElementById("date").textContent =
+                    now.toLocaleDateString("en-US", dateOptions);
+                document.getElementById("clock").textContent =
+                    now.toLocaleTimeString("en-US", timeOptions);
+
+                const startDate = new Date(now.getFullYear(), 0, 1);
+                const days = Math.floor(
+                    (now - startDate) / (24 * 60 * 60 * 1000),
+                );
+                const weekNumber = Math.ceil(days / 7);
+                document.getElementById("week").textContent =
+                    `Week ${weekNumber} of ${now.getFullYear()}`;
+            }
+
+            document
+                .getElementById("exampleValues")
+                .addEventListener("click", addExampleValues);
+            document
+                .getElementById("exportCSV")
+                .addEventListener("click", exportToCSV);
+            document
+                .getElementById("printContent")
+                .addEventListener("click", printContent);
+
+            // Set initial value for entryName input
+            document.getElementById("entryName").value = "#";
+
+            // Add event listeners for input preview updates
+            const inputIds = [
+                "ones",
+                "twos",
+                "fives",
+                "tens",
+                "twenties",
+                "fifties",
+                "hundreds",
+            ];
+            inputIds.forEach((id) => {
+                document
+                    .getElementById(id)
+                    .addEventListener("input", updateInputPreviews);
+            });
+
+            // Initial update of input previews
+            updateInputPreviews();
+
+            // Update date, time, and week number
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+        </script>
+    </body>
+</html>

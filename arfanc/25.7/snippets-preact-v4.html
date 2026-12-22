@@ -1,0 +1,317 @@
+<!-- snippets-preact.html | v4.1
+     - Converted from Vue 3 to Preact using HTM
+     - Maintained Atom One Dark theme syntax highlighting
+     - Preserved two-column grid layout for snippets
+     - Kept copy-to-clipboard indicator functionality
+     - Replaced scrollToTag functionality with radio button filters
+     - Uses Preact hooks (useState, useEffect, useMemo)
+     - Added Edit button next to title for Keyboard Maestro macro integration -->
+
+<!doctype html>
+<html lang="en" data-theme="aqua">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Snippets - Preact</title>
+
+        <!-- Preact and HTM -->
+        <script type="module">
+            import { h, render } from "https://esm.sh/preact";
+            import {
+                useState,
+                useEffect,
+                useMemo,
+            } from "https://esm.sh/preact/hooks";
+            import htm from "https://esm.sh/htm";
+
+            // Initialize htm with Preact
+            const htmlTemplate = htm.bind(h);
+
+            // Code snippet data collection
+            const codeSnippetsDatabase = [
+                { category: "bash1", title: "Hello World", codeSnippet: `echo "Hello World"` },
+                { category: "bash1", title: "List Files", codeSnippet: `ls -la` },
+                { category: "bash2", title: "Install Preact", codeSnippet: `npm install preact` },
+                { category: "bash2", title: "Cur Dir", codeSnippet: `pwd` },
+                { category: "bash3", title: "Current User", codeSnippet: `whoami` },
+                {
+                    category: "bash3",
+                    title: "For Loop",
+                    codeSnippet: `for i in {1..5}; do
+echo "Number $i"
+done`,
+                },
+                {
+                    category: "bash4",
+                    title: "File Check with Comment",
+                    codeSnippet: `#comment
+if [ -f file.txt ]; then
+echo "File exists"
+else
+echo "No file"
+fi`,
+                },
+                {
+                    category: "bash4",
+                    title: "File Check",
+                    codeSnippet: `if [ -f file.txt ]; then
+echo "File exists"
+else
+echo "No file"
+fi`,
+                },
+                {
+                    category: "bash4",
+                    title: "File Check with Comment",
+                    codeSnippet: `#comment
+if [ -f file.txt ]; then
+echo "File exists"
+else
+echo "No file"
+fi`,
+                },
+                {
+                    category: "bash4",
+                    title: "File Check",
+                    codeSnippet: `if [ -f file.txt ]; then
+echo "File exists"
+else
+echo "No file"
+fi`,
+                },
+                {
+                    category: "val-town",
+                    title: "Val Town Setup",
+                    codeSnippet: `cd ~/Developer/local-dev-Apps/vt-cli-arfan
+export VAL_TOWN_API_KEY=YOUR_VAL_TOWN_API_TOKEN
+sleep 1
+
+# now clone and open:
+vt clone https://www.val.town/x/arfan/html-snippets-V3
+cd html-snippets-V3
+cursor .`,
+                },
+                {
+                    category: "val-town",
+                    title: "Open Project",
+                    codeSnippet: `cd ~/Developer/local-dev-Apps/vt-cli-arfan/html-snippets-V3
+cursor .`,
+                },
+                {
+                    category: "git",
+                    title: "Commit Types",
+                    codeSnippet: `• feat 🚀     — a new feature  
+• fix 🐛      — a bug fix  
+• docs 📚     — documentation only changes  
+• style 🎨    — formatting, missing semicolons, etc.  
+• refactor ♻️ — code change that neither fixes a bug nor adds a feature  
+• perf ⚡     — performance improvements  
+• test ✅      — adding or refactoring tests  
+• chore 🔧    — build process or auxiliary tool changes`,
+                },
+                {
+                    category: "symbols",
+                    title: "Checkmark",
+                    codeSnippet: `✓`,
+                },
+            ];
+
+            // Main application component
+            function SnippetsApplication() {
+                const [allCodeSnippets] = useState(codeSnippetsDatabase);
+                const [recentlyCopiedSnippetId, setRecentlyCopiedSnippetId] =
+                    useState(null);
+                const [activeFilterCategory, setActiveFilterCategory] =
+                    useState("All");
+
+                // Handler to copy snippet content to user's clipboard
+                const handleSnippetCopyToClipboard = async (
+                    snippetContent,
+                    snippetUniqueId,
+                ) => {
+                    await navigator.clipboard.writeText(snippetContent);
+                    setRecentlyCopiedSnippetId(snippetUniqueId);
+                    setTimeout(() => {
+                        setRecentlyCopiedSnippetId((previousId) =>
+                            previousId === snippetUniqueId ? null : previousId,
+                        );
+                    }, 1500);
+                };
+
+                // Compute array of unique category names from all snippets
+                const availableFilterCategories = useMemo(
+                    () => [
+                        ...new Set(
+                            allCodeSnippets.map((snippet) => snippet.category),
+                        ),
+                    ],
+                    [allCodeSnippets],
+                );
+
+                // Filter snippets based on currently selected category
+                const visibleSnippetsAfterFilter = useMemo(() => {
+                    if (activeFilterCategory === "All") {
+                        return allCodeSnippets;
+                    }
+                    return allCodeSnippets.filter(
+                        (snippet) => snippet.category === activeFilterCategory,
+                    );
+                }, [allCodeSnippets, activeFilterCategory]);
+
+                // Handler for radio button filter selection changes
+                const handleFilterCategoryChange = (changeEvent) => {
+                    setActiveFilterCategory(
+                        changeEvent.target.getAttribute("aria-label"),
+                    );
+                };
+
+                useEffect(() => {
+                    // Apply syntax highlighting after component renders
+                    if (window.hljs) {
+                        window.hljs.highlightAll();
+                    }
+                });
+
+                // Render the complete application UI
+                return htmlTemplate`
+                    <div id="snippets-main-container" class="space-y-8">
+                        <div class="flex items-center justify-center gap-4">
+                            <h1 class="text-3xl font-bold">Code Snippets</h1>
+                            <a 
+                                href="kmtrigger://macro=html-customHTML1-edit"
+                                class="btn btn-primary btn-sm"
+                            >
+                                Edit
+                            </a>
+                        </div>
+
+                        <!-- Category filter radio buttons -->
+                        <div
+                            class="category-filter-controls flex justify-center space-x-2 mt-2 mb-4"
+                        >
+                            <input
+                                class="btn category-filter-all"
+                                type="radio"
+                                name="snippet-category-filters"
+                                aria-label="All"
+                                checked=${activeFilterCategory === "All"}
+                                onChange=${handleFilterCategoryChange}
+                            />
+                            ${availableFilterCategories.map(
+                                (categoryName) => htmlTemplate`
+                                    <input
+                                        key=${categoryName}
+                                        class="btn"
+                                        type="radio"
+                                        name="snippet-category-filters"
+                                        aria-label=${categoryName}
+                                        checked=${activeFilterCategory === categoryName}
+                                        onChange=${handleFilterCategoryChange}
+                                    />
+                                `,
+                            )}
+                        </div>
+
+                        <!-- Filtered snippets display grid -->
+                        <div class="snippets-display-grid grid grid-cols-2 gap-4">
+                            ${visibleSnippetsAfterFilter.map(
+                                (currentSnippet, snippetIndex) => {
+                                    const snippetUniqueIdentifier =
+                                        currentSnippet.category +
+                                        "-" +
+                                        snippetIndex;
+                                    return htmlTemplate`
+                                    <!-- Interactive code block with copy feedback -->
+                                    <div key=${snippetUniqueIdentifier} class="relative indicator">
+                                                                                 <pre
+                                             id="code-snippet-${snippetUniqueIdentifier}"
+                                             class="bg-neutral text-neutral-content rounded-lg p-4 cursor-pointer hover:bg-neutral-focus transition-colors overflow-auto whitespace-pre max-w-sm max-h-60 w-full h-fit"
+                                             onClick=${() =>
+                                                 handleSnippetCopyToClipboard(
+                                                     currentSnippet.codeSnippet,
+                                                     snippetUniqueIdentifier,
+                                                 )}
+                                         >
+                                             <code class="language-bash">${currentSnippet.codeSnippet}</code>
+                                         </pre>
+
+                                        <!-- Title indicator -->
+                                        <span class="absolute -top-3 -left-5 badge badge-secondary/50 text-amber-500 text-4xs italic">
+                                            ${currentSnippet.title}
+                                        </span>
+
+                                        <!-- Copy success feedback indicator -->
+                                        ${
+                                            recentlyCopiedSnippetId ===
+                                            snippetUniqueIdentifier
+                                                ? htmlTemplate`
+                                                  <span
+                                                      class="indicator-item badge badge-info copy-success-indicator"
+                                                      >Copied!</span
+                                                  >
+                                              `
+                                                : ""
+                                        }
+                                    </div>
+                                `;
+                                },
+                            )}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Initialize and render the application
+            render(
+                htmlTemplate`<${SnippetsApplication} />`,
+                document.getElementById("snippets-app-root"),
+            );
+        </script>
+
+        <!-- daisyui -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/daisyui@latest"
+            rel="stylesheet"
+        />
+        <link
+            href="https://cdn.jsdelivr.net/npm/daisyui@latest/themes.css"
+            rel="stylesheet"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@latest"></script>
+        <!-- highlight.js -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css"
+        />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+        <style>
+            /* Make Highlight.js use a transparent background so it inherits our Tailwind/DaisyUI colors */
+            .hljs {
+                background: transparent !important;
+                padding: 0 !important;
+            }
+        </style>
+
+        <style>
+            html,
+            body {
+                background-color: transparent !important;
+            }
+        </style>
+    </head>
+    <body class="p-6 bg-transparent min-h-screen" data-kmwindow="1000,900">
+        <button
+            id="application-exit-button"
+            class="btn btn-error btn-sm fixed top-4 right-4 z-50"
+            onclick="window.close()"
+        >
+            Exit
+        </button>
+        <div
+            id="snippets-app-root"
+            class="mx-auto p-6 bg-base-100/90 bg-opacity-50 rounded-2xl"
+        ></div>
+
+        <div class="h-[700px]"></div>
+    </body>
+</html>

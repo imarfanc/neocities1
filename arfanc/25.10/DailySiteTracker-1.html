@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Site Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .site { border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .site.visited { background-color: #d4edda; border-color: #c3e6cb; }
+        .site h3 { margin: 0 0 10px; }
+        .site a { display: inline-block; padding: 8px 16px; background: #007bff; color: white; text-decoration: none; border-radius: 4px; }
+        .site a:hover { background: #0056b3; }
+        .stats { margin-top: 10px; font-size: 0.9em; }
+        #add-form { margin-bottom: 20px; }
+        #add-form input { margin-right: 10px; padding: 5px; }
+        #add-form button { padding: 5px 10px; }
+    </style>
+</head>
+<body>
+    <h1>Daily Site Tracker</h1>
+    <div id="add-form">
+        <input type="text" id="site-name" placeholder="Site Name">
+        <input type="url" id="site-url" placeholder="https://example.com">
+        <button id="add-btn">Add Site</button>
+    </div>
+    <div id="sites-list"></div>
+
+    <script>
+        const STORAGE_KEY = 'dailySiteTracker';
+        
+        function getData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+        
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+        
+        function formatDate(date) {
+            return date.toISOString().split('T')[0]; // YYYY-MM-DD
+        }
+        
+        function getTodayDate() {
+            return formatDate(new Date());
+        }
+        
+        function getYesterdayDate() {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            return formatDate(yesterday);
+        }
+        
+        function getVisitsForDate(site, date) {
+            return site.visits[date] || 0;
+        }
+        
+        function sumVisitsLastNDays(site, n) {
+            let sum = 0;
+            const today = new Date();
+            for (let i = 1; i <= n; i++) {
+                const pastDate = new Date(today);
+                pastDate.setDate(pastDate.getDate() - i);
+                const dateStr = formatDate(pastDate);
+                sum += getVisitsForDate(site, dateStr);
+            }
+            return sum;
+        }
+        
+        function sumVisitsThisWeek(site) {
+            // Last 7 days, including yesterday (excluding today)
+            return sumVisitsLastNDays(site, 7);
+        }
+        
+        function sumVisitsThisMonth(site) {
+            // Last 30 days, including yesterday (excluding today)
+            return sumVisitsLastNDays(site, 30);
+        }
+        
+        function recordVisit(index) {
+            const data = getData();
+            const site = data[index];
+            const today = getTodayDate();
+            if (!site.visits) site.visits = {};
+            site.visits[today] = (site.visits[today] || 0) + 1;
+            saveData(data);
+            renderSites(); // Refresh display
+        }
+        
+        function addSite(name, url) {
+            const data = getData();
+            data.push({ name, url, visits: {} });
+            saveData(data);
+            renderSites();
+        }
+        
+        function renderSites() {
+            const list = document.getElementById('sites-list');
+            list.innerHTML = '';
+            const data = getData();
+            data.forEach((site, index) => {
+                const div = document.createElement('div');
+                div.className = 'site';
+                const todayVisits = getVisitsForDate(site, getTodayDate());
+                if (todayVisits > 0) div.classList.add('visited');
+                
+                const h3 = document.createElement('h3');
+                h3.textContent = site.name;
+                div.appendChild(h3);
+                
+                const a = document.createElement('a');
+                a.href = site.url;
+                a.textContent = 'Visit Site';
+                a.onclick = (e) => {
+                    e.preventDefault();
+                    recordVisit(index);
+                    window.open(site.url, '_blank'); // Open in new tab after recording
+                };
+                div.appendChild(a);
+                
+                const stats = document.createElement('div');
+                stats.className = 'stats';
+                stats.innerHTML = `
+                    Today: ${todayVisits}<br>
+                    Yesterday: ${getVisitsForDate(site, getYesterdayDate())}<br>
+                    Last 7 Days: ${todayVisits + sumVisitsThisWeek(site)}<br>
+                    Last 30 Days: ${todayVisits + sumVisitsThisMonth(site)}
+                `;
+                div.appendChild(stats);
+                
+                list.appendChild(div);
+            });
+        }
+        
+        document.getElementById('add-btn').addEventListener('click', () => {
+            const name = document.getElementById('site-name').value.trim();
+            const url = document.getElementById('site-url').value.trim();
+            if (name && url) {
+                addSite(name, url);
+                document.getElementById('site-name').value = '';
+                document.getElementById('site-url').value = '';
+            }
+        });
+        
+        // Initial render
+        renderSites();
+    </script>
+</body>
+</html>

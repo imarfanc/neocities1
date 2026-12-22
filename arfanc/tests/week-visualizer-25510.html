@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week Visualizer</title>
+  <!-- Tailwind 4 + DaisyUI 5 (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4" defer></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+  <!-- Iconify for icons -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/iconify/3.1.1/iconify.min.js" defer></script>
+</head>
+<body class="h-screen">
+  <div id="app" class="drawer lg:drawer-open h-full">
+    <input id="drawer-toggle" type="checkbox" class="drawer-toggle" />
+
+    <!-- ───── Main Content ───── -->
+    <div id="main" class="drawer-content flex flex-col h-full overflow-y-auto p-4">
+      <!-- Navbar -->
+      <header id="navbar" class="navbar bg-base-200 rounded-box mb-4">
+        <div class="navbar-start gap-2 flex-wrap items-center w-auto">
+          <label for="drawer-toggle" class="btn btn-ghost drawer-button lg:hidden">☰</label>
+          <!-- Category Selector -->
+          <div id="category-selector" class="flex flex-wrap gap-1"></div>
+        </div>
+        <div class="navbar-end flex-none w-fit">
+          <div class="dropdown dropdown-end">
+            <label tabindex="0" role="button" class="btn btn-sm m-1 min-h-0 h-8 px-2">Theme
+              <span class="iconify-inline h-2 w-2 opacity-60" data-icon="mdi:chevron-down"></span>
+            </label>
+            <ul tabindex="0" id="theme-list" class="dropdown-content bg-base-300 rounded-box z-10 w-40 p-2 shadow-2xl text-sm">
+              <li><input type="radio" name="theme" class="theme-radio w-full btn btn-xs btn-ghost justify-start" aria-label="Default" value="default" /></li>
+              <li><input type="radio" name="theme" class="theme-radio w-full btn btn-xs btn-ghost justify-start" aria-label="Retro" value="retro" /></li>
+              <li><input type="radio" name="theme" class="theme-radio w-full btn btn-xs btn-ghost justify-start" aria-label="Cyberpunk" value="cyberpunk" /></li>
+              <li><input type="radio" name="theme" class="theme-radio w-full btn btn-xs btn-ghost justify-start" aria-label="Valentine" value="valentine" /></li>
+              <li><input type="radio" name="theme" class="theme-radio w-full btn btn-xs btn-ghost justify-start" aria-label="Aqua" value="aqua" /></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <!-- Calendar Grid -->
+      <section id="calendar-container" class="overflow-auto grow">
+        <table id="calendar-table" class="table table-zebra w-full text-xs">
+          <thead>
+            <tr>
+              <th class="w-20"></th>
+              <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+            </tr>
+          </thead>
+          <tbody id="calendar-body"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- ───── Side Summary ───── -->
+    <aside id="summary" class="drawer-side">
+      <label for="drawer-toggle" class="drawer-overlay"></label>
+      <div class="w-80 bg-base-100 p-4 overflow-y-auto h-full flex flex-col">
+        <h1 class="text-2xl font-bold mb-2">Week Visualizer</h1>
+        <div class="form-control mb-3 flex items-center">
+          <label class="label mr-2"><span class="label-text">Week #</span></label>
+          <select id="week-select" class="select select-sm select-bordered w-fit"></select>
+        </div>
+        <h2 class="text-xl font-semibold mb-3">Time Summary</h2>
+        <div id="stats-container" class="stats stats-vertical"></div>
+        <div class="mt-4 flex gap-2">
+          <button id="export-btn" class="btn btn-sm btn-info flex-1">Export</button>
+          <button id="import-btn" class="btn btn-sm btn-success flex-1">Import</button>
+          <input type="file" id="import-file" accept="application/json" class="hidden" />
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast-container" class="toast toast-top toast-end"></div>
+
+  <script>
+    const VERSION = 2; // ← bumped
+
+    const categories = [
+      { name: 'Unallocated', color: 'neutral', badge: false },
+      { name: 'Sleep',       color: 'primary', badge: false },
+      { name: 'Work',        color: 'info',    badge: false },
+      { name: 'Work Shift',  color: 'info',    badge: true  },
+      { name: 'Family',      color: 'success', badge: false },
+      { name: 'Spouse',      color: 'accent',  badge: true  },
+      { name: 'Child1',      color: 'secondary', badge:true },
+      { name: 'Child2',      color: 'primary',   badge:true },
+      { name: 'Child3',      color: 'success',   badge:true },
+      { name: 'Cleaning',    color: 'warning',   badge:true },
+      { name: 'Admin Tasks', color: 'neutral',   badge:true },
+      { name: 'Learning',    color: 'secondary', badge:false},
+      { name: 'Leisure',     color: 'warning',   badge:false},
+      { name: 'Outside',     color: 'error',     badge:true },
+      { name: 'Waste',       color: 'error',     badge:false}
+    ];
+
+    let currentCategory = categories[1];
+    const LS_THEME = 'wv-theme';
+    const LS_DATA  = 'wv-data-v2'; // storage key updated for v2
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTheme();
+      document.querySelectorAll('.theme-radio').forEach(r=>r.addEventListener('change',()=>{
+        if(r.checked){document.documentElement.setAttribute('data-theme',r.value);localStorage.setItem(LS_THEME,r.value);}
+      }));
+      buildWeekSelect();
+      buildCategorySelector();
+      buildCalendar();
+      restoreSavedSchedule();
+      updateSummary();
+
+      document.getElementById('export-btn').onclick = exportJSON;
+      document.getElementById('import-btn').onclick = () => document.getElementById('import-file').click();
+      document.getElementById('import-file').onchange = importJSON;
+      document.getElementById('week-select').onchange = saveSchedule;
+    });
+
+    /* ---------------- Theme ---------------- */
+    function loadTheme(){const s=localStorage.getItem(LS_THEME)||'aqua';document.documentElement.setAttribute('data-theme',s);const el=document.querySelector(`.theme-radio[value="${s}"]`);if(el)el.checked=true;}
+
+    /* ---------------- Week Select ---------------- */
+    function buildWeekSelect(){const s=document.getElementById('week-select');for(let i=1;i<=52;i++){s.appendChild(new Option(i,i));}const today=new Date();const firstJan=new Date(today.getFullYear(),0,1);s.value=Math.ceil((((today-firstJan)/86400000)+firstJan.getDay()+1)/7);}
+
+    /* ---------------- Categories ---------------- */
+    function buildCategorySelector(){const wrap=document.getElementById('category-selector');wrap.innerHTML='';categories.forEach(cat=>{const el=document.createElement('button');el.textContent=cat.name;el.id=`cat-${cat.name.toLowerCase().replace(/\s+/g,'-')}`;el.className=cat.badge?`badge badge-soft badge-${cat.color} cursor-pointer`:`btn btn-xs btn-${cat.color}`;el.onclick=()=>{currentCategory=cat;document.querySelectorAll('#category-selector>*').forEach(btn=>btn.classList.remove('ring','ring-offset-1'));el.classList.add('ring','ring-offset-1');};wrap.appendChild(el);});document.getElementById('cat-sleep').click();}
+
+    /* ---------------- Calendar ---------------- */
+    const dayNames=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+    function buildCalendar(){const body=document.getElementById('calendar-body');body.innerHTML='';for(let r=0;r<48;r++){const mins=(r*30+420)%1440;const h=Math.floor(mins/60),m=mins%60;const label=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;const tr=document.createElement('tr');const th=document.createElement('th');th.textContent=label;tr.appendChild(th);dayNames.forEach((day,idx)=>{const td=document.createElement('td');td.id=`${day}-${label.replace(':','')}`;td.className='h-6 cursor-pointer bg-base-200';td.dataset.category='Unallocated';td.onclick=()=>{setCategory(td)};tr.appendChild(td);});body.appendChild(tr);}}
+
+    function setCategory(cell){cell.dataset.category=currentCategory.name;cell.className=`h-6 cursor-pointer bg-${currentCategory.color}`;saveSchedule();updateSummary();toast(`${currentCategory.name} assigned`);}
+
+    /* ---------------- Summary ---------------- */
+    function updateSummary(){const box=document.getElementById('stats-container');box.innerHTML='';const cells=[...document.querySelectorAll('#calendar-body td')];categories.forEach(cat=>{const count=cells.filter(c=>c.dataset.category===cat.name).length;if(!count)return;const hrs=(count*0.5).toFixed(1).replace(/\.0$/,'');const pct=Math.round((hrs/168)*100);const div=document.createElement('div');div.className='stat';div.innerHTML=`<div class="stat-figure"><div class="radial-progress text-${cat.color}" style="--value:${pct};">${pct}%</div></div><div><div class="stat-title">${cat.name}</div><div class="stat-value text-${cat.color}">${hrs}</div><div class="stat-desc">${pct}% of week</div></div>`;box.appendChild(div);});}
+
+    /* ---------------- Storage ---------------- */
+    function getSchedule(){const sched={};document.querySelectorAll('#calendar-body td').forEach(td=>sched[td.id]=td.dataset.category);return{version:VERSION,week:+document.getElementById('week-select').value,schedule:sched};}
+    function saveSchedule(){localStorage.setItem(LS_DATA,JSON.stringify(getSchedule()));}
+    function restoreSavedSchedule(){const raw=localStorage.getItem(LS_DATA);if(!raw)return;try{const data=JSON.parse(raw);if(data.version!==VERSION)return;document.getElementById('week-select').value=data.week;Object.entries(data.schedule).forEach(([id,catName])=>{const cell=document.getElementById(id);const cat=categories.find(c=>c.name===catName)||categories[0];if(cell){cell.dataset.category=cat.name;cell.className=`h-6 cursor-pointer bg-${cat.color}`;}});}catch{}}
+
+    /* ---------------- Export / Import ---------------- */
+    function exportJSON(){const blob=new Blob([JSON.stringify(getSchedule(),null,2)],{type:'application/json'});const a=document.createElement('a');const now=new Date();const tag=`v${VERSION}-w${document.getElementById('week-select').value}-${now.getFullYear()%100}.${now.getMonth()+1}.${now.getDate()}`;a.download=`week-visualizer-${tag}.json`;a.href=URL.createObjectURL(blob);a.click();URL.revokeObjectURL(a.href);}
+    function importJSON(e){const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=ev=>{try{const data=JSON.parse(ev.target.result);if(data.version!==VERSION){toast('Version mismatch.');return;}localStorage.setItem(LS_DATA,ev.target.result);buildCalendar();restoreSavedSchedule();updateSummary();toast('Imported.');}catch{toast('Invalid file');}};reader.readAsText(f);e.target.value='';}
+
+    /* ---------------- Toast ---------------- */
+    function toast(msg){const box=document.getElementById('toast-container');const alert=document.createElement('div');alert.className='alert alert-success shadow-lg';alert.innerHTML=`<span>${msg}</span>`;box.appendChild(alert);setTimeout(()=>alert.remove(),2500);}
+  </script>
+</body>
+</html>

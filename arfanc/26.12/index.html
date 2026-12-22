@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+(() => {
+  const root = document.documentElement;
+  const key = "cf6-theme";
+  const dark = "abyss", light = "nord";
+  let choice = "system";
+  try {
+    const saved = localStorage.getItem(key) ?? localStorage.getItem("cf6.theme");
+    if (saved === "dark" || saved === "light") choice = saved === "dark" ? dark : light;
+    else if (["aqua","abyss","retro","nord","system"].includes(saved)) choice = saved;
+    if (saved && saved !== choice) localStorage.setItem(key, choice);
+  } catch {}
+  root.dataset.preference = choice;
+  root.dataset.theme = choice === "system"
+    ? (matchMedia("(prefers-color-scheme: dark)").matches ? dark : light)
+    : choice;
+})();
+</script>
+  <title>cf6 · plan preview</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%0A%20%20%3Cpath%20fill%3D%22%235031c9%22%20d%3D%22M0%209%208%2013%2016%209v2l-8%204-8-4Z%22%2F%3E%0A%20%20%3Cpath%20fill%3D%22%238461ff%22%20d%3D%22M0%206%208%2010%2016%206v2l-8%204-8-4Z%22%2F%3E%0A%20%20%3Cpath%20fill%3D%22%237045f7%22%20d%3D%22M0%205%208%201l8%204-8%204Z%22%2F%3E%0A%20%20%3Cpath%20fill%3D%22%23ab98ff%22%20d%3D%22M0%205%208%201l8%204-8%20.5Z%22%2F%3E%0A%3C%2Fsvg%3E">  <script type="module" crossorigin src="./assets/index-DR9q8ypo.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-PTB15nxS.css">
+</head>
+  <body
+    >
+    <header>
+      <div class="wrap bar">
+        <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true">
+  <path fill="#5031c9" d="m2 27 18 10 18-10v-5L20 32 2 22z"/>
+  <path fill="#8461ff" d="m2 19 18 10 18-10v-5L20 24 2 14z"/>
+  <path fill="#7045f7" d="M2 11 20 1l18 10-18 10z"/>
+  <path fill="#ab98ff" d="m20 1 18 10-18 1-18-1z"/>
+</svg> CF6</div>
+        <div class="tools">
+          <span class="badge"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg> Preview mode</span>
+          <div class="picker live">
+            <button class="theme" aria-label="Choose theme" aria-haspopup="menu" aria-expanded="false" aria-controls="themes"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 1 1 11 3a7.2 7.2 0 0 0 10 10Z"/></svg><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+            <div id="themes" role="menu" aria-label="Theme" hidden>
+              <button role="menuitemradio" tabindex="-1" value="aqua">
+                <span class="mini" data-theme="aqua" aria-hidden="true"><i></i><i></i></span>
+                Aqua<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>
+              </button><button role="menuitemradio" tabindex="-1" value="abyss">
+                <span class="mini" data-theme="abyss" aria-hidden="true"><i></i><i></i></span>
+                Abyss<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>
+              </button><button role="menuitemradio" tabindex="-1" value="retro">
+                <span class="mini" data-theme="retro" aria-hidden="true"><i></i><i></i></span>
+                Retro<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>
+              </button><button role="menuitemradio" tabindex="-1" value="nord">
+                <span class="mini" data-theme="nord" aria-hidden="true"><i></i><i></i></span>
+                Nord<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>
+              </button>
+              <div role="separator"></div>
+              <button role="menuitemradio" tabindex="-1" value="system">Follow system<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="hero">
+        <div class="copy">
+          <div class="eyebrow">Sample workspace</div>
+          <h1>Plan overview<span>.</span></h1>
+          <p>Explore the layout with sample files and checks.</p>
+        </div>
+        <svg class="art" viewBox="0 0 560 300" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="purple" x1="0" y1="0" x2=".75" y2="1">
+      <stop stop-color="#bdaaff"/><stop offset=".43" stop-color="#895fff"/><stop offset="1" stop-color="#5a2cef"/>
+    </linearGradient>
+    <linearGradient id="violet-side">
+      <stop stop-color="#6435d7"/><stop offset=".07" stop-color="#865cff"/><stop offset=".46" stop-color="#6438ea"/>
+      <stop offset=".52" stop-color="#4d1acd"/><stop offset=".93" stop-color="#5726d2"/><stop offset="1" stop-color="#784aec"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".2" y2="1">
+      <stop stop-color="#c4b6ff"/><stop offset=".73" stop-color="#f7f4ff"/><stop offset="1" stop-color="#e4ddff"/>
+    </linearGradient>
+    <linearGradient id="glass-side">
+      <stop stop-color="#aa94fa"/><stop offset=".06" stop-color="#e3d9ff"/><stop offset=".45" stop-color="#c2afff"/>
+      <stop offset=".54" stop-color="#9275e6"/><stop offset=".95" stop-color="#ad97fa"/><stop offset="1" stop-color="#d6caff"/>
+    </linearGradient>
+    <radialGradient id="fade"><stop stop-color="white"/><stop offset=".58" stop-color="white" stop-opacity=".78"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="76" height="39.52" patternUnits="userSpaceOnUse">
+      <path d="M0 0 76 39.52M0 39.52 76 0" stroke="currentColor" stroke-width=".8"/>
+    </pattern>
+    <mask id="mask"><ellipse cx="280" cy="159" rx="280" ry="145" fill="url(#fade)"/></mask>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <path id="star" d="M0 -12Q1.5 -1.5 10 0Q1.5 1.5 0 12Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -12"/>
+  </defs>
+  <rect width="560" height="300" fill="url(#grid)" mask="url(#mask)" opacity=".28"/>
+  <g stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" fill="none">
+    <path d="m200 138-65-34-56 29m293 40 70-36V87M321 222l45 24 100-52" stroke-dasharray="4 5"/>
+    <path d="m218 208-52 27-79-41v-25m287-57 51 27 66-35"/>
+    <g fill="currentColor" stroke="none"><circle cx="79" cy="133" r="4"/><circle cx="491" cy="104" r="4"/><circle cx="166" cy="235" r="4"/></g>
+    <ellipse cx="87" cy="194" rx="7" ry="3.5" fill="#e5ddff"/><ellipse cx="442" cy="137" rx="7" ry="3.5" fill="#e5ddff"/>
+  </g>
+  <g fill="#6032cc" filter="url(#blur)">
+    <path transform="translate(278 213) scale(1 .97)" d="M-117 -9 -17 -61Q0 -70 17 -61L117 -9Q134 0 117 9L17 61Q0 70 -17 61L-117 9Q-134 0 -117 -9Z" opacity=".26"/>
+    <ellipse cx="87" cy="188" rx="20" ry="10" opacity=".25"/>
+    <ellipse cx="449" cy="210" rx="26" ry="9" opacity=".26"/>
+  </g>
+  <g transform="translate(278 189)">
+    <path d="M-125.5 0H125.5V15Q125.5 20 117 24L17 76Q0 85 -17 76L-117 24Q-125.5 20 -125.5 15Z" fill="url(#glass-side)"/>
+    <path d="M-117 -9 -17 -61Q0 -70 17 -61L117 -9Q134 0 117 9L17 61Q0 70 -17 61L-117 9Q-134 0 -117 -9Z" fill="url(#glass)" stroke="#ffffff" stroke-width="1.4"/>
+    <path d="M-117 11 -17 63Q0 72 17 63L117 11" fill="none" stroke="white" opacity=".42"/>
+    <g transform="matrix(1 .52 0 1 -102 25)" fill="#7955ed">
+      <circle r="2.6"/><circle cx="10" r="2.6"/><circle cx="20" r="2.6"/>
+    </g>
+    <path d="M63 42l37 -19" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+  </g>
+  <path transform="translate(278 172) scale(.88)" d="M-117 -9 -17 -61Q0 -70 17 -61L117 -9Q134 0 117 9L17 61Q0 70 -17 61L-117 9Q-134 0 -117 -9Z" fill="#602ada" opacity=".53" filter="url(#blur)"/>
+  <g transform="translate(278 144)">
+    <path d="M-125.5 0H125.5V15Q125.5 20 117 24L17 76Q0 85 -17 76L-117 24Q-125.5 20 -125.5 15Z" fill="url(#glass-side)"/>
+    <path d="M-117 -9 -17 -61Q0 -70 17 -61L117 -9Q134 0 117 9L17 61Q0 70 -17 61L-117 9Q-134 0 -117 -9Z" fill="url(#glass)" stroke="#ffffff" stroke-width="1.4"/>
+    <path d="M-117 11 -17 63Q0 72 17 63L117 11" fill="none" stroke="white" opacity=".42"/>
+    <g transform="matrix(1 .52 0 1 -102 25)" fill="#7955ed">
+      <circle r="2.6"/><circle cx="10" r="2.6"/><circle cx="20" r="2.6"/>
+    </g>
+    <path d="M63 42l37 -19" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+  </g>
+  <path transform="translate(278 126) scale(.9)" d="M-117 -9 -17 -61Q0 -70 17 -61L117 -9Q134 0 117 9L17 61Q0 70 -17 61L-117 9Q-134 0 -117 -9Z" fill="#6433e5" opacity=".63" filter="url(#blur)"/>
+  <g transform="translate(278 98)">
+    <path d="M-125.5 0H125.5V15Q125.5 20 117 24L17 76Q0 85 -17 76L-117 24Q-125.5 20 -125.5 15Z" fill="url(#violet-side)"/>
+    <path d="M-117 -9 -17 -61Q0 -70 17 -61L117 -9Q134 0 117 9L17 61Q0 70 -17 61L-117 9Q-134 0 -117 -9Z" fill="url(#purple)" stroke="#b8a4ff" stroke-width="1.4"/>
+    <path d="M-117 11 -17 63Q0 72 17 63L117 11" fill="none" stroke="white" opacity=".42"/>
+    <g transform="matrix(1 .52 0 1 -102 25)" fill="#ffe6a6">
+      <circle r="2.6"/><circle cx="10" r="2.6"/><circle cx="20" r="2.6"/>
+    </g>
+    <path d="M63 42l37 -19" stroke="#b8a4ff" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+  </g>
+  <path transform="translate(278 98) scale(.89)" d="M-117 -9 -17 -61Q0 -70 17 -61L117 -9Q134 0 117 9L17 61Q0 70 -17 61L-117 9Q-134 0 -117 -9Z" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.2"/>
+  <g transform="matrix(1 .52 -1 .52 278 98)" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M-21 -15 -36 0 -21 15M21 -15 36 0 21 15M6 -22 -6 22"/>
+  </g>
+  <g transform="translate(87 147) scale(0.75)">
+    <path d="M-23 0 0 12V39L-23 27Z" fill="#a584ff"/>
+    <path d="M23 0 0 12V39L23 27Z" fill="#7944ed"/>
+    <path d="M0 -12 23 0 0 12 -23 0Z" fill="#cfbdff"/>
+    <path d="M-23 0 0 12 23 0M0 12V39" fill="none" stroke="#fff" opacity=".5"/>
+  </g>
+  <g transform="translate(442 65) scale(0.69)">
+    <path d="M-23 0 0 12V39L-23 27Z" fill="#ffc85c"/>
+    <path d="M23 0 0 12V39L23 27Z" fill="#fa993a"/>
+    <path d="M0 -12 23 0 0 12 -23 0Z" fill="#ffe7a4"/>
+    <path d="M-23 0 0 12 23 0M0 12V39" fill="none" stroke="#fff" opacity=".5"/>
+  </g>
+  <g transform="translate(449 172) scale(0.96)">
+    <path d="M-23 0 0 12V39L-23 27Z" fill="#a784ff"/>
+    <path d="M23 0 0 12V39L23 27Z" fill="#7346ee"/>
+    <path d="M0 -12 23 0 0 12 -23 0Z" fill="#cdbdff"/>
+    <path d="M-23 0 0 12 23 0M0 12V39" fill="none" stroke="#fff" opacity=".5"/>
+  </g>
+  <use href="#star" x="141" y="75" fill="#8855ff"/>
+  <use href="#star" x="390" y="61" fill="#ad95ff" transform="translate(156 24.4) scale(.6)"/>
+  <use href="#star" x="122" y="211" fill="#ffb33b"/>
+  <use href="#star" x="404" y="230" fill="#8356fb"/>
+</svg>
+      </div>
+      <div class="strip">
+        <nav aria-label="Phase samples">
+          <a id="tab-A" href="#sample-A">Sample A</a><a id="tab-B" href="#sample-B">Sample B</a><a id="tab-C" href="#sample-C">Sample C</a>
+        </nav>
+        <button class="reset live" aria-label="Reset sample" title="Reset sample"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4v5h5M4 9a8.4 8.4 0 1 1-.2 5.5"/></svg><span>Reset sample</span></button>
+      </div>
+      <section class="panel" id="sample-A">
+    <h2 class="fallback">Sample A</h2>
+    <article>
+      <div class="card-title">
+        <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10.5h20"/></svg></span>
+        <h3>Affected files</h3>
+        <span class="count">3</span>
+      </div>
+      <details>
+    <summary><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon html" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z" fill="currentColor" fill-opacity=".09"/><path d="M14 2v5h5M10 11l-2.5 2.5L10 16m4-5 2.5 2.5L14 16"/></svg><code>index.html</code><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 9.5 5.5 5.4 5.5-5.4"/></svg></summary>
+    <p>An example of a markup file. This sample path is illustrative only.</p>
+  </details><details>
+    <summary><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon css" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z" fill="currentColor" fill-opacity=".09"/><path d="M14 2v5h5M11 10l-1 7m4-7-1 7m-4.5-5h7m-7 3h7"/></svg><code>styles.css</code><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 9.5 5.5 5.4 5.5-5.4"/></svg></summary>
+    <p>An example of a stylesheet. This sample path is illustrative only.</p>
+  </details><details>
+    <summary><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon ts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z" fill="currentColor" fill-opacity=".09"/><path d="M14 2v5h5M11 10c-3 0 0 3.5-3 3.5 3 0 0 3.5 3 3.5m2-7c3 0 0 3.5 3 3.5-3 0 0 3.5-3 3.5"/></svg><code>preview.ts</code><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 9.5 5.5 5.4 5.5-5.4"/></svg></summary>
+    <p>An example of a TypeScript file. This sample path is illustrative only.</p>
+  </details>
+    </article>
+    <article class="verification">
+      <div class="card-title">
+        <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon verify" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 3.5q2.8-3 5.6 0 4-.4 4.6 3.8 3.9 1.8 1.6 5.8 1 4-3 5.3-1.3 4-6 2.1-4.7 1.9-6-2.1-4-1.3-3-5.3Q.7 9.1 4.6 7.3q.6-4.2 4.6-3.8Z"/><path d="m8.2 12 2.5 2.5 5.2-5.2"/></svg></span>
+        <h3>Verification</h3>
+        <output class="live" aria-live="polite">0 / 3</output>
+      </div>
+      <div class="track live"><div></div></div>
+      <label><input type="checkbox"><span class="box"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>Heading is easy to read</label><label><input type="checkbox"><span class="box"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>File details open and close</label><label><input type="checkbox"><span class="box"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>Layout fits the screen</label>
+    </article>
+  </section><section class="panel" id="sample-B">
+    <h2 class="fallback">Sample B</h2>
+    <article>
+      <div class="card-title">
+        <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10.5h20"/></svg></span>
+        <h3>Affected files</h3>
+        <span class="count">2</span>
+      </div>
+      <details>
+    <summary><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon css" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z" fill="currentColor" fill-opacity=".09"/><path d="M14 2v5h5M11 10l-1 7m4-7-1 7m-4.5-5h7m-7 3h7"/></svg><code>palette.css</code><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 9.5 5.5 5.4 5.5-5.4"/></svg></summary>
+    <p>An example of a stylesheet. This sample path is illustrative only.</p>
+  </details><details>
+    <summary><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon html" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z" fill="currentColor" fill-opacity=".09"/><path d="M14 2v5h5M10 11l-2.5 2.5L10 16m4-5 2.5 2.5L14 16"/></svg><code>swatch.html</code><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 9.5 5.5 5.4 5.5-5.4"/></svg></summary>
+    <p>An example of a markup file. This sample path is illustrative only.</p>
+  </details>
+    </article>
+    <article class="verification">
+      <div class="card-title">
+        <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon verify" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 3.5q2.8-3 5.6 0 4-.4 4.6 3.8 3.9 1.8 1.6 5.8 1 4-3 5.3-1.3 4-6 2.1-4.7 1.9-6-2.1-4-1.3-3-5.3Q.7 9.1 4.6 7.3q.6-4.2 4.6-3.8Z"/><path d="m8.2 12 2.5 2.5 5.2-5.2"/></svg></span>
+        <h3>Verification</h3>
+        <output class="live" aria-live="polite">0 / 2</output>
+      </div>
+      <div class="track live"><div></div></div>
+      <label><input type="checkbox"><span class="box"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>Colors are easy to distinguish</label><label><input type="checkbox"><span class="box"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>Labels are legible</label>
+    </article>
+  </section><section class="panel" id="sample-C">
+    <h2 class="fallback">Sample C</h2>
+    <article>
+      <div class="card-title">
+        <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10.5h20"/></svg></span>
+        <h3>Affected files</h3>
+        <span class="count">3</span>
+      </div>
+      <details>
+    <summary><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon ts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z" fill="currentColor" fill-opacity=".09"/><path d="M14 2v5h5M11 10c-3 0 0 3.5-3 3.5 3 0 0 3.5 3 3.5m2-7c3 0 0 3.5 3 3.5-3 0 0 3.5-3 3.5"/></svg><code>toggle.ts</code><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 9.5 5.5 5.4 5.5-5.4"/></svg></summary>
+    <p>An example of a TypeScript file. This sample path is illustrative only.</p>
+  </details><details>
+    <summary><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon html" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z" fill="currentColor" fill-opacity=".09"/><path d="M14 2v5h5M10 11l-2.5 2.5L10 16m4-5 2.5 2.5L14 16"/></svg><code>button.html</code><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 9.5 5.5 5.4 5.5-5.4"/></svg></summary>
+    <p>An example of a markup file. This sample path is illustrative only.</p>
+  </details><details>
+    <summary><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon css" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z" fill="currentColor" fill-opacity=".09"/><path d="M14 2v5h5M11 10l-1 7m4-7-1 7m-4.5-5h7m-7 3h7"/></svg><code>focus.css</code><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 9.5 5.5 5.4 5.5-5.4"/></svg></summary>
+    <p>An example of a stylesheet. This sample path is illustrative only.</p>
+  </details>
+    </article>
+    <article class="verification">
+      <div class="card-title">
+        <span class="tile"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon verify" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 3.5q2.8-3 5.6 0 4-.4 4.6 3.8 3.9 1.8 1.6 5.8 1 4-3 5.3-1.3 4-6 2.1-4.7 1.9-6-2.1-4-1.3-3-5.3Q.7 9.1 4.6 7.3q.6-4.2 4.6-3.8Z"/><path d="m8.2 12 2.5 2.5 5.2-5.2"/></svg></span>
+        <h3>Verification</h3>
+        <output class="live" aria-live="polite">0 / 2</output>
+      </div>
+      <div class="track live"><div></div></div>
+      <label><input type="checkbox"><span class="box"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>Buttons have clear labels</label><label><input type="checkbox"><span class="box"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>Keyboard focus is visible</label>
+    </article>
+  </section>
+      <footer><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg><span>Sample content only. No phases have been added.</span></footer>
+    </main></body
+  >
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perp Position Planner</title>
+  <style>
+    :root{--bg:#f8fafc;--fg:#111827;--primary:#6366f1;--primary-dk:#4f46e5;--border:#e2e8f0;--card:#ffffff;--alt:#f1f5f9;--alt2:#f9fafb}
+    *{box-sizing:border-box}
+    body{background:var(--bg);color:var(--fg);font-family:system-ui,Arial,sans-serif;margin:0;padding:2rem}
+    h1{font-size:1.4rem;margin:0 0 1.5rem}
+    h2{font-size:1.1rem;margin:0 0 1rem}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:0.75rem;box-shadow:0 1px 3px rgba(0,0,0,0.05);padding:1.25rem;margin-bottom:2rem}
+    label{font-size:0.875rem;font-weight:600;display:block;margin-bottom:0.25rem}
+    textarea,input{width:100%;padding:0.55rem;border:1px solid var(--border);border-radius:0.5rem;font-size:0.875rem;margin-bottom:0.9rem;font-family:monospace;white-space:pre}
+    textarea:focus,input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px rgba(99,102,241,0.2)}
+    button{cursor:pointer;border:none;border-radius:0.5rem;background:var(--primary);color:#fff;font-size:0.875rem;padding:0.6rem 1rem;margin:0.25rem 0.4rem 0;transition:background 0.2s}
+    button:hover{background:var(--primary-dk)}
+    button.danger{background:#ef4444}
+    table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:0.8125rem}
+    th,td{padding:0.5rem;border-bottom:1px solid var(--border);text-align:right}
+    th{text-align:center;background:var(--alt);font-weight:600}
+    tr:nth-child(even){background:var(--alt2)}
+    .summary{display:flex;gap:2rem;flex-wrap:wrap;font-size:0.9rem;margin-top:1rem}
+    .summary div{background:var(--alt);padding:0.5rem 0.75rem;border-radius:0.5rem;border:1px solid var(--border)}
+    .summary span{font-weight:600}
+    .row{display:flex;flex-wrap:wrap;gap:1.5rem}
+    .row>.card{flex:1 1 350px}
+    textarea#csvLines{min-height:220px}
+  </style>
+</head>
+<body>
+  <h1>Perp Position Planner</h1>
+
+  <div class="row">
+    <!-- CSV Input Card -->
+    <div class="card" id="add-card">
+      <h2>Add Positions (CSV)</h2>
+      <label>Asset Symbol (applies to all)<input id="symbol" value="Asset"></label>
+      <label>CSV Lines (price, collateral, leverage)
+        <textarea id="csvLines" spellcheck="false">entry price, collateral, leverage
+147.25 , 100 , 100
+146.25 , 100 , 2
+145    , 100 , 2</textarea>
+      </label>
+      <div style="display:flex;gap:1rem">
+        <label style="flex:1">Up-front Fee % notional<input id="feeRate" type="number" step="0.0001" value="0.0008"></label>
+        <label style="flex:1">Maint. Const k<input id="mmConst" type="number" step="0.0001" value="0.9"></label>
+      </div>
+      <button onclick="applyCSVFromAdd()">Add / Update Ledger</button>
+      <button class="danger" onclick="resetAll()">Reset Table</button>
+    </div>
+
+    <!-- Mirror CSV Card -->
+    <div class="card" id="bulk-card">
+      <h2>Ledger ↔ CSV Mirror</h2>
+      <textarea id="csvMirror" readonly></textarea>
+      <small>Mirror updates automatically with ledger changes.</small>
+    </div>
+  </div>
+
+  <!-- Ledger -->
+  <div class="card" id="ledger-card">
+    <h2>Ledger</h2>
+    <table id="ledger"><thead><tr><th>#</th><th>Qty</th><th>Entry Px</th><th>Notional</th><th>Net Collat.</th><th>Cum Notional</th><th>Cum Coll.</th><th>Eff Lvg</th><th>Avg Entry</th><th>Liq Px</th></tr></thead><tbody></tbody></table>
+    <p id="hint" style="text-align:center">📋 No positions yet.</p>
+    <div class="summary" id="totals" style="display:none">
+      <div>Total Collateral: <span id="totColl">0</span></div>
+      <div>Position Size: <span id="totQty">0</span> <span id="sym"></span> / <span id="totNotional">$0</span></div>
+      <div>Effective Leverage: <span id="totLev">0</span>×</div>
+      <div>Current Liq Px: <span id="totLiq">0</span></div>
+    </div>
+  </div>
+
+<script>
+  const pos=[];
+  const Q=s=>document.querySelector(s);
+  const val=id=>document.getElementById(id).value;
+
+  function parseCSV(text){
+    return text.trim().split(/\n+/).filter(l=>l.replace(/,/g,'').trim()).map(line=>{
+      if(line.toLowerCase().includes('price')) return null; // header
+      const [p,c,l]=line.split(/\s*,\s*/).map(Number);
+      return (p&&c&&l)?{price:p,collateral:c,leverage:l}:null;
+    }).filter(Boolean);
+  }
+
+  function applyCSVFromAdd(){
+    const rows=parseCSV(val('csvLines'));
+    if(!rows.length) return alert('No valid CSV rows found.');
+    resetAll(false);
+    rows.forEach(r=>addPosition(r));
+  }
+
+  // Core add function
+  function addPosition(obj){
+    const {price,collateral: C,leverage: L}=obj;
+    const f=parseFloat(val('feeRate'))||0,
+          symbol=val('symbol')||'Asset',
+          k=parseFloat(val('mmConst'))||0.9;
+    const netColl=C/(1+L*f);
+    const notional=netColl*L;
+    const qty=notional/price;
+    pos.push({price,collateral:C,leverage:L,netColl,notional,qty,symbol});
+    render(k,false);
+  }
+
+  function csvFromPos(){
+    const header='price,collateral,leverage';
+    const lines=pos.map(p=>[p.price,p.collateral,p.leverage].join(','));
+    return header+'\n'+lines.join('\n');
+  }
+
+  function resetAll(redraw=true){pos.length=0;if(redraw) render();}
+
+  function syncMirror(){Q('#csvMirror').value=csvFromPos();}
+
+  function render(k=parseFloat(val('mmConst'))||0.9,sync=true){
+    const tbody=Q('#ledger tbody');tbody.innerHTML='';
+    const hint=Q('#hint'), totals=Q('#totals');
+    if(pos.length===0){hint.style.display='block';totals.style.display='none';if(sync) syncMirror();return;}
+    hint.style.display='none';
+    let cumNot=0,cumColl=0,totQty=0,avg=0,liq=0,sym='';
+    pos.forEach((p,i)=>{
+      cumNot+=p.notional;cumColl+=p.netColl;totQty+=p.qty;sym=p.symbol;
+      avg=(avg*(totQty-p.qty)+p.price*p.qty)/totQty;
+      const lev=cumNot/cumColl;
+      liq=avg*(1-(k/lev));
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${i+1}</td><td>${p.qty.toFixed(4)}</td><td>${p.price.toFixed(2)}</td><td>$${p.notional.toFixed(2)}</td><td>${p.netColl.toFixed(2)}</td><td>$${cumNot.toFixed(2)}</td><td>${cumColl.toFixed(2)}</td><td>${lev.toFixed(1)}×</td><td>${avg.toFixed(2)}</td><td>${liq.toFixed(2)}</td>`;
+      tbody.appendChild(tr);
+    });
+    totals.style.display='flex';
+    Q('#totColl').textContent=cumColl.toFixed(2)+' USDC';
+    Q('#totQty').textContent=totQty.toFixed(4);
+    Q('#sym').textContent=sym;
+    Q('#totNotional').textContent='$'+cumNot.toFixed(2);
+    Q('#totLev').textContent=(cumNot/cumColl).toFixed(1);
+    Q('#totLiq').textContent=liq.toFixed(2);
+    if(sync) syncMirror();
+  }
+
+  // Auto-load the prefilled rows on first render
+  applyCSVFromAdd();
+</script>
+</body>
+</html>

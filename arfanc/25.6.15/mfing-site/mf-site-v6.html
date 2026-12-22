@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Better Motherfucking Website</title>
+        
+        <!-- 1. Define import map before any modules -->
+        <script type="importmap">
+            {
+                "imports": {
+                    "react": "https://esm.sh/react@19",
+                    "react-dom/client": "https://esm.sh/react-dom@19/client"
+                }
+            }
+        </script>
+
+        <!-- 2. Shim to make bare imports work -->
+        <script src="https://unpkg.com/es-module-shims@1.8.1/dist/es-module-shims.js"></script>
+
+        <!-- 3. Babel standalone for in-browser JSX + ESM compilation -->
+        <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+        <script src="https://cdn.twind.style" crossorigin></script>
+    </head>
+    <body>
+        <div id="root"></div>
+
+        <script type="text/babel" data-type="module" data-presets="react">
+            import React, { useState, useEffect } from "react";
+            import ReactDOM from "react-dom/client";
+
+            // Twind class definitions
+            const twClasses = {
+                body: "bg-gray-50 text-gray-800 font-serif leading-relaxed m-0 p-0",
+                container: "max-w-2xl mx-auto px-6 py-8",
+                mainTitle: "text-4xl font-bold text-gray-900 mb-2 leading-tight",
+                titleEmphasis: "italic text-blue-600",
+                subtitle: "text-lg text-gray-600 mb-8",
+                sectionTitle: "text-2xl font-semibold text-gray-900 mb-4 mt-8",
+                subsectionTitle: "text-xl font-semibold text-gray-900 mb-4",
+                largeText: "text-lg leading-7 mb-6",
+                regularText: "mb-4 text-lg leading-7",
+                link: "text-blue-600 hover:text-blue-800 underline transition-colors",
+                featureList: "list-disc list-inside mb-6 space-y-2 text-lg leading-7",
+                listItem: "",
+                code: "bg-gray-200 px-2 py-1 rounded font-mono text-sm",
+                quote: "border-l-4 border-blue-500 pl-6 py-4 mb-6 bg-blue-50 italic text-lg",
+                quoteAuthor: "text-sm text-gray-600 not-italic",
+                divider: "border-gray-300 my-8",
+                reactSection: "mt-8 p-6 bg-blue-50 border border-blue-200 rounded-lg",
+                reactContainer: "space-y-4",
+                reactMessage: "text-lg text-green-600 font-semibold",
+                buttonContainer: "flex items-center space-x-4 flex-wrap",
+                btn: "px-4 py-2 rounded font-medium transition-colors cursor-pointer border-none",
+                btnPrimary: "bg-blue-500 hover:bg-blue-600 text-white",
+                btnSecondary: "bg-gray-500 hover:bg-gray-600 text-white",
+                helpText: "text-sm text-gray-600"
+            };
+
+            // Custom styled components using Twind classes
+            const StyledDiv = ({ styleKey, children, ...props }) => (
+                <div className={twClasses[styleKey]} {...props}>{children}</div>
+            );
+
+            const StyledH1 = () => (
+                <h1 className={twClasses.mainTitle}>
+                    This is <em className={twClasses.titleEmphasis}>still</em> an amazing website.
+                </h1>
+            );
+
+            const StyledH2 = ({ children, styleKey = 'sectionTitle' }) => (
+                <h2 className={twClasses[styleKey]}>{children}</h2>
+            );
+
+            const StyledH3 = ({ children }) => (
+                <h3 className={twClasses.subsectionTitle}>{children}</h3>
+            );
+
+            const StyledP = ({ children, styleKey = 'regularText' }) => (
+                <p className={twClasses[styleKey]}>{children}</p>
+            );
+
+            const StyledA = ({ href, children }) => (
+                <a href={href} className={twClasses.link}>{children}</a>
+            );
+
+            const StyledCode = ({ children }) => (
+                <code className={twClasses.code}>{children}</code>
+            );
+
+            const StyledUL = ({ children }) => (
+                <ul className={twClasses.featureList}>{children}</ul>
+            );
+
+            const StyledLI = ({ children }) => (
+                <li className={twClasses.listItem}>{children}</li>
+            );
+
+            const StyledBlockquote = ({ children }) => (
+                <blockquote className={twClasses.quote}>{children}</blockquote>
+            );
+
+            const StyledHR = () => (
+                <hr className={twClasses.divider} />
+            );
+
+            // React Test Component
+            function ReactTest() {
+                const [count, setCount] = useState(0);
+                const [message, setMessage] = useState("React is working! 🎉");
+
+                return (
+                    <div className={twClasses.reactContainer}>
+                        <p className={twClasses.reactMessage}>{message}</p>
+                        <div className={twClasses.buttonContainer}>
+                            <button
+                                onClick={() => setCount(count + 1)}
+                                className={`${twClasses.btn} ${twClasses.btnPrimary}`}
+                            >
+                                Click me! ({count})
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setCount(0);
+                                    setMessage("Counter reset! React is definitely working! ✨");
+                                }}
+                                className={`${twClasses.btn} ${twClasses.btnSecondary}`}
+                            >
+                                Reset
+                            </button>
+                        </div>
+                        <p className={twClasses.helpText}>
+                            If you can see this component and the buttons work, React is successfully loaded!
+                        </p>
+                    </div>
+                );
+            }
+
+            // Main App Component
+            function App() {
+                useEffect(() => {
+                    // Apply body classes using Twind
+                    document.body.className = twClasses.body;
+                }, []);
+
+                return (
+                    <StyledDiv styleKey="container">
+                        <header>
+                            <StyledH1 />
+                            <aside className={twClasses.subtitle}>
+                                And it's much more perfect than the last guy's.
+                            </aside>
+                        </header>
+                        
+                        <StyledH2>
+                            Seriously, it takes minimal effort to improve this content.
+                        </StyledH2>
+                        
+                        <StyledP>
+                            <strong>7 declarations.</strong>
+                        </StyledP>
+                        
+                        <StyledP styleKey="largeText">
+                            That's how much CSS it took to turn that{' '}
+                            <StyledA href="http://motherwebsite.com/">grotesque pile of content</StyledA>
+                            {' '}into this easy-to-read masterpiece. It's so very simple and it{' '}
+                            <em>still</em> has all the glory of the original perfect website:
+                        </StyledP>
+                        
+                        <StyledUL>
+                            <StyledLI>It's <em>still</em> lightweight and loads fast</StyledLI>
+                            <StyledLI><em>Still</em> fits on all your small screens</StyledLI>
+                            <StyledLI><em>Still</em> looks the same in all your different browsers</StyledLI>
+                            <StyledLI>The website's <em>still</em> accessible to every user that visits your site</StyledLI>
+                            <StyledLI>It's <em>still</em> legible and gets your point across</StyledLI>
+                        </StyledUL>
+                        
+                        <StyledH3>And guess what, friend:</StyledH3>
+                        <StyledP styleKey="largeText">
+                            You never knew it, but it's easy to improve readability on your site. Here's how.
+                        </StyledP>
+                        
+                        <StyledH2>Let it breathe</StyledH2>
+                        <StyledP>
+                            Look at lines 1 and 2 of some poorly designed website you're building.
+                            Assuming they're not married they probably shouldn't be humping. The
+                            defaults are trash -- pick a minimum{' '}
+                            <StyledCode>line-height: 1.4</StyledCode>{' '}
+                            for body copy. Headings should be tighter. If you can't see that...you might disagree.
+                        </StyledP>
+                        <StyledP styleKey="largeText">
+                            If your text hits the side of the browser, please reconsider.
+                            You ever see a book like that? Yes? What a poorly designed book.
+                        </StyledP>
+                        
+                        <StyledH2>A little less contrast</StyledH2>
+                        <StyledP styleKey="largeText">
+                            Black on white? How often do you see that kind of contrast in real life?
+                            Tone it down a bit, friend. I would've even made this site's background a nice{' '}
+                            <StyledCode>#EEEEEE</StyledCode>{' '}
+                            if I wasn't so focused on keeping declarations to a lean 7 lines.
+                        </StyledP>
+                        
+                        <StyledH2>Size Matters</StyledH2>
+                        <StyledP styleKey="largeText">
+                            I know your partner says otherwise, but it's true. Bump that body copy to render
+                            close to 16px or more. Smaller type works well for print, not the screen.
+                        </StyledP>
+                        
+                        <StyledH2>Line-width, friend</StyledH2>
+                        <StyledP styleKey="largeText">
+                            Looking at an LCD screen is strainful enough. Don't make me read a line of text
+                            that's 200 characters long. Keep it to a nice 60-80 and users might actually
+                            read more than one sentence of your content.
+                        </StyledP>
+                        
+                        <StyledH3>
+                            Yes, this is <em>also</em> a bit of satire, my friend
+                        </StyledH3>
+                        <StyledP styleKey="largeText">
+                            I love what the creator of{' '}
+                            <StyledA href="http://motherwebsite.com/">this site's inspiration</StyledA>
+                            {' '}did. What I'm saying is that it's so, so simple to make sites easier to read.
+                            Websites are often designed poorly by default, they are functional, high-performing,
+                            and accessible, but they're also very unattractive. You and all the other web
+                            designers out there need to make them better.
+                        </StyledP>
+                        
+                        <StyledBlockquote>
+                            "You're uninformed if you use default browser styles."
+                            <br />
+                            <span className={twClasses.quoteAuthor}>- Eleanor Roosevelt</span>
+                        </StyledBlockquote>
+                        
+                        <StyledHR />
+                        
+                        <StyledH2>Epilogue</StyledH2>
+                        <StyledP>
+                            Inspired by the geniuses behind{' '}
+                            <StyledA href="http://motherwebsite.com/">motherfuckingwebsite.com</StyledA>
+                            {' '}and <StyledA href="http://txti.es">txti</StyledA>.
+                        </StyledP>
+                        <StyledP styleKey="largeText">
+                            This page&mdash;that isn't a total eyesore&mdash;was created by{' '}
+                            <StyledA href="https://twitter.com/drew_mc">me</StyledA>
+                            {' '}with help from{' '}
+                            <StyledA href="https://twitter.com/gabehammersmith">him</StyledA>.
+                        </StyledP>
+                        
+                        {/* React Test Component */}
+                        <div className={twClasses.reactSection}>
+                            <h3 className={twClasses.subsectionTitle}>React Test Component</h3>
+                            <ReactTest />
+                        </div>
+                    </StyledDiv>
+                );
+            }
+
+            // Render the app
+            const root = ReactDOM.createRoot(document.getElementById("root"));
+            root.render(<App />);
+        </script>
+    </body>
+</html>

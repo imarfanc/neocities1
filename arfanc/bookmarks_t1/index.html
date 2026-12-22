@@ -1,0 +1,447 @@
+<html>
+    <head>
+        <base href="https://arfanc.neocities.org/bookmarks_t1/" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Enhanced Multi-View Bookmark Gallery</title>
+        <link
+            rel="icon"
+            type="image/png"
+            href="https://arfanc.neocities.org/assets/black_box 0_1.png"
+            sizes="32x32"
+        />
+        <link
+            href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+            rel="stylesheet"
+        />
+        <script
+            src="https://cdn.jsdelivr.net/npm/alpinejs@3.12.0/dist/cdn.min.js"
+            defer
+        ></script>
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+            rel="stylesheet"
+        />
+        <style>
+            /* Add CSS variables for themes */
+            :root {
+                --bg-color: #f0f0f0;
+                --text-color: #000;
+                --button-bg: #fff;
+                --button-text: #000;
+                --button-border: #000;
+                --card-bg: #fff;
+                --card-border: #000;
+                --sidebar-bg: #f0f0f0;
+                --sidebar-border: #000;
+            }
+
+            [data-theme="dark"] {
+                --bg-color: #1a1a1a;
+                --text-color: #fff;
+                --button-bg: #333;
+                --button-text: #fff;
+                --button-border: #fff;
+                --card-bg: #2a2a2a;
+                --card-border: #fff;
+                --sidebar-bg: #2a2a2a;
+                --sidebar-border: #fff;
+            }
+
+            [data-theme="retro"] {
+                --bg-color: #fdf6e3;
+                --text-color: #586e75;
+                --button-bg: #eee8d5;
+                --button-text: #586e75;
+                --button-border: #93a1a1;
+                --card-bg: #eee8d5;
+                --card-border: #93a1a1;
+                --sidebar-bg: #eee8d5;
+                --sidebar-border: #93a1a1;
+                font-family: "Courier New", monospace;
+            }
+
+            body {
+                font-family: "Courier New", monospace;
+                background-color: var(--bg-color);
+                color: var(--text-color);
+            }
+
+            .filter-button,
+            .view-switcher-button {
+                transition: all 0.2s ease;
+                border: 1px solid var(--button-border);
+                padding: 4px 8px;
+                font-weight: 600;
+                text-transform: uppercase;
+                background-color: var(--button-bg);
+                color: var(--button-text);
+            }
+
+            .filter-button:hover,
+            .view-switcher-button:hover {
+                background-color: var(--button-text);
+                color: var(--button-bg);
+            }
+
+            .bookmark-card {
+                border: 0px solid var(--card-border);
+                background-color: var(--card-bg);
+                transition: all 0.2s ease;
+            }
+
+            .filter-sidebar {
+                background-color: var(--sidebar-bg);
+                border-right: 1px solid var(--sidebar-border);
+            }
+        </style>
+    </head>
+    <body
+        class="p-4 md:p-8"
+        x-data="{
+        view: localStorage.getItem('view') || 'gallery',
+        bookmarks: [],
+        sections: [],
+        categories: [],
+        selectedSection: localStorage.getItem('selectedSection') || 'All',
+        selectedCategory: localStorage.getItem('selectedCategory') || 'All',
+        sidebarOpen: false,
+        theme: localStorage.getItem('theme') || 'light',
+        toggleTheme() {
+            const themes = ['light', 'dark', 'retro'];
+            const currentIndex = themes.indexOf(this.theme);
+            this.theme = themes[(currentIndex + 1) % themes.length];
+            localStorage.setItem('theme', this.theme);
+        },
+        async init() {
+            try {
+                const response = await fetch('bookmarks.csv');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const csv = await response.text();
+                const rows = csv.split('\n').slice(1);
+                this.bookmarks = rows.map(row => {
+                    const [title, section, category, color, url, description, image_url] = row.split(',');
+                    return { title, section, category, color, url, description, image_url };
+                });
+                this.sections = ['All', ...new Set(this.bookmarks.map(b => b.section))].sort();
+                this.categories = ['All', ...new Set(this.bookmarks.map(b => b.category))].sort();
+            } catch (error) {
+                console.error('Failed to fetch bookmarks:', error);
+                alert('Sorry, we encountered an error loading your bookmarks. Please try again later.');
+            }
+        },
+        filteredBookmarks() {
+            return this.bookmarks.filter(b =>
+                (this.selectedSection === 'All' || b.section === this.selectedSection) &&
+                (this.selectedCategory === 'All' || b.category === this.selectedCategory)
+            );
+        },
+        setView(newView) {
+            this.view = newView;
+            localStorage.setItem('view', newView);
+        },
+        setSection(section) {
+            this.selectedSection = section;
+            localStorage.setItem('selectedSection', section);
+        },
+        setCategory(category) {
+            this.selectedCategory = category;
+            localStorage.setItem('selectedCategory', category);
+        },
+        toggleSidebar() {
+            this.sidebarOpen = !this.sidebarOpen;
+        }
+    }"
+        x-init="init()"
+        :data-theme="theme"
+    >
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row">
+            <!-- Add theme toggle button -->
+            <button
+                @click="toggleTheme"
+                class="fixed top-4 right-4 z-50 bg-blue-500 text-white p-2 rounded-full shadow-lg"
+            >
+                <i
+                    class="fas"
+                    :class="{
+                'fa-sun': theme === 'light',
+                'fa-moon': theme === 'dark',
+                'fa-clock': theme === 'retro'
+            }"
+                ></i>
+            </button>
+
+            <!-- Mobile Sidebar Toggle -->
+            <button
+                @click="toggleSidebar"
+                class="md:hidden fixed top-4 left-4 z-50 bg-blue-500 text-white p-2 rounded-full shadow-lg"
+            >
+                <i
+                    class="fas"
+                    :class="sidebarOpen ? 'fa-times' : 'fa-filter'"
+                ></i>
+            </button>
+
+            <!-- Enhanced Filter Sidebar -->
+            <div
+                :class="{'open': sidebarOpen}"
+                class="filter-sidebar fixed md:static top-0 left-0 h-full md:h-auto bg-white md:bg-transparent z-40 w-64 p-6 md:pr-8 overflow-y-auto"
+            >
+                <h2 class="text-2xl font-bold mb-6 text-black">Filters</h2>
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold mb-4 text-black">
+                        Sections
+                    </h3>
+                    <div class="space-y-2">
+                        <template x-for="section in sections" :key="section">
+                            <button
+                                @click="setSection(section)"
+                                :class="{'bg-black text-white': selectedSection === section, 'bg-white text-black': selectedSection !== section}"
+                                class="filter-button w-full mb-2"
+                                x-text="section"
+                            ></button>
+                        </template>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4 text-black">
+                        Categories
+                    </h3>
+                    <div class="space-y-2">
+                        <template
+                            x-for="category in categories"
+                            :key="category"
+                        >
+                            <button
+                                @click="setCategory(category)"
+                                :class="{'bg-black text-white': selectedCategory === category, 'bg-white text-black': selectedCategory !== category}"
+                                class="filter-button w-full mb-2"
+                                x-text="category"
+                            ></button>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="flex-1 mt-16 md:mt-0 p-4">
+                <h1 class="text-4xl font-bold mb-8 text-center text-black">
+                    Multi-View Bookmark Gallery
+                </h1>
+
+                <!-- Enhanced View Switcher -->
+                <div class="mb-8 flex justify-center space-x-4">
+                    <button
+                        @click="setView('gallery')"
+                        :class="{'bg-black text-white': view === 'gallery', 'bg-white text-black': view !== 'gallery'}"
+                        class="view-switcher-button flex items-center justify-center"
+                    >
+                        <i class="fas fa-th-large mr-2"></i>Gallery
+                    </button>
+                    <button
+                        @click="setView('compact')"
+                        :class="{'bg-black text-white': view === 'compact', 'bg-white text-black': view !== 'compact'}"
+                        class="view-switcher-button flex items-center justify-center"
+                    >
+                        <i class="fas fa-th mr-2"></i>Compact
+                    </button>
+                    <button
+                        @click="setView('table')"
+                        :class="{'bg-black text-white': view === 'table', 'bg-white text-black': view !== 'table'}"
+                        class="view-switcher-button flex items-center justify-center"
+                    >
+                        <i class="fas fa-table mr-2"></i>Table
+                    </button>
+                    <button
+                        @click="setView('list')"
+                        :class="{'bg-black text-white': view === 'list', 'bg-white text-black': view !== 'list'}"
+                        class="view-switcher-button flex items-center justify-center"
+                    >
+                        <i class="fas fa-list mr-2"></i>List
+                    </button>
+                </div>
+
+                <!-- Enhanced Gallery View -->
+                <div
+                    x-show="view === 'gallery'"
+                    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+                >
+                    <template
+                        x-for="bookmark in filteredBookmarks()"
+                        :key="bookmark.title"
+                    >
+                        <div
+                            class="bookmark-card rounded-lg shadow-md overflow-hidden"
+                            :style="`border-top: 4px solid ${bookmark.color};`"
+                        >
+                            <img
+                                :src="bookmark.image_url"
+                                :alt="bookmark.title + ' logo'"
+                                class="w-full h-48 object-cover"
+                                width="400"
+                                height="300"
+                            />
+                            <div class="p-4">
+                                <h2
+                                    class="text-xl font-semibold mb-2"
+                                    x-text="bookmark.title"
+                                ></h2>
+                                <p class="text-sm text-gray-500 mb-2">
+                                    <span x-text="bookmark.section"></span> /
+                                    <span x-text="bookmark.category"></span>
+                                </p>
+                                <p
+                                    class="text-gray-600"
+                                    x-text="bookmark.description"
+                                ></p>
+                                <a
+                                    :href="bookmark.url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="mt-4 inline-block text-blue-500 hover:underline"
+                                    >Visit Site</a
+                                >
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Enhanced Compact View -->
+                <div
+                    x-show="view === 'compact'"
+                    class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"
+                >
+                    <template
+                        x-for="bookmark in filteredBookmarks()"
+                        :key="bookmark.title"
+                    >
+                        <a
+                            :href="bookmark.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="bookmark-card rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-300"
+                            :style="`border-top: 2px solid ${bookmark.color};`"
+                        >
+                            <img
+                                :src="bookmark.image_url"
+                                :alt="bookmark.title + ' logo'"
+                                class="w-full h-24 object-cover"
+                                width="200"
+                                height="150"
+                            />
+                            <div class="p-2">
+                                <h2
+                                    class="text-sm font-semibold text-center"
+                                    x-text="bookmark.title"
+                                ></h2>
+                            </div>
+                        </a>
+                    </template>
+                </div>
+
+                <!-- Enhanced Table View -->
+                <div
+                    x-show="view === 'table'"
+                    class="bg-white rounded-lg shadow-md overflow-hidden"
+                >
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="px-4 py-2 text-left">Title</th>
+                                <th class="px-4 py-2 text-left">Section</th>
+                                <th class="px-4 py-2 text-left">Category</th>
+                                <th class="px-4 py-2 text-left">Description</th>
+                                <th class="px-4 py-2 text-left">URL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template
+                                x-for="bookmark in filteredBookmarks()"
+                                :key="bookmark.title"
+                            >
+                                <tr
+                                    class="border-t hover:bg-gray-50 transition-colors duration-200"
+                                    :style="`border-left: 4px solid ${bookmark.color};`"
+                                >
+                                    <td
+                                        class="px-4 py-2 font-semibold"
+                                        x-text="bookmark.title"
+                                    ></td>
+                                    <td
+                                        class="px-4 py-2"
+                                        x-text="bookmark.section"
+                                    ></td>
+                                    <td
+                                        class="px-4 py-2"
+                                        x-text="bookmark.category"
+                                    ></td>
+                                    <td
+                                        class="px-4 py-2"
+                                        x-text="bookmark.description"
+                                    ></td>
+                                    <td class="px-4 py-2">
+                                        <a
+                                            :href="bookmark.url"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="text-blue-500 hover:underline"
+                                            x-text="bookmark.url"
+                                        ></a>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Enhanced List View -->
+                <div x-show="view === 'list'" class="space-y-4">
+                    <template
+                        x-for="bookmark in filteredBookmarks()"
+                        :key="bookmark.title"
+                    >
+                        <div
+                            class="bookmark-card rounded-lg shadow-md p-4 flex items-center space-x-4"
+                            :style="`border-left: 4px solid ${bookmark.color}; background-color: ${bookmark.color}15;`"
+                        >
+                            <img
+                                :src="bookmark.image_url"
+                                :alt="bookmark.title + ' logo'"
+                                class="w-16 h-16 object-cover rounded-full"
+                                width="100"
+                                height="100"
+                            />
+                            <div class="flex-grow">
+                                <h2
+                                    class="text-xl font-semibold"
+                                    x-text="bookmark.title"
+                                ></h2>
+                                <p class="text-sm text-gray-500">
+                                    <span x-text="bookmark.section"></span> /
+                                    <span x-text="bookmark.category"></span>
+                                </p>
+                                <p
+                                    class="text-gray-600"
+                                    x-text="bookmark.description"
+                                ></p>
+                            </div>
+                            <a
+                                :href="bookmark.url"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-blue-500 hover:underline"
+                                >Visit</a
+                            >
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Additional JavaScript can be added here if needed
+        </script>
+    </body>
+</html>

@@ -1,0 +1,104 @@
+type,item,need,unit,have,order
+,,,,,
+,#kitchen_refrigerator,,,,
+w,lettuce 🥬,3,bags,,3
+w,toamtoes 🍅,12,count,,12
+s,onions 🧅,12,count,,12
+s,ham 🍖,1,count,,1
+s,cheese (shredded) Mozzarella,1,boxes,,1
+,,,,,
+,#kitchen_dry_1,,,,
+s,buns 🍔,12,count,,12
+w,texas toast 🍞,6,loafs,,6
+s,croissants 🥐,2,boxes,,2
+s,english muffins,2,count,,2
+,,,,,
+,#kitchen_dry_2,,,,
+s,Cinnamon Rolls 🧁,8,count,,8
+s,muffins 🧁 chocolate Chip,6,count,,6
+s,muffins 🧁 blueberry,6,count,,6
+s,muffins 🧁 banan Nut,6,count,,6
+,,,,,
+,#kitchen_dry_3,,,,
+s,gravy Mix,5,boxes,,5
+s,Oil (35 lbs.),3,containers,,3
+,,,,,
+,#by_side_door,,,,
+s,Mayo,2,bottles,,2
+s,Ketchup,6,bottles,,6
+s,Mustard,2,bottles,,2
+s,Cooking spray,6,bottles,,6
+w,pickles 🥒,10,jars,,10
+s,tortillas 🫔,16,count,,16
+,,,,,
+,#silver_freezer,,,,
+w,patties 🍔,10,boxes,,10
+w,tator tots 🥔,12,bags,,12
+w,phili cheese steak 🥩,6,sleeves,,6
+w,Burritos (steak & cheese),24,burritos,,24
+s,Onion rings 🪐,3,boxes,,3
+s,Corn Dogs 🌭,3,boxes,,3
+,,,,,
+,#office_freezer_1,,,,
+s,cheese sticks,4,bags,,4
+s,hoagies 🥖,12,count,,12
+s,waffle fries 🍟,2,bags,,2
+w,pepper & onion blend,2,bags,,2
+w,chopped green peppers,2,bags,,2
+,,,,,
+,#office_freezer_2,,,,
+s,ham,1,packet,,1
+s,egg Rolls,8,boxes,,8
+s,Bacon (cooked) 🥓,6,packages,,6
+s,Bacon (uncooked) 🥓,6,packages,,6
+s,pepperoni,4,pouches,,4
+,,,,,
+,#office_other,,,,
+s,t-shirt bags (small),1,box,,1
+s,t-shirt bags (large),1,box,,1
+s,trash bags (small) blue 33,1,box,,1
+s,trash bags (large) green 50,1,box,,1
+s,fountain cups (32oz),1,box,,1
+s,fountain lids (small),1,box,,1
+s,fountain lids (large),1,box,,1
+s,Paper Towels,,box,,1
+s,foil Sheets (12 x 10.75),,box,,1
+s,basket liner,,box,,1
+s,film service (12"),,box,,1
+s,film service (18"),,box,,1
+s,mop heads,1,box,,1
+s,toilet paper,,,,1
+s,to-go Boxes (large),2,box,,2
+s,to-go Boxes (small),1,box,,1
+,,,,,
+,#back_door,,,,
+s,fountain cups (20oz),1,box,,1
+s,coffee cups (12oz),1,sleeve,,1
+s,coffee cups (16oz),1,sleeve,,1
+s,coffee cup lids,1,box,,1
+,,,,,
+,#cold_vault,,,,
+w,eggs 🥚,10,pouches,,10
+s,Bacon (cooked) 🥓,6,pouches,,6
+s,Bacon (uncooked) 🥓,6,pouches,,6
+s,Shredded Cheese 🧀,3,pouches,,3
+s,Sliced Cheese 🧀,7,pouches,,7
+,,,,,
+,#walk_in_freezer,,,,
+o,test,,,,1
+o,test,,,,0
+,,,,,
+,#all_other,,,,
+s,Burger Seasoning 🫙,,,,1
+s,creamer (coffee) 🫙,,,,1
+s,sugar (coffee) 🫙,,,,1
+s,sugar (sweet tea) 🔵,,,,1
+s,fabulouso,,,,1
+o,dish Soap,,,,1
+,,,,,
+,#not in the Order Template,,,,
+w,Water (gallon),8,gallons,,8
+w,Milk (gallon),6,gallons,,6
+w,Chock Milk (pint),12,bottles,,12
+w,ibc_ Cream Soda,8,bottles,,8
+w,ibc_ Root Beer,8,bottles,,8

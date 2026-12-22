@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>CSV File Viewer</title>
+    <link
+      rel="icon"
+      href="https://external-content.duckduckgo.com/ip3/www.sloww.co.ico"
+      type="image/x-icon"
+    />
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0/css/bootstrap.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Theme Variables */
+      :root {
+        --bg-color: #ffffff;
+        --text-color: #000000;
+        --accent-color: #000000;
+      }
+
+      /* Themes */
+      .theme-light {
+        --bg-color: #ffffff;
+        --text-color: #000000;
+        --accent-color: #000000;
+      }
+
+      .theme-dark {
+        --bg-color: #000000;
+        --text-color: #ffffff;
+        --accent-color: #ffffff;
+      }
+
+      /* NEW: Additional Dark Themes */
+      .theme-dark-midnight {
+        --bg-color: #1b1b1b;
+        --text-color: #ffffff;
+        --accent-color: #c0392b; /* deep red accent */
+      }
+
+      .theme-dark-royalblue {
+        --bg-color: #1f2235;
+        --text-color: #ffffff;
+        --accent-color: #3498db; /* royal blue accent */
+      }
+
+      .theme-summer {
+        --bg-color: #fffae3;
+        --text-color: #ff5733;
+        --accent-color: #ffbd69;
+      }
+
+      .theme-winter {
+        --bg-color: #e0f7fa;
+        --text-color: #004d40;
+        --accent-color: #006064;
+      }
+
+      .theme-autumn {
+        --bg-color: #fff3e0;
+        --text-color: #bf360c;
+        --accent-color: #e64a19;
+      }
+
+      .theme-spring {
+        --bg-color: #f1f8e9;
+        --text-color: #33691e;
+        --accent-color: #558b2f;
+      }
+
+      /* Apply theme variables to styles */
+      body {
+        padding: 0;
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        font-family: 'Oswald', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+      }
+
+      #sidebarContainer,
+      #controlsContainer {
+        width: 300px;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        padding: 20px;
+        overflow-y: auto;
+        border-right: 5px solid var(--accent-color);
+        box-sizing: border-box;
+      }
+
+      #controlsContainer {
+        border-left: 5px solid var(--accent-color);
+      }
+
+      #mainContentContainer {
+        flex-grow: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+      }
+
+      h2,
+      h4 {
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+
+      p {
+        font-size: 1.2em;
+        margin-bottom: 10px;
+      }
+
+      #csvDropArea {
+        border: 5px solid var(--accent-color);
+        border-radius: 0;
+        padding: 30px;
+        text-align: center;
+        color: var(--text-color);
+        margin-bottom: 20px;
+        background-color: var(--bg-color);
+        font-size: 1.2em;
+      }
+
+      #csvDropArea.hover {
+        background-color: #e2e6ea;
+      }
+
+      .form-group label {
+        font-size: 1.2em;
+        font-weight: 700;
+      }
+
+      .form-control {
+        border: 3px solid var(--accent-color);
+        border-radius: 0;
+        font-size: 1.2em;
+        padding: 6px;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+      }
+
+      .week-input-container {
+        position: relative;
+        max-width: 200px;
+      }
+
+      #weekNumberInput {
+        padding-right: 60px; /* Make room for arrows */
+      }
+
+      .custom-arrows {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .custom-arrows button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .custom-arrows button svg {
+        width: 20px;
+        height: 20px;
+        fill: var(--accent-color);
+      }
+
+      .custom-arrows button:hover svg {
+        fill: var(--text-color);
+      }
+
+      .btn {
+        border: 3px solid var(--accent-color);
+        border-radius: 0;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        font-weight: 700;
+        font-size: 1.2em;
+        padding: 15px 20px;
+        width: 100%;
+        margin-bottom: 10px;
+      }
+
+      .btn:hover {
+        background-color: var(--accent-color);
+        color: var(--bg-color);
+      }
+
+      #columnsSelectorArea h4 {
+        font-weight: 700;
+        margin-bottom: 15px;
+      }
+
+      .form-check-label {
+        font-size: 1.1em;
+        margin-left: 5px;
+      }
+
+      .table {
+        border: 3px solid var(--accent-color);
+        border-radius: 0;
+      }
+
+      .table th,
+      .table td {
+        border: 2px solid var(--accent-color);
+        padding: 15px;
+      }
+
+      .table thead th {
+        background-color: #f1f1f1;
+        font-weight: 700;
+      }
+
+      /* Additional Styles for New Elements */
+      #emailTitleContainer {
+        margin-top: 20px;
+      }
+
+      #emailTitleInput {
+        width: 100%;
+        padding: 10px;
+        font-size: 1.1em;
+        border: 3px solid var(--accent-color);
+        border-radius: 0;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+      }
+
+      /* Container for name adjustments */
+      #rowAndHoursAdjustmentContainer {
+        border: 3px solid var(--accent-color);
+        padding: 15px;
+        margin-bottom: 20px;
+      }
+
+      #rowAndHoursAdjustmentContainer h4 {
+        margin-bottom: 15px;
+      }
+
+      #moveRowsDownInput,
+      #changeHoursInput {
+        width: 100%;
+        margin-bottom: 0px;
+      }
+
+      #imageButtonsContainer {
+        margin-top: 20px;
+      }
+
+      #imageButtonsContainer .btn {
+        width: 48%;
+        display: inline-block;
+        margin-right: 4%;
+      }
+
+      #imageButtonsContainer .btn:last-child {
+        margin-right: 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Sidebar -->
+    <div id="sidebarContainer">
+      <h2 class="mb-4">CSV File Viewer</h2>
+
+      <!-- Display current date/time and week info -->
+      <div id="dateTimeContainer" class="mb-3">
+        <p>
+          Today's Date and Time:
+          <br />
+          <span id="currentDateTimeText"></span>
+        </p>
+        <p>
+          This Year's Week Number:
+          <span id="currentWeekNumberText"></span>
+        </p>
+        <!-- Week's Start Date -->
+        <p>
+          Week's Start Date:
+          <br />
+          <span id="weekStartDateText"></span>
+        </p>
+
+        <div class="form-group week-input-container">
+          <label for="weekNumberInput">Select Week Number:</label>
+          <input
+            type="number"
+            class="form-control"
+            id="weekNumberInput"
+            min="1"
+            max="53"
+            style="appearance: none; -moz-appearance: textfield;"
+          />
+          <div class="custom-arrows">
+            <button
+              type="button"
+              onclick="increaseOrDecreaseWeek(1)"
+              aria-label="Increase week"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onclick="increaseOrDecreaseWeek(-1)"
+              aria-label="Decrease week"
+            >
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CSV Drop or Select Area -->
+      <div id="csvDropArea">
+        <p>Drag & Drop CSV File Here</p>
+        <p>or</p>
+        <input
+          type="file"
+          id="csvFileInput"
+          accept=".csv"
+          class="form-control-file"
+          onchange="handleCsvFileSelection(this.files)"
+        />
+      </div>
+
+      <!-- New: Row & Hours Adjustment -->
+      <div id="rowAndHoursAdjustmentContainer">
+        <h4>Row & Hours Adjustment</h4>
+        <div class="d-flex align-items-center">
+          <label for="firstNameInput" class="mr-2">First Name:</label>
+          <input
+            type="text"
+            class="form-control"
+            id="firstNameInput"
+            value="jennifer"
+            style="max-width: 100px;"
+          />
+        </div>
+
+        <!-- Move X Rows Down -->
+        <div class="d-flex align-items-center">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="moveRowsDownCheckbox"
+            />
+            <label class="form-check-label" for="moveRowsDownCheckbox">
+              Move Rows Down:
+            </label>
+            <input
+              type="number"
+              class="form-control"
+              id="moveRowsDownInput"
+              value="2"
+              style="max-width: 30px;"
+            />
+          </div>
+        </div>
+
+        <!-- Change Hours to Y -->
+        <div class="d-flex align-items-center">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="changeHoursCheckbox"
+            />
+            <label class="form-check-label" for="changeHoursCheckbox">
+              Change Hours:
+            </label>
+            <input
+              type="number"
+              class="form-control"
+              id="changeHoursInput"
+              value="20"
+              style="max-width: 40px;"
+            />
+          </div>
+        </div>
+
+        <button
+          class="btn btn-primary mt-3"
+          onclick="applyRowAndHoursChanges()"
+        >
+          Apply Changes
+        </button>
+      </div>
+
+      <!-- Theme Selector -->
+      <div id="themeSelectorContainer" class="form-group">
+        <label for="themeSelectorDropdown">Select Theme:</label>
+        <select class="form-control" id="themeSelectorDropdown">
+          <option value="light">Light</option>
+          <option value="dark">Dark (Classic)</option>
+          <option value="dark-midnight">Dark (Midnight)</option>
+          <option value="dark-royalblue">Dark (Royal Blue)</option>
+          <option value="summer">Summer</option>
+          <option value="winter">Winter</option>
+          <option value="autumn">Autumn</option>
+          <option value="spring">Spring</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Controls on the right -->
+    <div id="controlsContainer">
+      <div id="columnsSelectorArea" style="display: none;">
+        <h4>Select Columns to Display:</h4>
+        <div id="checkboxesContainer" class="form-check">
+          <!-- Column checkboxes go here -->
+        </div>
+        <button class="btn btn-primary mt-2" onclick="updateDisplayedTable()">
+          Update Table
+        </button>
+        <button
+          class="btn btn-success mt-2"
+          id="downloadCsvButton"
+          onclick="downloadCsvFiles()"
+        >
+          Download CSV Files
+        </button>
+
+        <!-- Image Buttons -->
+        <div id="imageButtonsContainer">
+          <div style="display: flex; justify-content: space-between;">
+            <button class="btn btn-info" onclick="copyTableAsImage()">
+              Copy Image of Table
+            </button>
+            <button class="btn btn-warning" onclick="downloadTableAsImage()">
+              Download Image of Table
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Email Title Field -->
+      <div id="emailTitleContainer">
+        <label for="emailTitleInput">Email Title:</label>
+        <div class="input-group">
+          <input
+            type="text"
+            class="form-control"
+            id="emailTitleInput"
+            readonly
+          />
+          <button
+            class="btn btn-secondary"
+            type="button"
+            onclick="copyEmailTitleToClipboard()"
+            title="Copy Email Title"
+          >
+            Copy Email Title
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="mainContentContainer">
+      <div id="tableContainer">
+        <!-- Table will be inserted here -->
+      </div>
+    </div>
+
+    <!-- jQuery and Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0/js/bootstrap.min.js"></script>
+
+    <!-- PapaParse for CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+
+    <!-- html2canvas for capturing table as an image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+      /*********************************************************************/
+      /* 1) Initialize Date/Time and Week Info                             */
+      /*********************************************************************/
+      function initializeDateAndWeek() {
+        const now = new Date()
+        document.getElementById(
+          'currentDateTimeText',
+        ).textContent = now.toLocaleString()
+
+        const thisWeekNumber = getIsoWeekNumber(now)
+        document.getElementById(
+          'currentWeekNumberText',
+        ).textContent = thisWeekNumber
+
+        document.getElementById('weekNumberInput').value = thisWeekNumber
+        updateWeekStartDate(now)
+        updateEmailTitle(thisWeekNumber)
+      }
+
+      function getIsoWeekNumber(dateObj) {
+        const newDate = new Date(
+          Date.UTC(
+            dateObj.getFullYear(),
+            dateObj.getMonth(),
+            dateObj.getDate(),
+          ),
+        )
+        const dayNumber = newDate.getUTCDay() || 7
+        newDate.setUTCDate(newDate.getUTCDate() + 4 - dayNumber)
+        const yearStart = new Date(Date.UTC(newDate.getUTCFullYear(), 0, 1))
+        return Math.ceil(((newDate - yearStart) / 86400000 + 1) / 7)
+      }
+
+      function getWeekStartDate(year, weekNum) {
+        const baseDate = new Date(year, 0, 1 + (weekNum - 1) * 7)
+        const dayOfWeek = baseDate.getDay()
+        const isoWeekStart = new Date(baseDate)
+        if (dayOfWeek <= 4) {
+          isoWeekStart.setDate(baseDate.getDate() - dayOfWeek + 1)
+        } else {
+          isoWeekStart.setDate(baseDate.getDate() + 8 - dayOfWeek)
+        }
+        return isoWeekStart
+      }
+
+      function updateWeekStartDate(dateObj) {
+        const currentYear = dateObj.getFullYear()
+        const weekNum = getIsoWeekNumber(dateObj)
+        const startDateObj = getWeekStartDate(currentYear, weekNum)
+        const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' }
+        document.getElementById(
+          'weekStartDateText',
+        ).textContent = startDateObj.toLocaleDateString(undefined, dateOptions)
+      }
+
+      function updateEmailTitle(weekNum) {
+        const newEmailTitle = 'highfillmart hours - week ' + weekNum
+        document.getElementById('emailTitleInput').value = newEmailTitle
+      }
+
+      document
+        .getElementById('weekNumberInput')
+        .addEventListener('input', function () {
+          const typedWeekNum = parseInt(this.value, 10)
+          if (typedWeekNum >= 1 && typedWeekNum <= 53) {
+            document.getElementById(
+              'currentWeekNumberText',
+            ).textContent = typedWeekNum
+
+            const now = new Date()
+            const currentYear = now.getFullYear()
+            const newStartDate = getWeekStartDate(currentYear, typedWeekNum)
+            const dateOptions = {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            }
+            document.getElementById(
+              'weekStartDateText',
+            ).textContent = newStartDate.toLocaleDateString(
+              undefined,
+              dateOptions,
+            )
+            updateEmailTitle(typedWeekNum)
+          }
+        })
+
+      function increaseOrDecreaseWeek(amount) {
+        const weekNumberField = document.getElementById('weekNumberInput')
+        let newValue = parseInt(weekNumberField.value, 10) + amount
+        if (newValue >= 1 && newValue <= 53) {
+          weekNumberField.value = newValue
+          document.getElementById(
+            'currentWeekNumberText',
+          ).textContent = newValue
+
+          const now = new Date()
+          const currentYear = now.getFullYear()
+          const startDateObj = getWeekStartDate(currentYear, newValue)
+          const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' }
+          document.getElementById(
+            'weekStartDateText',
+          ).textContent = startDateObj.toLocaleDateString(
+            undefined,
+            dateOptions,
+          )
+
+          updateEmailTitle(newValue)
+        }
+      }
+
+      /*********************************************************************/
+      /* 2) File Drag-and-Drop Handling for CSV                            */
+      /*********************************************************************/
+      const csvDropArea = document.getElementById('csvDropArea')
+      ;['dragenter', 'dragover'].forEach((evtType) => {
+        csvDropArea.addEventListener(evtType, preventDefaultEvent, false)
+        csvDropArea.addEventListener(evtType, highlightCsvDropArea, false)
+      })
+      ;['dragleave', 'drop'].forEach((evtType) => {
+        csvDropArea.addEventListener(evtType, preventDefaultEvent, false)
+        csvDropArea.addEventListener(evtType, unhighlightCsvDropArea, false)
+      })
+
+      csvDropArea.addEventListener('drop', handleCsvDrop, false)
+
+      function preventDefaultEvent(event) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+
+      function highlightCsvDropArea() {
+        csvDropArea.classList.add('hover')
+      }
+
+      function unhighlightCsvDropArea() {
+        csvDropArea.classList.remove('hover')
+      }
+
+      function handleCsvDrop(event) {
+        const droppedFiles = event.dataTransfer.files
+        handleCsvFileSelection(droppedFiles)
+      }
+
+      /*********************************************************************/
+      /* 3) CSV Parsing, Display, and Column Selection                     */
+      /*********************************************************************/
+      let globalCsvData = null
+      let globalHeadersList = null
+      let originalCsvContent = null
+
+      function handleCsvFileSelection(files) {
+        if (!files || files.length === 0) return
+        const pickedFile = files[0]
+        if (!pickedFile.name.endsWith('.csv')) {
+          alert('Please upload a valid CSV file.')
+          return
+        }
+
+        const fileReader = new FileReader()
+        fileReader.onload = function (e) {
+          originalCsvContent = e.target.result
+          Papa.parse(originalCsvContent, {
+            header: true,
+            skipEmptyLines: true,
+            complete: function (results) {
+              globalCsvData = results.data
+              globalHeadersList = results.meta.fields
+              buildColumnCheckboxes(globalHeadersList)
+              const defaultColumns = [
+                'First name',
+                'Last name',
+                'Total paid hours',
+              ]
+              createCsvTable(globalCsvData, defaultColumns)
+              document.getElementById('columnsSelectorArea').style.display =
+                'block'
+            },
+          })
+        }
+        fileReader.readAsText(pickedFile)
+      }
+
+      function buildColumnCheckboxes(headerArray) {
+        const checkboxesDiv = document.getElementById('checkboxesContainer')
+        checkboxesDiv.innerHTML = ''
+
+        headerArray.forEach((colHeader) => {
+          const checkboxContainer = document.createElement('div')
+          checkboxContainer.className = 'form-check'
+
+          // By default, check certain columns
+          const defaultChecked = [
+            'First name',
+            'Last name',
+            'Total paid hours',
+          ].includes(colHeader)
+
+          checkboxContainer.innerHTML = `<input class="form-check-input" type="checkbox" value="${colHeader}"
+              id="checkbox-${colHeader}" ${defaultChecked ? 'checked' : ''}>
+             <label class="form-check-label" for="checkbox-${colHeader}">
+               ${colHeader}
+             </label>`
+
+          checkboxesDiv.appendChild(checkboxContainer)
+        })
+      }
+
+      function updateDisplayedTable() {
+        if (!globalHeadersList || !globalCsvData) return
+
+        let selectedColumns = []
+        globalHeadersList.forEach((header) => {
+          const checkboxElem = document.getElementById('checkbox-' + header)
+          if (checkboxElem && checkboxElem.checked) {
+            selectedColumns.push(header)
+          }
+        })
+        createCsvTable(globalCsvData, selectedColumns)
+      }
+
+      function createCsvTable(dataArray, columnsArray) {
+        const tableContainerDiv = document.getElementById('tableContainer')
+        tableContainerDiv.innerHTML = ''
+
+        if (columnsArray.length === 0) {
+          tableContainerDiv.innerHTML =
+            '<p>No columns selected. Please select at least one column.</p>'
+          return
+        }
+
+        const newTable = document.createElement('table')
+        newTable.className = 'table table-striped'
+
+        // Create Table Head
+        const thead = document.createElement('thead')
+        const headerRow = document.createElement('tr')
+        columnsArray.forEach((col) => {
+          const th = document.createElement('th')
+          th.textContent = col
+          headerRow.appendChild(th)
+        })
+        thead.appendChild(headerRow)
+        newTable.appendChild(thead)
+
+        // Create Table Body
+        const tbody = document.createElement('tbody')
+        dataArray.forEach((rowData) => {
+          const tr = document.createElement('tr')
+          columnsArray.forEach((col) => {
+            const td = document.createElement('td')
+            td.textContent = rowData[col] || ''
+            tr.appendChild(td)
+          })
+          tbody.appendChild(tr)
+        })
+        newTable.appendChild(tbody)
+
+        tableContainerDiv.appendChild(newTable)
+      }
+
+      /*********************************************************************/
+      /* 4) New Functionality: Adjust Rows & Hours                         */
+      /*********************************************************************/
+      function applyRowAndHoursChanges() {
+        if (!globalCsvData || !globalHeadersList) {
+          alert('Please load a CSV first.')
+          return
+        }
+
+        // Get the user inputs
+        const typedFirstName = document
+          .getElementById('firstNameInput')
+          .value.trim()
+        const isMoveRowsDownChecked = document.getElementById(
+          'moveRowsDownCheckbox',
+        ).checked
+        const moveDownNumber = parseInt(
+          document.getElementById('moveRowsDownInput').value,
+          10,
+        )
+
+        const isChangeHoursChecked = document.getElementById(
+          'changeHoursCheckbox',
+        ).checked
+        const newHoursValue = parseInt(
+          document.getElementById('changeHoursInput').value,
+          10,
+        )
+
+        // Find the first row matching the typed first name (in "First name" column)
+        // If your CSV uses a different column name for first names, adapt as needed
+        const targetIndex = globalCsvData.findIndex(
+          (row) =>
+            row['First name'] &&
+            row['First name'].toLowerCase() === typedFirstName.toLowerCase(),
+        )
+
+        if (targetIndex === -1) {
+          alert('No row found with First name = ' + typedFirstName)
+          return
+        }
+
+        // If 'change hours' is checked, set the "Total paid hours" to newHoursValue
+        if (isChangeHoursChecked) {
+          // If your CSV uses a different column for total hours, adapt the column key
+          globalCsvData[targetIndex]['Total paid hours'] = newHoursValue
+        }
+
+        // If 'move rows down' is checked, remove that row and insert it moveDownNumber spots below
+        if (isMoveRowsDownChecked && moveDownNumber > 0) {
+          const [rowToMove] = globalCsvData.splice(targetIndex, 1)
+          // Insert it at the new position
+          // new position is targetIndex + moveDownNumber, but must not exceed array length
+          let newIndex = Math.min(
+            targetIndex + moveDownNumber,
+            globalCsvData.length,
+          )
+          globalCsvData.splice(newIndex, 0, rowToMove)
+        }
+
+        // Finally, re-create the table using currently selected columns
+        updateDisplayedTable()
+        alert('Changes applied!')
+      }
+
+      /*********************************************************************/
+      /* 5) Download Original & Modified CSV                               */
+      /*********************************************************************/
+      function downloadCsvFiles() {
+        if (!globalCsvData || !globalHeadersList) {
+          alert('No CSV data available. Please upload a file first.')
+          return
+        }
+
+        // Collect selected columns
+        let selectedColumns = []
+        globalHeadersList.forEach((hdr) => {
+          const chk = document.getElementById('checkbox-' + hdr)
+          if (chk && chk.checked) {
+            selectedColumns.push(hdr)
+          }
+        })
+
+        if (selectedColumns.length === 0) {
+          alert('Please select at least one column to download.')
+          return
+        }
+
+        // Get the week number
+        const currentWeekValue =
+          document.getElementById('weekNumberInput').value ||
+          document.getElementById('currentWeekNumberText').textContent
+
+        // Build the subset of CSV data
+        const subsetDataArray = globalCsvData.map((row) => {
+          const newRowObj = {}
+          selectedColumns.forEach((col) => {
+            newRowObj[col] = row[col]
+          })
+          return newRowObj
+        })
+
+        const modifiedCsvString = Papa.unparse(subsetDataArray)
+        const originalFileName = `week_${currentWeekValue}-original.csv`
+        const modifiedFileName = `week_${currentWeekValue}-modified.csv`
+
+        // Download Original CSV
+        const originalBlob = new Blob([originalCsvContent], {
+          type: 'text/csv;charset=utf-8;',
+        })
+        const originalBlobUrl = URL.createObjectURL(originalBlob)
+        const originalLink = document.createElement('a')
+        originalLink.href = originalBlobUrl
+        originalLink.setAttribute('download', originalFileName)
+        document.body.appendChild(originalLink)
+        originalLink.click()
+        document.body.removeChild(originalLink)
+
+        // Download Modified CSV
+        const modifiedBlob = new Blob([modifiedCsvString], {
+          type: 'text/csv;charset=utf-8;',
+        })
+        const modifiedBlobUrl = URL.createObjectURL(modifiedBlob)
+        const modifiedLink = document.createElement('a')
+        modifiedLink.href = modifiedBlobUrl
+        modifiedLink.setAttribute('download', modifiedFileName)
+        document.body.appendChild(modifiedLink)
+        modifiedLink.click()
+        document.body.removeChild(modifiedLink)
+      }
+
+      /*********************************************************************/
+      /* 6) Copy or Download Table as Image                                */
+      /*********************************************************************/
+      function copyTableAsImage() {
+        const tableContainerDiv = document.getElementById('tableContainer')
+        const tableElem = tableContainerDiv.querySelector('table')
+        if (!tableElem) {
+          alert('No table to capture!')
+          return
+        }
+        html2canvas(tableContainerDiv).then((canvas) => {
+          // If you want some extra padding around the table:
+          const padding = 20
+          const tempCanvas = document.createElement('canvas')
+          tempCanvas.width = canvas.width + padding * 2
+          tempCanvas.height = canvas.height + padding * 2
+          const tempCtx = tempCanvas.getContext('2d')
+
+          // Fill with background color
+          const bodyBg = getComputedStyle(document.body).getPropertyValue(
+            '--bg-color',
+          )
+          tempCtx.fillStyle = bodyBg
+          tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height)
+
+          // Draw the original canvas onto the tempCanvas with padding
+          tempCtx.drawImage(canvas, padding, padding)
+
+          tempCanvas.toBlob((blob) => {
+            const clipboardItem = new ClipboardItem({ 'image/png': blob })
+            navigator.clipboard.write([clipboardItem]).then(
+              () => alert('Table image copied to clipboard!'),
+              (err) => alert('Failed to copy image: ' + err),
+            )
+          })
+        })
+      }
+
+      function downloadTableAsImage() {
+        const tableContainerDiv = document.getElementById('tableContainer')
+        const tableElem = tableContainerDiv.querySelector('table')
+        if (!tableElem) {
+          alert('No table to capture!')
+          return
+        }
+
+        // Off-screen container to capture precise dimensions
+        const padding = 20
+        const offscreenContainer = document.createElement('div')
+        offscreenContainer.style.position = 'fixed'
+        offscreenContainer.style.left = '-9999px'
+        offscreenContainer.style.top = '0'
+        offscreenContainer.style.padding = padding + 'px'
+        offscreenContainer.style.background = getComputedStyle(
+          document.body,
+        ).getPropertyValue('--bg-color')
+        // Clone the table into the off-screen container
+        offscreenContainer.appendChild(tableElem.cloneNode(true))
+        document.body.appendChild(offscreenContainer)
+
+        html2canvas(offscreenContainer, {
+          width: tableElem.offsetWidth + padding * 2,
+          height: tableElem.offsetHeight + padding * 2,
+        }).then((canvas) => {
+          const weekNumberVal =
+            document.getElementById('weekNumberInput').value ||
+            document.getElementById('currentWeekNumberText').textContent
+
+          const downloadLink = document.createElement('a')
+          downloadLink.download = `week_${weekNumberVal}-table_image.jpg`
+          downloadLink.href = canvas.toDataURL('image/jpeg', 1.0)
+          document.body.appendChild(downloadLink)
+          downloadLink.click()
+          document.body.removeChild(downloadLink)
+
+          // Cleanup offscreen container
+          document.body.removeChild(offscreenContainer)
+        })
+      }
+
+      /*********************************************************************/
+      /* 7) Theme Handling                                                 */
+      /*********************************************************************/
+      function applySelectedTheme(themeName) {
+        document.body.classList.remove(
+          'theme-light',
+          'theme-dark',
+          'theme-dark-midnight',
+          'theme-dark-royalblue',
+          'theme-summer',
+          'theme-winter',
+          'theme-autumn',
+          'theme-spring',
+        )
+        document.body.classList.add('theme-' + themeName)
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        // Initialize date/time and week info
+        initializeDateAndWeek()
+
+        // Load saved theme or default to 'light'
+        const savedThemeName = localStorage.getItem('selectedTheme') || 'light'
+        applySelectedTheme(savedThemeName)
+        document.getElementById('themeSelectorDropdown').value = savedThemeName
+      })
+
+      document
+        .getElementById('themeSelectorDropdown')
+        .addEventListener('change', function () {
+          const newTheme = this.value
+          applySelectedTheme(newTheme)
+          localStorage.setItem('selectedTheme', newTheme)
+        })
+
+      /*********************************************************************/
+      /* 8) Copy Email Title to Clipboard                                  */
+      /*********************************************************************/
+      function copyEmailTitleToClipboard() {
+        const emailTitleElem = document.getElementById('emailTitleInput')
+        emailTitleElem.select()
+        emailTitleElem.setSelectionRange(0, 99999) // For mobile
+        navigator.clipboard.writeText(emailTitleElem.value).then(
+          () => {
+            // Optionally alert user:
+            // alert("Email title copied to clipboard!");
+          },
+          (err) => {
+            alert('Failed to copy email title.')
+          },
+        )
+      }
+    </script>
+  </body>
+</html>

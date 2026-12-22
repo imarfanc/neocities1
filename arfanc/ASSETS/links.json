@@ -1,0 +1,41 @@
+[
+  {
+    "category": "Category 1 🔢",
+    "items": [
+      "link_11",
+      "link_22"
+    ]
+  },
+  {
+    "category": "Category 2 📊",
+    "items": [
+      "link_3"
+    ]
+  },
+  {
+    "category": "_macOS 🍎",
+    "items": [
+      "open_Finder Windows"
+    ]
+  },
+  {
+    "category": "Music 🎵",
+    "items": [
+      "youtube music"
+    ]
+  },
+  {
+    "category": "Web 🌐",
+    "items": [
+      "example"
+    ]
+  },
+  {
+    "category": "Work 💼",
+    "items": [
+      "download labor_Cost",
+      "labor_Sheet",
+      "harrells_Agency"
+    ]
+  }
+]

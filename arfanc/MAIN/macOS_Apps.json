@@ -1,0 +1,87 @@
+{
+  "categories": {
+    "System": [
+      { "name": "App Store" },
+      { "name": "Finder" },
+      { "name": "System Settings" },
+      { "name": "Time Machine", "sort_name": "Backup", "launch_name": "Time Machine" },
+      { "name": "Activity Monitor" },
+      { "name": "Disk Utility" }
+    ],
+    "Utilities": [
+      { "name": "Calculator" },
+      { "name": "Preview" },
+      { "name": "Voice Memos" },
+      { "name": "Weather" },
+      { "name": "Dictionary" },
+      { "name": "1Password" },
+      { "name": "LastPass" },
+      { "name": "Dropbox" },
+      { "name": "Google Drive" },
+      { "name": "Microsoft OneDrive" }
+    ],
+    "Productivity": [
+      { "name": "Calendar" },
+      { "name": "Contacts" },
+      { "name": "Notes" },
+      { "name": "Reminders" },
+      { "name": "TextEdit", "sort_name": "Text Editor", "launch_name": "TextEdit" },
+      { "name": "Pages" },
+      { "name": "Numbers" },
+      { "name": "Keynote" },
+      { "name": "Stickies" },
+      { "name": "Notion" },
+      { "name": "Trello" },
+      { "name": "Evernote" }
+    ],
+    "Communication": [
+      { "name": "FaceTime" },
+      { "name": "Mail" },
+      { "name": "Messages" },
+      { "name": "Slack" },
+      { "name": "Microsoft Teams" },
+      { "name": "Zoom" },
+      { "name": "WhatsApp" },
+      { "name": "Telegram" },
+      { "name": "Discord" }
+    ],
+    "Navigation": [{ "name": "Maps" }],
+    "Entertainment": [
+      { "name": "Music" },
+      { "name": "Podcasts" },
+      { "name": "TV" },
+      { "name": "iTunes" },
+      { "name": "GarageBand" },
+      { "name": "Spotify" }
+    ],
+    "Media": [
+      { "name": "Photos" },
+      { "name": "iMovie" },
+      { "name": "Books" },
+      { "name": "QuickTime Player", "sort_name": "QuickTime", "launch_name": "QuickTime Player" },
+      { "name": "Adobe Photoshop" },
+      { "name": "Adobe Illustratorzzzzzz" }
+    ],
+    "Internet": [
+      { "name": "Safari" },
+      { "name": "Google Chrome" },
+      { "name": "Microsoft Edge" },
+      { "name": "Firefox" }
+    ],
+    "Developer": [
+      { "name": "Terminal" },
+      { "name": "Console" },
+      { "name": "Script Editor" },
+      { "name": "Xcode" },
+      { "name": "Visual Studio Code" },
+      { "name": "Sublime Text" }
+    ],
+    "Design": [{ "name": "Figma" }, { "name": "Sketch" }]
+  },
+  "metadata": {
+    "total_apps": 58,
+    "last_updated": "2025-12-02",
+    "version": "2.0",
+    "description": "Comprehensive list of macOS applications categorized for easy navigation"
+  }
+}

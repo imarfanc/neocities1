@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Key Configuration</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 480px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 400;
+      margin-bottom: 2rem;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+      color: #666;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      font-family: monospace;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #666;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.75rem 1.25rem;
+      border: 1px solid #ddd;
+      background: white;
+      color: #333;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #f5f5f5;
+      border-color: #bbb;
+    }
+
+    button:active {
+      background: #eee;
+    }
+
+    button.primary {
+      background: #333;
+      color: white;
+      border-color: #333;
+    }
+
+    button.primary:hover {
+      background: #444;
+      border-color: #444;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 1.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      display: none;
+    }
+
+    .status.success {
+      display: block;
+      background: #e6f4ea;
+      color: #137333;
+    }
+
+    .status.error {
+      display: block;
+      background: #fce8e6;
+      color: #c5221f;
+    }
+
+    .status.info {
+      display: block;
+      background: #e8f0fe;
+      color: #1967d2;
+    }
+
+    .nav-links {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #eee;
+    }
+
+    .nav-links a {
+      color: #666;
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+
+    .nav-links a:hover {
+      color: #333;
+      text-decoration: underline;
+    }
+
+    .nav-links a + a {
+      margin-left: 1.5rem;
+    }
+
+    .key-indicator {
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+      color: #666;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 1rem;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>API Key Configuration</h1>
+
+    <div class="key-indicator" id="keyIndicator">
+      No API key saved
+    </div>
+
+    <form id="configForm">
+      <div class="form-group">
+        <label for="apiKey">X-API-Key</label>
+        <input type="text" id="apiKey" placeholder="Enter your API key here">
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="primary" id="saveBtn">Save API Key</button>
+        <button type="button" id="testBtn">Test Connection</button>
+        <button type="button" id="clearBtn">Clear Key</button>
+      </div>
+    </form>
+
+    <div class="status" id="statusMessage"></div>
+
+    <div class="nav-links">
+      <a href="index.html">Return to Dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "files_api_key";
+    const API_BASE = "https://arfan-files-api-v4.val.run";
+
+    const elements = {
+      apiKey: document.getElementById('apiKey'),
+      saveBtn: document.getElementById('saveBtn'),
+      testBtn: document.getElementById('testBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      statusMessage: document.getElementById('statusMessage'),
+      keyIndicator: document.getElementById('keyIndicator'),
+      configForm: document.getElementById('configForm'),
+    };
+
+    function showStatus(message, type) {
+      elements.statusMessage.textContent = message;
+      elements.statusMessage.className = 'status ' + type;
+    }
+
+    function clearStatus() {
+      elements.statusMessage.className = 'status';
+      elements.statusMessage.textContent = '';
+    }
+
+    function loadSavedKey() {
+      const savedKey = localStorage.getItem(STORAGE_KEY);
+      if (savedKey) {
+        elements.apiKey.value = savedKey;
+        const masked = savedKey.length > 4 ? '...' + savedKey.slice(-4) : savedKey;
+        elements.keyIndicator.textContent = `Key saved: ${masked}`;
+      } else {
+        elements.keyIndicator.textContent = 'No API key saved';
+      }
+    }
+
+    function saveKey(key) {
+      localStorage.setItem(STORAGE_KEY, key);
+      const masked = key.length > 4 ? '...' + key.slice(-4) : key;
+      elements.keyIndicator.textContent = `Key saved: ${masked}`;
+    }
+
+    async function testKey(key) {
+      try {
+        const response = await fetch(`${API_BASE}/files`, {
+          headers: { "X-API-Key": key },
+        });
+        
+        if (response.status === 401) {
+          throw new Error('Invalid API key');
+        }
+        
+        if (!response.ok) {
+          throw new Error(`Request failed: ${response.status}`);
+        }
+        
+        return true;
+      } catch (error) {
+        throw error;
+      }
+    }
+
+    elements.configForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const key = elements.apiKey.value.trim();
+      
+      if (!key) {
+        showStatus('Please enter an API key', 'error');
+        return;
+      }
+
+      saveKey(key);
+      showStatus('API key saved successfully', 'success');
+    });
+
+    elements.testBtn.addEventListener('click', async () => {
+      const key = elements.apiKey.value.trim();
+      
+      if (!key) {
+        showStatus('Please enter an API key first', 'error');
+        return;
+      }
+
+      elements.testBtn.disabled = true;
+      clearStatus();
+      showStatus('Testing connection...', 'info');
+
+      try {
+        await testKey(key);
+        showStatus('Connection successful! API key is valid.', 'success');
+      } catch (error) {
+        showStatus(error.message, 'error');
+      } finally {
+        elements.testBtn.disabled = false;
+      }
+    });
+
+    elements.clearBtn.addEventListener('click', () => {
+      if (!confirm('Are you sure you want to clear the saved API key?')) return;
+      
+      localStorage.removeItem(STORAGE_KEY);
+      elements.apiKey.value = '';
+      elements.keyIndicator.textContent = 'No API key saved';
+      clearStatus();
+      showStatus('API key cleared', 'info');
+    });
+
+    loadSavedKey();
+  </script>
+</body>
+</html>

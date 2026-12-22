@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aqua">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Markdown Viewer</title>
+
+    <!-- Core Tailwind & DaisyUI -->
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+
+    <!-- Re-added Styles -->
+        <style>
+            body {
+                font-family: system-ui, -apple-system, sans-serif;
+                margin: 0;
+                padding: 20px;
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            /* Preview container */
+            #preview {
+                background-color: hsl(var(--b1));
+                padding: 2rem;
+                border-radius: 1rem;
+                box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+                max-width: 56rem;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            /* Front matter styles */
+            .front-matter {
+                background-color: hsl(var(--b2));
+                padding: 1rem;
+                border-radius: 0.5rem;
+                margin-bottom: 1.5rem;
+                border: 1px solid hsl(var(--bc) / 0.2);
+            }
+
+            .front-matter-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                cursor: pointer;
+                padding: 0.5rem;
+            }
+
+            .front-matter-content {
+                display: none;
+                padding: 1rem;
+            }
+
+            .front-matter-content.show {
+                display: block;
+            }
+
+            .front-matter h2 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                margin: 0;
+                color: hsl(var(--bc));
+            }
+
+            .front-matter dl {
+                display: grid;
+                grid-template-columns: auto 1fr;
+                gap: 1rem 0.5rem;
+            }
+
+            .front-matter dt {
+                font-weight: 700;
+                color: hsl(var(--bc) / 0.7);
+            }
+
+            .front-matter dd {
+                color: hsl(var(--bc));
+            }
+
+            /* Markdown content styles */
+            #preview h1 { font-size: 2.25rem; font-weight: 700; margin-bottom: 1rem; color: hsl(var(--p)); }
+            #preview h2 { font-size: 1.875rem; font-weight: 600; margin-bottom: 1rem; color: hsl(var(--s)); }
+            #preview h3 { font-size: 1.5rem; margin-bottom: 0.75rem; color: hsl(var(--a)); }
+            #preview h4 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; color: hsl(var(--bc)); }
+            #preview h5 { font-size: 1.125rem; font-weight: 700; margin-bottom: 0.5rem; color: hsl(var(--bc)); }
+            #preview h6 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; color: hsl(var(--bc)); }
+
+            #preview p { margin-bottom: 1rem; line-height: 1.625; color: hsl(var(--bc)); }
+            #preview a { color: hsl(var(--p)); text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: hsl(var(--p) / 0.5); }
+            #preview a:hover { color: hsl(var(--pf)); text-decoration-color: hsl(var(--p)); }
+            #preview strong { font-weight: 700; color: hsl(var(--bc)); }
+            #preview em { font-style: italic; color: hsl(var(--bc)); }
+            #preview del { text-decoration: line-through; color: hsl(var(--bc) / 0.7); }
+
+            /* Lists */
+            #preview ul, #preview ol { padding-left: 1.5rem; margin-bottom: 1rem; color: hsl(var(--bc)); }
+            #preview ul { list-style-type: disc; }
+            #preview ol { list-style-type: decimal; }
+            #preview li { margin-bottom: 0.5rem; }
+            #preview li > p { margin-bottom: 0; }
+
+            /* Code blocks */
+            #preview pre { background-color: hsl(var(--b2)); padding: 1rem; border-radius: 0.5rem; margin: 1.5rem 0; overflow-x: auto; }
+            #preview code { font-family: ui-monospace, monospace; font-size: 0.875rem; background-color: hsl(var(--b2)); padding: 0.125rem 0.25rem; border-radius: 0.25rem; }
+            #preview pre code { display: block; padding: 0; background: transparent; border: none; }
+
+            /* Blockquotes */
+            #preview blockquote {
+                border-left: 4px solid hsl(var(--p));
+                padding: 1rem;
+                margin: 1.5rem 0;
+                font-style: italic;
+                background-color: hsl(var(--b2) / 0.3);
+                border-top-right-radius: 0.5rem;
+                border-bottom-right-radius: 0.5rem;
+            }
+
+            /* Tables */
+            #preview table {
+                width: auto;
+                border-collapse: separate;
+                border-spacing: 0;
+                border: 1px solid hsl(var(--bc) / 0.2);
+                border-radius: 0.5rem;
+            }
+
+            #preview th {
+                padding: 0.5rem 1rem;
+                border-bottom: 1px solid hsl(var(--bc) / 0.2);
+                font-weight: 600;
+                background-color: hsl(var(--b2) / 0.3);
+            }
+
+            #preview td {
+                padding: 0.5rem 1rem;
+                border-bottom: 1px solid hsl(var(--bc) / 0.1);
+            }
+
+            #preview tr:last-child td { border-bottom: none; }
+
+            /* Task lists */
+            #preview .task-list-item {
+                list-style: none;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            #preview .task-list-item-checkbox {
+                width: 1rem;
+                height: 1rem;
+                border-radius: 0.25rem;
+                border: 2px solid hsl(var(--p));
+                appearance: none;
+                -webkit-appearance: none;
+                cursor: pointer;
+                position: relative;
+            }
+
+            #preview .task-list-item-checkbox:checked {
+                background-color: hsl(var(--p));
+            }
+
+            #preview .task-list-item-checkbox:checked::after {
+                content: "✓";
+                position: absolute;
+                color: hsl(var(--pc));
+                font-size: 0.75rem;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+
+            /* Container blocks */
+            #preview .info, #preview .success, #preview .warning, #preview .danger {
+                padding: 1rem;
+                border-radius: 0.5rem;
+                margin-bottom: 1rem;
+            }
+
+            #preview .info { background-color: hsl(var(--in) / 0.2); color: hsl(var(--inc)); border: 1px solid hsl(var(--in)); }
+            #preview .success { background-color: hsl(var(--su) / 0.2); color: hsl(var(--suc)); border: 1px solid hsl(var(--su)); }
+            #preview .warning { background-color: hsl(var(--wa) / 0.2); color: hsl(var(--wac)); border: 1px solid hsl(var(--wa)); }
+            #preview .danger { background-color: hsl(var(--er) / 0.2); color: hsl(var(--erc)); border: 1px solid hsl(var(--er)); }
+
+            /* Mermaid diagrams */
+            .mermaid {
+                background-color: hsl(var(--b1));
+                padding: 1rem;
+                border-radius: 0.5rem;
+                margin-bottom: 1rem;
+                border: 1px solid hsl(var(--bc) / 0.2);
+            }
+
+            /* Horizontal rule */
+            #preview hr { margin: 2rem 0; border-top: 2px solid hsl(var(--bc) / 0.2); }
+
+            /* Images */
+            #preview img {
+                width: 500px;
+                border-radius: 0.5rem;
+                box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+                margin: 2rem auto;
+                display: block;
+            }
+
+            /* Footnotes */
+            #preview .footnotes {
+                margin-top: 2rem;
+                padding-top: 1rem;
+                border-top: 1px solid hsl(var(--bc) / 0.2);
+            }
+
+            /* Math equations */
+            #preview .katex-display {
+                margin: 1rem 0;
+                overflow-x: auto;
+                padding: 1rem;
+                background-color: hsl(var(--b2));
+                border-radius: 0.5rem;
+            }
+
+            /* Abbreviations */
+            #preview abbr {
+                border-bottom: 1px dotted hsl(var(--bc));
+                cursor: help;
+            }
+
+            /* Superscript and subscript */
+            #preview sup { font-size: 0.75rem; vertical-align: super; color: hsl(var(--bc) / 0.8); }
+            #preview sub { font-size: 0.75rem; vertical-align: sub; color: hsl(var(--bc) / 0.8); }
+
+            /* Marked and inserted text */
+            #preview mark {
+                background-color: hsl(var(--wa) / 0.3);
+                color: hsl(var(--wac));
+                padding: 0.125rem;
+                border-radius: 0.25rem;
+            }
+
+            #preview ins {
+                text-decoration: underline;
+                text-decoration-color: hsl(var(--p));
+                text-decoration-thickness: 2px;
+            }
+        </style>
+
+    <!-- Plugins & Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it/dist/markdown-it.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it-task-lists/dist/markdown-it-task-lists.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it-container/dist/markdown-it-container.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it-abbr/dist/markdown-it-abbr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it-sup/dist/markdown-it-sup.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it-sub/dist/markdown-it-sub.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it-mark/dist/markdown-it-mark.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markdown-it-ins/dist/markdown-it-ins.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.5.1/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.15.3/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/8.14.0/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gray-matter@4.0.3/dist/browser.min.js"></script>
+</head>
+<body>
+    <div id="preview" class="prose-neutral"></div>
+    
+    <script>
+      document.addEventListener("DOMContentLoaded", async function() {
+        console.log("DOMContentLoaded fired");
+        try {
+          // Initialize markdown-it
+          const md = window.markdownit({ html: true, linkify: true, typographer: true })
+            .use(window.markdownitTaskLists)
+            .use(window.markdownitContainer, "info").use(window.markdownitContainer, "success")
+            .use(window.markdownitContainer, "warning").use(window.markdownitContainer, "danger")
+            .use(window.markdownitAbbr).use(window.markdownitSup)
+            .use(window.markdownitSub).use(window.markdownitMark)
+            .use(window.markdownitIns);
+          console.log("Markdown-it instance created", md);
+
+          // Configure KaTeX
+          const katexPlugin = (md) => { /* plugin code omitted for brevity */ };
+          md.use(katexPlugin);
+          console.log("KaTeX plugin applied");
+
+          // Configure Mermaid
+          const origFence = md.renderer.rules.fence.bind(md.renderer.rules);
+          md.renderer.rules.fence = (tokens, idx, opts, env, slf) => {
+            const token = tokens[idx];
+            if (token.info.trim() === "mermaid") {
+              try { mermaid.parse(token.content); return `<div class=\"mermaid\">${token.content}</div>`; }
+              catch { return `<pre>${token.content}</pre>`; }
+            }
+            return origFence(tokens, idx, opts, env, slf);
+          };
+          mermaid.initialize({ startOnLoad: false });
+          console.log("Mermaid configured");
+
+          // Fetch markdown
+          const res = await fetch('https://esm.town/v/arfan/simple_markdown/md_Files/test.md');
+          console.log("Fetch response status:", res.status);
+          const raw = await res.text();
+          console.log("Raw markdown fetched:", raw.substring(0, 100), "...");
+
+          // Parse front matter
+          let fm = '';
+          let content = raw;
+          try {
+            const { data, content: c } = window.grayMatter(raw);
+            console.log("Front matter data:", data);
+            content = c;
+            if (Object.keys(data).length) {
+              fm = `...`; // collapse HTML
+            }
+          } catch (e) {
+            console.warn("Front matter parse error:", e);
+          }
+
+          // Render
+          const html = fm + md.render(content);
+          console.log("Rendered HTML:", html.substring(0, 100), "...");
+          document.getElementById('preview').innerHTML = html;
+          mermaid.init(undefined, document.querySelectorAll('.mermaid'));
+          console.log("Content injected into #preview");
+
+        } catch (err) {
+          console.error("Error in rendering pipeline:", err);
+        }
+      });
+    </script>
+</body>
+</html>

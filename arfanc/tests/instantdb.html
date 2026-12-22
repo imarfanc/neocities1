@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>InstantDB Todo</title>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- React + ReactDOM -->
+    <script
+      src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"
+      crossorigin
+    ></script>
+
+    <!-- Babel -->
+    <script src="https://unpkg.com/babel-standalone@6.26.0/babel.min.js"></script>
+
+    <!-- InstantDB SDK -->
+    <script type="module">
+      import { init, tx, id } from 'https://esm.sh/@instantdb/react'
+      window.InstantDB = { init, tx, id }
+    </script>
+
+    <!-- App Code -->
+    <script type="text/babel">
+      function useDb(appId) {
+        const [db, setDb] = React.useState(null)
+
+        React.useEffect(() => {
+          ;(async () => {
+            try {
+              const result = await window.InstantDB.init({
+                appId,
+              })
+
+              const dbMethods = {
+                get: async () => {
+                  try {
+                    const res = await result.queryOnce({
+                      todos: {},
+                    })
+                    return res && res.data && res.data.todos
+                      ? Object.values(res.data.todos)
+                      : []
+                  } catch (err) {
+                    console.error('Query error:', err)
+                    return []
+                  }
+                },
+                create: async (record) => {
+                  try {
+                    const newId = window.InstantDB.id()
+                    await result.transact([
+                      window.InstantDB.tx.todos[newId].update({
+                        text: record.text,
+                        _id: newId,
+                        createdAt: Date.now(),
+                      }),
+                    ])
+                  } catch (err) {
+                    console.error('Create error:', err)
+                  }
+                },
+                update: async (recordId, record) => {
+                  try {
+                    await result.transact([
+                      window.InstantDB.tx.todos[recordId].update({
+                        text: record.text,
+                        _id: recordId,
+                        updatedAt: Date.now(),
+                      }),
+                    ])
+                  } catch (err) {
+                    console.error('Update error:', err)
+                  }
+                },
+                delete: async (recordId) => {
+                  try {
+                    await result.transact([
+                      window.InstantDB.tx.todos[recordId].delete(),
+                    ])
+                  } catch (err) {
+                    console.error('Delete error:', err)
+                  }
+                },
+              }
+
+              setDb(dbMethods)
+            } catch (err) {
+              console.error('Error initializing InstantDB:', err)
+            }
+          })()
+        }, [appId])
+
+        return db
+      }
+
+      function App() {
+        const dbId = 'b75939b4-453f-4ac8-8edf-c4ded7bc8329'
+        const db = useDb(dbId)
+
+        const [todoList, setTodoList] = React.useState([])
+        const [todoText, setTodoText] = React.useState('')
+        const [editId, setEditId] = React.useState(null)
+        const [editText, setEditText] = React.useState('')
+
+        React.useEffect(() => {
+          if (db) loadTodos()
+        }, [db])
+
+        const loadTodos = async () => {
+          const data = await db.get()
+          setTodoList(data)
+        }
+
+        const addTodo = async (e) => {
+          e.preventDefault()
+          if (!todoText.trim()) return
+          await db.create({ text: todoText })
+          setTodoText('')
+          loadTodos()
+        }
+
+        const editTodo = async (id) => {
+          if (editId === id) {
+            await db.update(id, { text: editText })
+            setEditId(null)
+            setEditText('')
+            loadTodos()
+          } else {
+            const toEdit = todoList.find((t) => t._id === id)
+            setEditText(toEdit.text)
+            setEditId(id)
+          }
+        }
+
+        const deleteTodo = async (id) => {
+          await db.delete(id)
+          loadTodos()
+        }
+
+        return (
+          <div id="app-container">
+            <form id="todo-form" onSubmit={addTodo}>
+              <input
+                id="todo-input"
+                value={todoText}
+                onChange={(e) => setTodoText(e.target.value)}
+                placeholder="Enter todo"
+              />
+              <button id="add-btn" type="submit">
+                Add
+              </button>
+            </form>
+
+            <ul id="todo-list">
+              {todoList.map((todo) => (
+                <li id={`todo-${todo._id}`} key={todo._id}>
+                  {editId === todo._id ? (
+                    <input
+                      id={`edit-input-${todo._id}`}
+                      value={editText}
+                      onChange={(e) => setEditText(e.target.value)}
+                    />
+                  ) : (
+                    <span id={`todo-text-${todo._id}`}>{todo.text}</span>
+                  )}
+                  <button
+                    id={`edit-btn-${todo._id}`}
+                    onClick={() => editTodo(todo._id)}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {editId === todo._id ? '💾' : '✎'}
+                  </button>
+                  <button
+                    id={`delete-btn-${todo._id}`}
+                    onClick={() => deleteTodo(todo._id)}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ❌
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'))
+      root.render(<App />)
+    </script>
+  </body>
+</html>

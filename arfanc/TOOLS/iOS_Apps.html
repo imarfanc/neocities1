@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base href="/" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#f2f2f7" />
+    <meta name="apple-mobile-web-app-title" content="iOS Apps" />
+    <link
+      rel="apple-touch-icon"
+      href="https://cdn.icon-icons.com/icons2/114/PNG/512/launcher_19171.png"
+    />
+    <title>iOS Apps</title>
+    <style>
+      /* ----------------------------------------------
+         DEFAULT THEME STYLES
+         ---------------------------------------------- */
+      :root {
+        --bg-color: #f2f2f7;
+        --text-color: #343a40;
+        --header-color: #495057;
+        --subheader-color: #6c757d;
+        --button-border-color: #007aff;
+        --button-bg-color: #ffffff;
+        --button-text-color: #007aff;
+        --link-hover-bg: #007aff;
+        --link-hover-text: #ffffff;
+        --card-bg: #ffffff;
+        --card-border: #e5e5ea;
+        --box-shadow-color: rgba(0, 0, 0, 0.1);
+
+        --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          sans-serif;
+        --font-size: 16px;
+
+        /* Button size defaults */
+        --button-font-size: 0.9rem;
+        --button-padding: 0.5rem 1rem;
+      }
+
+      /****************************************
+       * THEMES
+       ****************************************/
+      .theme-default {
+        /* Currently uses the default :root variables */
+      }
+
+      /* A lighter alternative theme */
+      .theme-1 {
+        --bg-color: #e9ecef;
+        --text-color: #212529;
+        --header-color: #343a40;
+        --subheader-color: #495057;
+        --button-border-color: #b73535;
+        --button-bg-color: #ffffff;
+        --button-text-color: #b73535;
+        --link-hover-bg: #b73535;
+        --link-hover-text: #ffffff;
+        --card-bg: #ffffff;
+        --card-border: #ced4da;
+        --box-shadow-color: rgba(0, 0, 0, 0.05);
+      }
+
+      /* Dark Theme #1 */
+      .theme-dark1 {
+        --bg-color: #121212;
+        --text-color: #f2f2f2;
+        --header-color: #f2f2f2;
+        --subheader-color: #aaaaaa;
+        --button-border-color: #bb86fc;
+        --button-bg-color: #1f1f1f;
+        --button-text-color: #bb86fc;
+        --link-hover-bg: #bb86fc;
+        --link-hover-text: #121212;
+        --card-bg: #1e1e1e;
+        --card-border: #2a2a2a;
+        --box-shadow-color: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Dark Theme #2 */
+      .theme-dark2 {
+        --bg-color: #000000;
+        --text-color: #ffffff;
+        --header-color: #ffffff;
+        --subheader-color: #cccccc;
+        --button-border-color: #ff9800;
+        --button-bg-color: #181818;
+        --button-text-color: #ff9800;
+        --link-hover-bg: #ff9800;
+        --link-hover-text: #000000;
+        --card-bg: #303030;
+        --card-border: #383838;
+        --box-shadow-color: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Another dark theme with a tint of blue/gray */
+      .theme-dark3 {
+        --bg-color: #1c1c28;
+        --text-color: #e0e0e0;
+        --header-color: #f1f1f1;
+        --subheader-color: #b0b0b0;
+        --button-border-color: #4f8aff;
+        --button-bg-color: #2a2a3b;
+        --button-text-color: #4f8aff;
+        --link-hover-bg: #4f8aff;
+        --link-hover-text: #ffffff;
+        --card-bg: #2a2a3b;
+        --card-border: #3c3c52;
+        --box-shadow-color: rgba(0, 0, 0, 0.2);
+      }
+
+      /* A greenish theme just for variety */
+      .theme-4 {
+        --bg-color: #e8f5e9;
+        --text-color: #1b5e20;
+        --header-color: #388e3c;
+        --subheader-color: #66bb6a;
+        --button-border-color: #2e7d32;
+        --button-bg-color: #ffffff;
+        --button-text-color: #2e7d32;
+        --link-hover-bg: #2e7d32;
+        --link-hover-text: #ffffff;
+        --card-bg: #ffffff;
+        --card-border: #c8e6c9;
+        --box-shadow-color: rgba(0, 0, 0, 0.1);
+      }
+
+      /****************************************
+       * SHARED BASE STYLES
+       ****************************************/
+      body {
+        font-family: var(--font-family);
+        font-size: var(--font-size);
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right)
+          env(safe-area-inset-bottom) env(safe-area-inset-left);
+        line-height: 1.6;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        padding-left: 1rem;
+        padding-right: 1rem;
+        transition: background-color 0.3s, color 0.3s;
+      }
+
+      h1 {
+        color: var(--header-color);
+        text-align: center;
+        margin-bottom: 2rem;
+        font-weight: 600;
+      }
+
+      h2 {
+        color: var(--subheader-color);
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+        font-style: italic;
+        font-family: 'Georgia', serif;
+      }
+
+      .button-container a {
+        display: inline-block;
+        margin: 0.3rem 0.3rem 0.3rem 0;
+        text-decoration: none;
+        color: var(--button-text-color);
+        border: 1px solid var(--button-border-color);
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        font-size: var(--button-font-size);
+        background-color: var(--button-bg-color);
+        padding: var(--button-padding);
+      }
+
+      .button-container a:hover,
+      .button-container a:active {
+        background-color: var(--link-hover-bg);
+        color: var(--link-hover-text);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px var(--link-hover-bg, rgba(0, 0, 0, 0.1));
+      }
+
+      p {
+        font-size: 0.9rem;
+        margin-top: 2rem;
+        background-color: var(--card-bg);
+        padding: 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 1px 3px var(--box-shadow-color);
+        color: var(--text-color);
+      }
+
+      /* SETTINGS BUTTON */
+      #settings-button {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        font-size: var(--button-font-size);
+        background-color: var(--button-bg-color);
+        color: var(--button-text-color);
+        border: 1px solid var(--button-border-color);
+        border-radius: 8px;
+        z-index: 1001;
+        padding: var(--button-padding);
+      }
+
+      #settings-button:hover {
+        background-color: var(--link-hover-bg);
+        color: var(--link-hover-text);
+      }
+
+      /* SETTINGS OVERLAY (MODAL) */
+      #settings-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: none; /* hidden by default */
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #settings-overlay.active {
+        display: flex;
+      }
+
+      #settings-content {
+        background-color: var(--card-bg);
+        /* make it bigger */
+        width: 95%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px var(--box-shadow-color);
+        position: relative;
+      }
+
+      #settings-content h2 {
+        margin-top: 0;
+        color: var(--header-color);
+        font-family: var(--font-family);
+        font-weight: 600;
+        text-align: center;
+      }
+
+      /* 2-COLUMN LAYOUT FOR LABELS & FIELDS */
+      .settings-row {
+        display: grid;
+        grid-template-columns: 30% 70%;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .settings-row label {
+        font-size: 0.9rem;
+        color: var(--text-color);
+        align-self: center;
+      }
+
+      .settings-row input[type='text'],
+      .settings-row select {
+        font-size: 0.9rem;
+        padding: 0.4rem;
+        border: 1px solid var(--card-border);
+        border-radius: 4px;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+      }
+
+      #save-settings-button,
+      #close-settings-button {
+        margin: 0.5rem;
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--button-border-color);
+        border-radius: 8px;
+        background-color: var(--button-bg-color);
+        color: var(--button-text-color);
+        cursor: pointer;
+        font-size: var(--button-font-size);
+      }
+
+      #save-settings-button:hover,
+      #close-settings-button:hover {
+        background-color: var(--link-hover-bg);
+        color: var(--link-hover-text);
+      }
+    </style>
+  </head>
+  <body class="theme-default">
+    <button id="settings-button">Settings</button>
+    <h1>iOS Apps</h1>
+    <div id="recents-container">
+      <h2>Recent Apps</h2>
+      <div class="button-container" id="recent-apps"></div>
+    </div>
+    <div id="links-container"></div>
+
+    <p>
+      <small>
+        Note: This page requires the Shortcuts app to be installed and a
+        shortcut named "open_iOS_Apps" (by default) to be set up. The shortcut
+        will handle opening the requested apps.
+      </small>
+    </p>
+
+    <!-- SETTINGS OVERLAY (MODAL) -->
+    <div id="settings-overlay">
+      <div id="settings-content">
+        <h2>Settings</h2>
+
+        <!-- Shortcut URL Field -->
+        <div class="settings-row">
+          <label for="shortcutUrl">Shortcut URL:</label>
+          <input type="text" id="shortcutUrl" />
+        </div>
+
+        <!-- JSON URL Field (NEW) -->
+        <div class="settings-row">
+          <label for="jsonUrl">Apps JSON URL:</label>
+          <input type="text" id="jsonUrl" />
+        </div>
+
+        <!-- Font Family -->
+        <div class="settings-row">
+          <label for="fontFamily">Font Family:</label>
+          <select id="fontFamily">
+            <option
+              value="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+            >
+              System Default
+            </option>
+            <option value="'Georgia', serif">Georgia</option>
+            <option value="'Arial', sans-serif">Arial</option>
+            <option value="'Courier New', monospace">Courier New</option>
+          </select>
+        </div>
+
+        <!-- Font Size -->
+        <div class="settings-row">
+          <label for="fontSize">Font Size:</label>
+          <select id="fontSize">
+            <option value="14px">14</option>
+            <option value="16px">16</option>
+            <option value="18px">18</option>
+            <option value="20px">20</option>
+            <option value="22px">22</option>
+          </select>
+        </div>
+
+        <!-- Button Size -->
+        <div class="settings-row">
+          <label for="buttonSize">Button Size:</label>
+          <select id="buttonSize">
+            <option value="small">Small</option>
+            <option value="medium" selected>Medium</option>
+            <option value="large">Large</option>
+          </select>
+        </div>
+
+        <!-- Theme -->
+        <div class="settings-row">
+          <label for="themeSelect">Theme:</label>
+          <select id="themeSelect">
+            <option value="default">Default</option>
+            <option value="theme-1">Theme 1 (Light)</option>
+            <option value="theme-dark1">Dark 1</option>
+            <option value="theme-dark2">Dark 2</option>
+            <option value="theme-dark3">Dark 3</option>
+            <option value="theme-4">Greenish</option>
+          </select>
+        </div>
+
+        <div style="text-align: center;">
+          <button id="save-settings-button">Save</button>
+          <button id="close-settings-button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /*****************************************************************
+       * GLOBALS & DEFAULTS
+       *****************************************************************/
+      let customShortcutUrl =
+        localStorage.getItem('customShortcutUrl') ||
+        'shortcuts://run-shortcut?name=open_iOS_Apps&input='
+
+      // Default JSON URL
+      let customJsonUrl =
+        localStorage.getItem('jsonUrl') ||
+        'https://arfanc.neocities.org/ASSETS/iOS_App_lnks.json'
+
+      /*****************************************************************
+       * SETTINGS LOGIC
+       *****************************************************************/
+      const settingsButton = document.getElementById('settings-button')
+      const settingsOverlay = document.getElementById('settings-overlay')
+      const settingsContent = document.getElementById('settings-content')
+      const closeSettingsButton = document.getElementById(
+        'close-settings-button',
+      )
+      const saveSettingsButton = document.getElementById('save-settings-button')
+
+      const shortcutUrlInput = document.getElementById('shortcutUrl')
+      const jsonUrlInput = document.getElementById('jsonUrl')
+      const fontFamilySelect = document.getElementById('fontFamily')
+      const fontSizeSelect = document.getElementById('fontSize')
+      const buttonSizeSelect = document.getElementById('buttonSize')
+      const themeSelect = document.getElementById('themeSelect')
+
+      function openSettings() {
+        // Populate fields with stored (or default) settings
+        shortcutUrlInput.value = customShortcutUrl
+        jsonUrlInput.value = customJsonUrl
+
+        // Font Family
+        const storedFontFamily = localStorage.getItem('fontFamily')
+        if (storedFontFamily) {
+          fontFamilySelect.value = storedFontFamily
+        }
+
+        // Font Size
+        const storedFontSize = localStorage.getItem('fontSize')
+        if (storedFontSize) {
+          fontSizeSelect.value = storedFontSize
+        }
+
+        // Button Size
+        const storedButtonSize = localStorage.getItem('buttonSize') || 'medium'
+        buttonSizeSelect.value = storedButtonSize
+
+        // Theme
+        const storedTheme = localStorage.getItem('theme') || 'default'
+        themeSelect.value = storedTheme
+
+        settingsOverlay.classList.add('active')
+      }
+
+      function closeSettings() {
+        settingsOverlay.classList.remove('active')
+      }
+
+      function saveSettings() {
+        // Save shortcut URL
+        const newShortcutUrl = shortcutUrlInput.value.trim()
+        localStorage.setItem('customShortcutUrl', newShortcutUrl)
+        customShortcutUrl = newShortcutUrl
+
+        // Save JSON URL
+        const newJsonUrl = jsonUrlInput.value.trim()
+        localStorage.setItem('jsonUrl', newJsonUrl)
+        customJsonUrl = newJsonUrl
+
+        // Save font family
+        const newFontFamily = fontFamilySelect.value
+        localStorage.setItem('fontFamily', newFontFamily)
+
+        // Save font size
+        const newFontSize = fontSizeSelect.value
+        localStorage.setItem('fontSize', newFontSize)
+
+        // Save button size
+        const newButtonSize = buttonSizeSelect.value
+        localStorage.setItem('buttonSize', newButtonSize)
+
+        // Save theme
+        const newTheme = themeSelect.value
+        localStorage.setItem('theme', newTheme)
+
+        // Re-apply settings
+        applySettings()
+
+        // Reload app links from the new JSON (in case the user changed URL)
+        loadApps()
+
+        closeSettings()
+      }
+
+      function applySettings() {
+        // Apply saved font family and font size
+        const savedFontFamily =
+          localStorage.getItem('fontFamily') ||
+          "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+        const savedFontSize = localStorage.getItem('fontSize') || '16px'
+        document.documentElement.style.setProperty(
+          '--font-family',
+          savedFontFamily,
+        )
+        document.documentElement.style.setProperty('--font-size', savedFontSize)
+
+        // Apply button size
+        const savedButtonSize = localStorage.getItem('buttonSize') || 'medium'
+        if (savedButtonSize === 'small') {
+          document.documentElement.style.setProperty(
+            '--button-font-size',
+            '0.8rem',
+          )
+          document.documentElement.style.setProperty(
+            '--button-padding',
+            '0.3rem 0.6rem',
+          )
+        } else if (savedButtonSize === 'large') {
+          document.documentElement.style.setProperty(
+            '--button-font-size',
+            '1.1rem',
+          )
+          document.documentElement.style.setProperty(
+            '--button-padding',
+            '0.7rem 1.2rem',
+          )
+        } else {
+          // 'medium'
+          document.documentElement.style.setProperty(
+            '--button-font-size',
+            '0.9rem',
+          )
+          document.documentElement.style.setProperty(
+            '--button-padding',
+            '0.5rem 1rem',
+          )
+        }
+
+        // Apply theme
+        const savedTheme = localStorage.getItem('theme') || 'default'
+        document.body.className = '' // reset body classes
+        if (savedTheme === 'default') {
+          document.body.classList.add('theme-default')
+        } else {
+          document.body.classList.add(savedTheme)
+        }
+      }
+
+      settingsButton.addEventListener('click', openSettings)
+      closeSettingsButton.addEventListener('click', closeSettings)
+      saveSettingsButton.addEventListener('click', saveSettings)
+
+      // Close if user clicks outside the settings content
+      window.addEventListener('click', (e) => {
+        if (e.target === settingsOverlay) {
+          closeSettings()
+        }
+      })
+
+      // Apply settings on page load
+      applySettings()
+
+      /*****************************************************************
+       * RECENT APPS LOGIC
+       *****************************************************************/
+      function getRecentApps() {
+        const recentApps = localStorage.getItem('recentApps')
+        return recentApps ? JSON.parse(recentApps) : []
+      }
+
+      function addToRecents(appName) {
+        let recentApps = getRecentApps()
+        // Remove the app if it's already in recents
+        recentApps = recentApps.filter((app) => app !== appName)
+        // Add the app to the beginning
+        recentApps.unshift(appName)
+        // Keep only the last 10 apps
+        recentApps = recentApps.slice(0, 10)
+        localStorage.setItem('recentApps', JSON.stringify(recentApps))
+        updateRecentApps()
+      }
+
+      function updateRecentApps() {
+        const recentAppsContainer = document.getElementById('recent-apps')
+        recentAppsContainer.innerHTML = ''
+        const recentApps = getRecentApps()
+
+        recentApps.forEach((appName) => {
+          const linkButton = createAppLink(appName, true)
+          recentAppsContainer.appendChild(linkButton)
+        })
+
+        // Hide the recents section if empty
+        const recentsContainer = document.getElementById('recents-container')
+        recentsContainer.style.display = recentApps.length ? 'block' : 'none'
+      }
+
+      /*****************************************************************
+       * CREATE APP LINK
+       *****************************************************************/
+      function createAppLink(appName, isRecent = false) {
+        const linkButton = document.createElement('a')
+        // Use the custom shortcut URL from localStorage (or default)
+        linkButton.href = customShortcutUrl + encodeURIComponent(appName)
+        linkButton.textContent = appName
+
+        // Add click handler to update recents
+        if (!isRecent) {
+          linkButton.addEventListener('click', () => addToRecents(appName))
+        }
+
+        return linkButton
+      }
+
+      /*****************************************************************
+       * LOAD APPS FROM JSON
+       *****************************************************************/
+      function loadApps() {
+        // Use the custom JSON URL from localStorage (or default)
+        fetch(customJsonUrl)
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! Status: ${response.status}`)
+            }
+            return response.json()
+          })
+          .then((data) => {
+            const categoryMap = new Map()
+
+            data.forEach((item) => {
+              const { name, category } = item
+              if (!categoryMap.has(category)) {
+                categoryMap.set(category, [])
+              }
+              categoryMap.get(category).push(name)
+            })
+
+            const container = document.getElementById('links-container')
+            container.innerHTML = '' // clear old content if reloading
+
+            Array.from(categoryMap.entries())
+              .sort()
+              .forEach(([category, apps]) => {
+                const categoryHeader = document.createElement('h2')
+                categoryHeader.textContent = category
+                container.appendChild(categoryHeader)
+
+                const buttonContainer = document.createElement('div')
+                buttonContainer.className = 'button-container'
+
+                apps.sort().forEach((appName) => {
+                  const linkButton = createAppLink(appName)
+                  buttonContainer.appendChild(linkButton)
+                })
+
+                container.appendChild(buttonContainer)
+              })
+
+            // Initialize recent apps section
+            updateRecentApps()
+          })
+          .catch((error) => {
+            console.error('Error loading app data:', error)
+          })
+      }
+
+      // Initial load of apps
+      loadApps()
+    </script>
+  </body>
+</html>

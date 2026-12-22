@@ -1,0 +1,612 @@
+<!doctype html>
+<html>
+    <head>
+        <base href="/" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>html5_Browser</title>
+
+        <!-- Bootstrap 5 CSS -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+
+        <!-- Bootstrap Icons -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+            rel="stylesheet"
+        />
+
+        <!-- Google Fonts -->
+        <link
+            href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Poppins:wght@400;600&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- Animate.css -->
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+            rel="stylesheet"
+        />
+
+        <!-- Font Awesome for collapse icons -->
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+            rel="stylesheet"
+        />
+
+        <style>
+            body {
+                font-family: "Roboto", sans-serif;
+                transition:
+                    background-color 0.3s,
+                    color 0.3s;
+                width: 320px;
+                height: 1200px;
+                overflow-x: hidden;
+                position: relative;
+            }
+            body.dark-mode {
+                background-color: #333;
+                color: #f8f9fa;
+            }
+            h1 {
+                font-family: "Poppins", sans-serif;
+                font-weight: 600;
+                font-size: 1.5rem;
+            }
+            #file-list {
+                max-height: 900px;
+                overflow-y: auto;
+            }
+            .file-link {
+                transition: all 0.3s ease;
+                padding-left: 1.5rem; /* Indentation */
+                color: #007bff;
+                text-decoration: none;
+            }
+            .file-link:hover {
+                transform: translateX(5px);
+                color: #0056b3;
+                text-decoration: underline;
+            }
+            /* New style for list items */
+            .list-group-item {
+                border: none;
+                padding: 0.5rem 1rem;
+                background-color: transparent;
+            }
+            .list-group-item:hover {
+                background-color: rgba(0, 123, 255, 0.1);
+            }
+            /* Subfolder header style */
+            .subfolder-header {
+                font-size: 1.2rem;
+                margin-bottom: 0.5rem;
+                cursor: pointer;
+                position: relative;
+                padding: 0.5rem 1rem;
+                background-color: #f8f9fa;
+                border-radius: 0.25rem;
+                transition: background-color 0.3s;
+            }
+            .subfolder-header:hover {
+                background-color: #e2e6ea;
+            }
+            .dark-mode .subfolder-header {
+                background-color: #444;
+            }
+            .dark-mode .subfolder-header:hover {
+                background-color: #555;
+            }
+            /* Collapse toggle icon */
+            .collapse-toggle::after {
+                content: "\f078"; /* Font Awesome caret down icon */
+                font-family: "Font Awesome 5 Free";
+                font-weight: 900;
+                position: absolute;
+                right: 1rem;
+                top: 50%;
+                transform: translateY(-50%);
+            }
+            .collapsed .collapse-toggle::after {
+                content: "\f077"; /* Font Awesome caret up icon */
+            }
+            /* Adjust button positions */
+            #dark-mode-toggle,
+            #select-folder-icon,
+            #last-folder-btn {
+                position: fixed;
+                bottom: 20px;
+                z-index: 1000;
+                width: 50px;
+                height: 50px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0;
+                margin-right: 10px;
+            }
+            #dark-mode-toggle {
+                left: 20px;
+            }
+            #select-folder-icon {
+                left: 80px;
+            }
+            #last-folder-btn {
+                left: 140px;
+            }
+            /* Dark mode adjustments */
+            .dark-mode .file-link {
+                color: #66bfff;
+            }
+            .dark-mode .file-link:hover {
+                color: #99ccff;
+            }
+            .dark-mode .list-group-item:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container py-3">
+            <h1 class="text-center mb-4 animate__animated animate__fadeInDown">
+                html5_Browser
+            </h1>
+
+            <div class="row justify-content-center">
+                <div class="col-12">
+                    <div
+                        id="file-list"
+                        class="list-group animate__animated animate__fadeIn"
+                    ></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Select Folder Icon -->
+        <button
+            id="select-folder-icon"
+            class="btn btn-primary rounded-circle animate__animated animate__fadeInUp"
+            title="Select Folder"
+        >
+            <i class="bi bi-folder2-open"></i>
+        </button>
+
+        <!-- Load Last Used Folder Button -->
+        <button
+            id="last-folder-btn"
+            class="btn btn-secondary rounded-circle animate__animated animate__fadeInUp"
+            title="Load Last Used Folder"
+        >
+            <i class="bi bi-clock-history"></i>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button
+            id="dark-mode-toggle"
+            class="btn btn-secondary rounded-circle animate__animated animate__fadeInUp"
+            title="Toggle Dark Mode"
+        >
+            <i class="bi bi-moon"></i>
+        </button>
+
+        <!-- Bootstrap 5 JS Bundle with Popper -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- SweetAlert2 for better alerts -->
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        <script>
+            // Initialize variables
+            const selectFolderIcon =
+                document.getElementById("select-folder-icon");
+            const fileList = document.getElementById("file-list");
+            const darkModeToggle = document.getElementById("dark-mode-toggle");
+            const lastFolderBtn = document.getElementById("last-folder-btn");
+
+            let folderInput = null;
+            let lastDirHandle = null;
+
+            // IndexedDB setup for storing directory handle
+            let db;
+            const dbName = "FolderBrowserDB";
+
+            async function initDB() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(dbName, 1);
+                    request.onupgradeneeded = (event) => {
+                        db = event.target.result;
+                        db.createObjectStore("handles", { keyPath: "id" });
+                    };
+                    request.onsuccess = (event) => {
+                        db = event.target.result;
+                        resolve();
+                    };
+                    request.onerror = (event) => {
+                        reject(event.target.error);
+                    };
+                });
+            }
+
+            async function saveHandle(handle) {
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction(
+                        ["handles"],
+                        "readwrite",
+                    );
+                    const store = transaction.objectStore("handles");
+                    const request = store.put({
+                        id: "lastHandle",
+                        handle: handle,
+                    });
+                    request.onsuccess = () => resolve();
+                    request.onerror = (e) => reject(e.target.error);
+                });
+            }
+
+            async function getHandle() {
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction(["handles"], "readonly");
+                    const store = transaction.objectStore("handles");
+                    const request = store.get("lastHandle");
+                    request.onsuccess = (event) => {
+                        resolve(
+                            event.target.result
+                                ? event.target.result.handle
+                                : null,
+                        );
+                    };
+                    request.onerror = (e) => reject(e.target.error);
+                });
+            }
+
+            // Initialize the database and retrieve the last handle
+            initDB()
+                .then(async () => {
+                    if ("showDirectoryPicker" in window) {
+                        lastDirHandle = await getHandle();
+                        if (lastDirHandle) {
+                            await loadFilesFromHandle(lastDirHandle);
+                        }
+                    }
+                })
+                .catch(console.error);
+
+            // Event listener for the Select Folder icon
+            async function selectFolderBtnClickHandler() {
+                if ("showDirectoryPicker" in window) {
+                    // Enhanced folder selection using File System Access API
+                    try {
+                        const dirHandle = await window.showDirectoryPicker();
+                        lastDirHandle = dirHandle;
+                        await saveHandle(dirHandle); // Save the handle to IndexedDB
+                        const files =
+                            await getFilesFromDirectoryHandle(dirHandle);
+                        processFiles(files);
+
+                        Swal.fire({
+                            title: "Folder Loaded!",
+                            text: "HTML files have been successfully loaded.",
+                            icon: "success",
+                            confirmButtonText: "Great!",
+                        });
+                    } catch (err) {
+                        console.error("Error accessing the directory:", err);
+                        Swal.fire({
+                            title: "Oops...",
+                            text: "There was an error accessing the directory.",
+                            icon: "error",
+                            confirmButtonText: "OK",
+                        });
+                    }
+                } else {
+                    // Fallback for browsers that do not support showDirectoryPicker (e.g., Safari)
+                    if (!folderInput) {
+                        folderInput = document.createElement("input");
+                        folderInput.type = "file";
+                        folderInput.multiple = true;
+                        folderInput.accept = ".html";
+                        folderInput.className = "d-none";
+                        document.body.appendChild(folderInput);
+
+                        folderInput.addEventListener("change", (event) => {
+                            processFiles(event.target.files);
+                            Swal.fire({
+                                title: "Files Loaded!",
+                                text: "HTML files have been successfully loaded.",
+                                icon: "success",
+                                confirmButtonText: "Great!",
+                            });
+                        });
+                    }
+
+                    // Check if webkitdirectory is supported
+                    if ("webkitdirectory" in folderInput) {
+                        folderInput.webkitdirectory = true;
+                    } else {
+                        folderInput.webkitdirectory = false;
+                    }
+
+                    folderInput.click();
+                }
+            }
+
+            // Assign the click handler to the Select Folder icon
+            selectFolderIcon.addEventListener(
+                "click",
+                selectFolderBtnClickHandler,
+            );
+
+            // Event listener for the "Load Last Used Folder" button
+            lastFolderBtn.addEventListener("click", async () => {
+                if (lastDirHandle && "showDirectoryPicker" in window) {
+                    try {
+                        // Verify permission
+                        const permission =
+                            await lastDirHandle.requestPermission({
+                                mode: "read",
+                            });
+                        if (permission === "granted") {
+                            const files =
+                                await getFilesFromDirectoryHandle(
+                                    lastDirHandle,
+                                );
+                            processFiles(files);
+                            Swal.fire({
+                                title: "Folder Loaded!",
+                                text: "HTML files have been successfully loaded from the last used folder.",
+                                icon: "success",
+                                confirmButtonText: "Great!",
+                            });
+                        } else {
+                            Swal.fire({
+                                title: "Permission Denied",
+                                text: "Cannot access the folder without permission.",
+                                icon: "error",
+                                confirmButtonText: "OK",
+                            });
+                        }
+                    } catch (err) {
+                        console.error("Error loading last folder:", err);
+                        Swal.fire({
+                            title: "Oops...",
+                            text: "There was an error loading the last used folder.",
+                            icon: "error",
+                            confirmButtonText: "OK",
+                        });
+                    }
+                } else {
+                    Swal.fire({
+                        title: "Unavailable",
+                        text: "Cannot load the last used folder. This feature is only available in supported browsers like Chrome and Edge.",
+                        icon: "info",
+                        confirmButtonText: "OK",
+                    });
+                }
+            });
+
+            // Function to process files (modified to sort sections and handle collapse state)
+            function processFiles(files) {
+                fileList.innerHTML = "";
+                const folderMap = {};
+
+                for (let file of files) {
+                    if (file.name.endsWith(".html")) {
+                        const relativePath =
+                            file.webkitRelativePath ||
+                            file.fullPath ||
+                            file.name;
+                        const pathParts = relativePath.split("/");
+                        const folderName =
+                            pathParts.length > 1
+                                ? pathParts.slice(0, -1).join("/")
+                                : "Root";
+
+                        if (!folderMap[folderName]) {
+                            folderMap[folderName] = [];
+                        }
+                        folderMap[folderName].push(file);
+                    }
+                }
+
+                // Sort folder names
+                const sortedFolders = Object.keys(folderMap).sort();
+
+                sortedFolders.forEach((folder) => {
+                    const section = document.createElement("div");
+                    section.className = "subfolder-section";
+
+                    const header = document.createElement("h5");
+                    header.className = "subfolder-header collapse-toggle";
+                    header.textContent = folder;
+                    header.setAttribute("data-bs-toggle", "collapse");
+                    header.setAttribute(
+                        "data-bs-target",
+                        `#collapse-${folder.hashCode()}`,
+                    );
+                    header.setAttribute("aria-expanded", "true");
+                    header.setAttribute(
+                        "aria-controls",
+                        `collapse-${folder.hashCode()}`,
+                    );
+
+                    // Remember collapse state
+                    const isCollapsed =
+                        localStorage.getItem(`collapse-${folder}`) === "true";
+                    const collapseDiv = document.createElement("div");
+                    collapseDiv.className = "collapse show";
+                    if (isCollapsed) {
+                        collapseDiv.classList.remove("show");
+                        header.classList.add("collapsed");
+                        header.setAttribute("aria-expanded", "false");
+                    }
+                    collapseDiv.id = `collapse-${folder.hashCode()}`;
+
+                    header.addEventListener("click", () => {
+                        const collapsed =
+                            header.classList.contains("collapsed");
+                        localStorage.setItem(`collapse-${folder}`, collapsed);
+                    });
+
+                    section.appendChild(header);
+
+                    const group = document.createElement("div");
+                    group.className = "list-group";
+
+                    folderMap[folder].forEach((file) => {
+                        const link = createFileLink(file);
+                        group.appendChild(link);
+                    });
+
+                    collapseDiv.appendChild(group);
+                    section.appendChild(collapseDiv);
+                    fileList.appendChild(section);
+                });
+            }
+
+            // Function to create file links
+            function createFileLink(file) {
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(file);
+                link.textContent = file.name;
+                link.className =
+                    "list-group-item list-group-item-action file-link";
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.innerHTML = `<i class="bi bi-file-earmark-code me-2"></i>${file.name}`;
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    window.open(
+                        link.href,
+                        "_blank",
+                        "width=900,height=900,left=240,top=260",
+                    );
+                });
+                return link;
+            }
+
+            // Function to get files from directory handle
+            async function getFilesFromDirectoryHandle(dirHandle, path = "") {
+                const files = [];
+                for await (const [name, handle] of dirHandle.entries()) {
+                    if (
+                        handle.kind === "file" &&
+                        handle.name.endsWith(".html")
+                    ) {
+                        const file = await handle.getFile();
+                        file.fullPath = path + handle.name;
+                        files.push(file);
+                    } else if (handle.kind === "directory") {
+                        const subFiles = await getFilesFromDirectoryHandle(
+                            handle,
+                            path + handle.name + "/",
+                        );
+                        files.push(...subFiles);
+                    }
+                }
+                return files;
+            }
+
+            // Dark mode functions using localStorage
+            function saveTheme(theme) {
+                localStorage.setItem("theme", theme);
+            }
+
+            function loadTheme() {
+                const theme = localStorage.getItem("theme") || "light";
+                document.body.classList.toggle("dark-mode", theme === "dark");
+                updateThemeButton(theme);
+            }
+
+            function updateThemeButton(theme) {
+                const icon = darkModeToggle.querySelector("i");
+                if (theme === "dark") {
+                    icon.classList.remove("bi-moon");
+                    icon.classList.add("bi-sun");
+                } else {
+                    icon.classList.remove("bi-sun");
+                    icon.classList.add("bi-moon");
+                }
+            }
+
+            // Event listener for theme toggle
+            darkModeToggle.addEventListener("click", () => {
+                const isDarkMode = document.body.classList.toggle("dark-mode");
+                const newTheme = isDarkMode ? "dark" : "light";
+                saveTheme(newTheme);
+                updateThemeButton(newTheme);
+
+                Swal.fire({
+                    title: `${newTheme.charAt(0).toUpperCase() + newTheme.slice(1)} Mode Enabled`,
+                    icon: "success",
+                    timer: 1500,
+                    showConfirmButton: false,
+                });
+            });
+
+            // Remember collapse state on page load
+            document.addEventListener("DOMContentLoaded", () => {
+                loadTheme();
+                // Expand or collapse sections based on saved state
+                const collapseHeaders =
+                    document.querySelectorAll(".collapse-toggle");
+                collapseHeaders.forEach((header) => {
+                    const folder = header.textContent;
+                    const isCollapsed =
+                        localStorage.getItem(`collapse-${folder}`) === "true";
+                    const collapseDiv = document.getElementById(
+                        `collapse-${folder.hashCode()}`,
+                    );
+                    if (collapseDiv) {
+                        if (isCollapsed) {
+                            collapseDiv.classList.remove("show");
+                            header.classList.add("collapsed");
+                            header.setAttribute("aria-expanded", "false");
+                        } else {
+                            collapseDiv.classList.add("show");
+                            header.classList.remove("collapsed");
+                            header.setAttribute("aria-expanded", "true");
+                        }
+                    }
+                });
+            });
+
+            // Add animation when files are loaded
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.type === "childList") {
+                        mutation.addedNodes.forEach((node) => {
+                            if (
+                                node.nodeType === Node.ELEMENT_NODE &&
+                                node.classList.contains("file-link")
+                            ) {
+                                node.classList.add(
+                                    "animate__animated",
+                                    "animate__fadeInRight",
+                                );
+                            }
+                        });
+                    }
+                });
+            });
+
+            observer.observe(fileList, { childList: true, subtree: true });
+
+            // Helper function to generate a hash code for a string (folder name)
+            String.prototype.hashCode = function () {
+                var hash = 0,
+                    i,
+                    chr;
+                if (this.length === 0) return hash;
+                for (i = 0; i < this.length; i++) {
+                    chr = this.charCodeAt(i);
+                    hash = (hash << 5) - hash + chr;
+                    hash |= 0; // Convert to 32bit integer
+                }
+                return Math.abs(hash);
+            };
+        </script>
+    </body>
+</html>

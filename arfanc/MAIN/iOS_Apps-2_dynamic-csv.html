@@ -1,0 +1,246 @@
+<html>
+    <head>
+        <base href="/" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+        />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="theme-color" content="#f2f2f7" />
+        <meta name="apple-mobile-web-app-title" content="iOS Apps" />
+        <link
+            rel="apple-touch-icon"
+            href="https://cdn.icon-icons.com/icons2/114/PNG/512/launcher_19171.png"
+        />
+        <title>iOS Apps</title>
+        <style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                    Roboto, sans-serif;
+                max-width: 600px;
+                margin: 2rem auto;
+                padding: env(safe-area-inset-top) env(safe-area-inset-right)
+                    env(safe-area-inset-bottom) env(safe-area-inset-left);
+                line-height: 1.6;
+                background-color: #f2f2f7;
+                color: #343a40;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            h1 {
+                color: #495057;
+                text-align: center;
+                margin-bottom: 2rem;
+                font-weight: 600;
+            }
+
+            h2 {
+                color: #6c757d;
+                margin-top: 1.5rem;
+                margin-bottom: 1rem;
+                font-size: 1.2rem;
+                font-style: italic;
+                font-family: "Georgia", serif;
+            }
+
+            .button-container a {
+                display: inline-block;
+                margin: 0.3rem 0.3rem 0.3rem 0;
+                padding: 0.5rem 1rem;
+                text-decoration: none;
+                color: #007aff;
+                border: 1px solid #007aff;
+                border-radius: 8px;
+                transition: all 0.2s ease;
+                font-size: 0.9rem;
+                background-color: white;
+            }
+
+            .button-container a:hover,
+            .button-container a:active {
+                background-color: #007aff;
+                color: white;
+                transform: translateY(-1px);
+                box-shadow: 0 2px 4px rgba(0, 122, 255, 0.2);
+            }
+
+            p {
+                font-size: 0.9rem;
+                color: #666666;
+                margin-top: 2rem;
+                background-color: white;
+                padding: 1rem;
+                border-radius: 10px;
+                border: 1px solid #e5e5ea;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            }
+        </style>
+    </head>
+    <body>
+        <h1>iOS Apps</h1>
+        <div id="recents-container">
+            <h2>Recent Apps</h2>
+            <div class="button-container" id="recent-apps"></div>
+        </div>
+        <div id="links-container"></div>
+
+        <p>
+            <small>
+                Note: This page requires the Shortcuts app to be installed and a
+                shortcut named "open_app_from_neocities" to be set up. The
+                shortcut will handle opening the requested apps.
+            </small>
+        </p>
+
+        <script>
+            // Updated CSV data embedded as a string - one app per line with its category
+            const csvData = `name,category
+Amazon,Shopping
+App Store,utilities
+Arvest Go,Finance
+Calendar,Productivity
+Calculator,utilities
+ChatGPT,AI & Knowledge
+Claude,AI & Knowledge
+Clock,utilities
+Coinbase,Finance
+Eero,utilities
+FaceTime,Communication
+Files,System
+Find My,/second
+Fitness,Health & Wellness
+Freeform,Productivity
+Google Maps,Navigation
+Health,Health & Wellness
+Journal,Productivity
+Mail,Communication
+Maps,Navigation
+Messages,Communication
+Music,Entertainment
+Notes,Productivity
+Notion,/first
+Notion Calendar,Productivity
+Numbers,/second
+Pages,Productivity
+Passwords,System
+Perplexity,AI & Knowledge
+Phone,Communication
+Pocket Casts,/first
+Robinhood,Finance
+Roboform,utilities
+Sam's Club,Shopping
+Settings,/second
+Shortcuts,Productivity
+Spotify,Entertainment
+Stocks,utilities
+Strike,Finance
+Telegram,Communication
+Tjime,Productivity
+Trading View,/first
+Venmo,Finance
+Voice Memos,/second
+Walmart,Shopping
+Waze,/second
+Weather,utilities
+WhatsApp,/first
+X,/first
+YouTube,/first
+YouTube Music,/first`;
+
+            // Add new functions to handle recent apps
+            function getRecentApps() {
+                const recentApps = localStorage.getItem("recentApps");
+                return recentApps ? JSON.parse(recentApps) : [];
+            }
+
+            function addToRecents(appName) {
+                let recentApps = getRecentApps();
+                // Remove the app if it's already in recents
+                recentApps = recentApps.filter((app) => app !== appName);
+                // Add the app to the beginning
+                recentApps.unshift(appName);
+                // Keep only the last 10 apps
+                recentApps = recentApps.slice(0, 10);
+                localStorage.setItem("recentApps", JSON.stringify(recentApps));
+                updateRecentApps();
+            }
+
+            function updateRecentApps() {
+                const recentAppsContainer =
+                    document.getElementById("recent-apps");
+                recentAppsContainer.innerHTML = "";
+                const recentApps = getRecentApps();
+
+                recentApps.forEach((appName) => {
+                    const linkButton = createAppLink(appName, true);
+                    recentAppsContainer.appendChild(linkButton);
+                });
+
+                // Hide the recents section if empty
+                const recentsContainer =
+                    document.getElementById("recents-container");
+                recentsContainer.style.display = recentApps.length
+                    ? "block"
+                    : "none";
+            }
+
+            function createAppLink(appName, isRecent = false) {
+                const linkButton = document.createElement("a");
+                linkButton.href = `shortcuts://run-shortcut?name=open_app_from_neocities&input=${encodeURIComponent(appName)}`;
+                linkButton.textContent = appName;
+
+                // Add click handler to update recents
+                if (!isRecent) {
+                    linkButton.addEventListener("click", () =>
+                        addToRecents(appName),
+                    );
+                }
+
+                return linkButton;
+            }
+
+            function loadApps() {
+                // Parse CSV (skip header row)
+                const rows = csvData.split("\n").slice(1);
+                const categoryMap = new Map();
+
+                rows.forEach((row) => {
+                    const [name, category] = row
+                        .split(",")
+                        .map((item) => item.trim());
+                    if (!categoryMap.has(category)) {
+                        categoryMap.set(category, []);
+                    }
+                    categoryMap.get(category).push(name);
+                });
+
+                const container = document.getElementById("links-container");
+
+                Array.from(categoryMap.entries())
+                    .sort()
+                    .forEach(([category, apps]) => {
+                        const categoryHeader = document.createElement("h2");
+                        categoryHeader.textContent = category;
+                        container.appendChild(categoryHeader);
+
+                        const buttonContainer = document.createElement("div");
+                        buttonContainer.className = "button-container";
+
+                        apps.sort().forEach((appName) => {
+                            const linkButton = createAppLink(appName);
+                            buttonContainer.appendChild(linkButton);
+                        });
+
+                        container.appendChild(buttonContainer);
+                    });
+
+                // Initialize recent apps section
+                updateRecentApps();
+            }
+
+            loadApps();
+        </script>
+    </body>
+</html>

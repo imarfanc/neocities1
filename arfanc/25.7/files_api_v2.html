@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Files API Database Manager</title>
+    <!-- DaisyUI v5 & Tailwind v4 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@latest" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@latest"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@latest/themes.css" rel="stylesheet" type="text/css" />
+</head>
+<body class="min-h-screen bg-base-200">
+  <div class="flex">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-80 bg-base-200 p-6 shadow h-screen overflow-auto hidden">
+      <h1 class="text-2xl font-bold mb-4">Files API Manager</h1>
+      <div class="card bg-base-100 shadow mb-4">
+        <div class="card-body p-4">
+          <p><strong>Table:</strong> files_storage_v2</p>
+          <p><strong>API:</strong> arfan25-files-api-v2.val.run</p>
+        </div>
+      </div>
+      <button class="btn btn-info w-full mb-2" onclick="checkTable()">📊 Check Table Status</button>
+      <button class="btn btn-warning w-full mb-2" onclick="viewData()">👁️ View All Data</button>
+      <button class="btn btn-secondary w-full mb-2" onclick="listAllFiles()">📋 List All Files</button>
+      <button class="btn btn-info w-full mb-4" onclick="exportData()">💾 Export Data</button>
+      <div class="card bg-base-100 shadow mb-4">
+        <div class="card-body">
+          <h3 class="card-title text-lg">➕ Add New File</h3>
+          <div class="form-control">
+            <label class="label"><span class="label-text">Filename:</span></label>
+            <input type="text" id="filename" placeholder="example.txt" class="input input-bordered">
+          </div>
+          <div class="form-control">
+            <label class="label"><span class="label-text">Content:</span></label>
+            <textarea id="content" class="textarea textarea-bordered" placeholder="File content here..."></textarea>
+          </div>
+          <button class="btn btn-success mt-2" onclick="addFile()">➕ Add File</button>
+        </div>
+      </div>
+      <div class="card bg-base-100 shadow">
+        <div class="card-body">
+          <h3 class="card-title text-lg">📥 Import Data</h3>
+          <div class="form-control">
+            <input type="file" id="importFile" accept=".json" class="file-input file-input-bordered w-full">
+          </div>
+          <button class="btn btn-warning mt-2" onclick="importData()">📥 Import JSON</button>
+        </div>
+      </div>
+    </aside>
+    <!-- Main Panel -->
+    <div class="flex-1 flex flex-col">
+      <div class="navbar bg-base-100 shadow mb-4">
+        <button class="btn btn-primary" onclick="toggleSidebar()">☰ Menu</button>
+      </div>
+      <div class="p-6 flex-grow overflow-auto">
+        <div class="card bg-base-100 shadow-xl h-full">
+          <div class="card-body p-6">
+            <div id="result" class="mockup-code overflow-auto max-h-[80vh] p-4">
+              <pre><code>Welcome to the Files API Database Manager!
+
+Use the buttons on the left to manage your database.
+Results will appear here.</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+    <script>
+        const API_BASE = 'https://arfan25-files-api-v2.val.run';
+        const TABLE_NAME = 'files_storage_v2';
+        
+        // Show loading state
+        function showLoading() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<div class="flex justify-center items-center h-32"><span class="loading loading-spinner loading-lg"></span></div>`;
+        }
+        
+        // Show result with appropriate styling
+        function showResult(result, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            let bgClass = '';
+            if (type === 'success') bgClass = 'bg-success text-success-content';
+            if (type === 'error') bgClass = 'bg-error text-error-content';
+            if (type === 'info') bgClass = 'bg-info text-info-content';
+            
+            resultDiv.innerHTML = `<pre class="${bgClass} p-4 rounded-lg overflow-auto"><code>${typeof result === 'object' ? JSON.stringify(result, null, 2) : result}</code></pre>`;
+        }
+        
+        // Make API request with enhanced error handling
+        async function makeRequest(action, data = null) {
+            showLoading();
+            
+            const url = `${API_BASE}/admin/sql-table-manager?action=${action}&table=${TABLE_NAME}`;
+            const options = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            };
+            
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            
+            try {
+                const response = await fetch(url, options);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const text = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(text);
+                } catch (parseError) {
+                    showResult({
+                        success: false,
+                        message: 'Invalid JSON response from server',
+                        rawResponse: text,
+                        parseError: parseError.message
+                    }, 'error');
+                    return;
+                }
+                
+                showResult(result, result.success ? 'success' : 'error');
+            } catch (error) {
+                showResult({ 
+                    success: false,
+                    message: 'Error: ' + error.message 
+                }, 'error');
+            }
+        }
+        
+        // Database Actions
+        function checkTable() {
+          showLoading();
+          fetch(`${API_BASE}/files`)
+            .then(res => {
+              if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+              return res.json();
+            })
+            .then(data => showResult({ success: true, table: TABLE_NAME, count: data.files.length }, 'info'))
+            .catch(err => showResult({ success: false, message: err.message }, 'error'));
+        }
+
+        function viewData() {
+          showLoading();
+          (async () => {
+            try {
+              const res = await fetch(`${API_BASE}/files`);
+              if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+              const { files } = await res.json();
+              const details = [];
+              for (const f of files) {
+                const r = await fetch(`${API_BASE}/files/${encodeURIComponent(f.filename)}`);
+                if (!r.ok) {
+                  details.push({ filename: f.filename, error: `HTTP ${r.status}: ${r.statusText}` });
+                } else {
+                  details.push(await r.json());
+                }
+              }
+              showResult(details, 'info');
+            } catch (error) {
+              showResult({ success: false, message: error.message }, 'error');
+            }
+          })();
+        }
+        
+        function exportData() {
+            window.open(`${API_BASE}/admin/sql-table-manager?action=export&table=${TABLE_NAME}`, '_blank');
+        }
+        
+        // List all files from the main API
+        async function listAllFiles() {
+            showLoading();
+            
+            try {
+                const response = await fetch(`${API_BASE}/files`);
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showResult({
+                        success: true,
+                        message: 'Files retrieved successfully',
+                        count: result.files ? result.files.length : 0,
+                        files: result.files || []
+                    }, 'success');
+                } else {
+                    showResult({
+                        success: false,
+                        message: 'Failed to retrieve files',
+                        error: result.message || 'Unknown error'
+                    }, 'error');
+                }
+            } catch (error) {
+                showResult({ 
+                    success: false,
+                    message: 'Error: ' + error.message 
+                }, 'error');
+            }
+        }
+        
+        // Add a new file
+        function addFile() {
+            const filename = document.getElementById('filename').value.trim();
+            const content = document.getElementById('content').value.trim();
+            
+            if (!filename || !content) {
+                showResult({
+                    success: false,
+                    message: 'Please provide both filename and content'
+                }, 'error');
+                return;
+            }
+            
+            makeRequest('add', { filename, content });
+            
+            // Clear form
+            document.getElementById('filename').value = '';
+            document.getElementById('content').value = '';
+        }
+        
+        // Import data from JSON file
+        async function importData() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showResult({
+                    success: false,
+                    message: 'Please select a file to import'
+                }, 'error');
+                return;
+            }
+            
+            showLoading();
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/sql-table-manager?action=import&table=${TABLE_NAME}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                showResult(result, result.success ? 'success' : 'error');
+                
+                // Clear file input
+                fileInput.value = '';
+            } catch (error) {
+                showResult({ 
+                    success: false,
+                    message: 'Error: ' + error.message 
+                }, 'error');
+            }
+        }
+        
+        // Initialize with table status check
+        window.addEventListener('load', function() {
+            // Check table status on page load
+            setTimeout(() => {
+                checkTable();
+            }, 500);
+        });
+
+        function toggleSidebar() {
+          document.getElementById('sidebar').classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>

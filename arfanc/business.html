@@ -1,0 +1,618 @@
+<html><head><base href="https://businessevaluator.com/"><title>Advanced Business Purchase Feasibility Evaluator</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    :root {
+        --primary-color: #3498db;
+        --secondary-color: #2c3e50;
+        --background-color: #f8f9fa;
+        --text-color: #333;
+        --input-background: #fff;
+        --input-border: #ced4da;
+        --input-focus: #80bdff;
+        --success-color: #28a745;
+        --warning-color: #ffc107;
+        --danger-color: #dc3545;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: var(--text-color);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        background-color: var(--background-color);
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        width: 380px;
+        background-color: #fff;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        height: 100vh;
+        overflow-y: auto;
+        position: fixed;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar-content {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding-bottom: 120px; /* Increased space for the fixed button */
+    }
+
+    .main-content {
+        flex: 1;
+        padding: 2rem 3rem;
+        margin-left: 420px;
+        overflow-y: auto;
+    }
+
+    h1, h2, h3 {
+        color: var(--secondary-color);
+        margin-bottom: 1.5rem;
+    }
+
+    h1 {
+        font-size: 2rem;
+        font-weight: 300;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+        font-weight: 400;
+    }
+
+    h3 {
+        font-size: 1.2rem;
+        font-weight: 500;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+    }
+
+    .input-group {
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--secondary-color);
+    }
+
+    input[type="number"], input[type="range"] {
+        width: calc(100% - 24px);
+        padding: 0.75rem 12px;
+        border: 1px solid var(--input-border);
+        border-radius: 4px;
+        background-color: var(--input-background);
+        color: var(--text-color);
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        font-size: 1.1rem;
+        letter-spacing: 1px;
+    }
+
+    input[type="number"]:focus, input[type="range"]:focus {
+        border-color: var(--input-focus);
+        outline: 0;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    input[type="range"] {
+        -webkit-appearance: none;
+        height: 8px;
+        background: var(--input-border);
+        outline: none;
+        opacity: 0.7;
+        transition: opacity .2s;
+        margin-top: 0.5rem;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        background: var(--primary-color);
+        cursor: pointer;
+        border-radius: 50%;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        background: var(--primary-color);
+        cursor: pointer;
+        border-radius: 50%;
+    }
+
+    button {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background-color 0.3s, transform 0.1s;
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+
+    button:hover {
+        background-color: #2980b9;
+        transform: translateY(-1px);
+    }
+
+    button:active {
+        transform: translateY(1px);
+    }
+
+    #analysis {
+        background-color: #fff;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-top: 2rem;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 1.5rem;
+        background-color: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    th, td {
+        padding: 1rem 1.5rem;
+        text-align: left;
+        border-bottom: 1px solid var(--input-border);
+        transition: all 0.3s ease;
+    }
+
+    th {
+        background-color: var(--primary-color);
+        color: white;
+        font-weight: 500;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    tr:hover {
+        background-color: #f0f8ff;
+    }
+
+    tr:hover td {
+        color: #000;
+        font-weight: bold;
+    }
+
+    .example-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .example-buttons button {
+        flex: 1;
+    }
+
+    output {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        background-color: var(--primary-color);
+        color: white;
+        border-radius: 4px;
+        margin-left: 0.5rem;
+    }
+
+    .conclusion {
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        border-radius: 4px;
+        font-weight: 500;
+    }
+
+    .conclusion.positive {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: var(--success-color);
+    }
+
+    .conclusion.neutral {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: var(--warning-color);
+    }
+
+    .conclusion.negative {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: var(--danger-color);
+    }
+
+    .info-icon {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        background-color: var(--primary-color);
+        color: white;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 18px;
+        font-size: 12px;
+        cursor: help;
+        margin-left: 5px;
+    }
+
+    .tooltip {
+        visibility: hidden;
+        width: 200px;
+        background-color: #555;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 5px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        margin-left: -100px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .info-icon:hover .tooltip {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .analyze-button-container {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 380px;
+        padding: 1rem 2rem;
+        background-color: #fff;
+        box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .formula {
+        font-size: 0.85em;
+        color: #666;
+        font-style: italic;
+    }
+
+    /* Horror effect for table */
+    table:hover {
+        transform: scale(1.02);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        filter: contrast(1.1) saturate(1.2);
+    }
+
+    table:hover th {
+        background-color: #990000;
+    }
+
+    table:hover td {
+        color: #440000;
+    }
+</style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-content">
+            <h2>Input Parameters</h2>
+            
+            <div class="example-buttons">
+                <button onclick="loadExample(7500)">Example $7,500</button>
+                <button onclick="loadExample(10000)">Example $10,000</button>
+                <button onclick="loadExample(12500)">Example $12,500</button>
+            </div>
+
+            <h3>Rental Information</h3>
+            <div class="input-group">
+                <label for="currentRent">Current Monthly Rent Income ($):
+                    <span class="info-icon">i
+                        <span class="tooltip">The current monthly rental income generated by the property.</span>
+                    </span>
+                </label>
+                <input type="number" id="currentRent" min="0" step="100" required>
+            </div>
+            <div class="input-group">
+                <label for="rentIncrease">Annual Rent Increase (%):
+                    <span class="info-icon">i
+                        <span class="tooltip">The expected annual percentage increase in rental income.</span>
+                    </span>
+                </label>
+                <input type="range" id="rentIncrease" min="0" max="10" value="2" step="0.1">
+                <output for="rentIncrease" id="rentIncreaseOutput">2.0</output>
+            </div>
+            <div class="input-group">
+                <label for="annualCosts">Annual Costs ($):
+                    <span class="info-icon">i
+                        <span class="tooltip">The total annual costs associated with operating the property.</span>
+                    </span>
+                </label>
+                <input type="number" id="annualCosts" min="0" step="100" required>
+            </div>
+
+            <h3>Purchase Information</h3>
+            <div class="input-group">
+                <label for="salePrice">Sale Price ($):
+                    <span class="info-icon">i
+                        <span class="tooltip">The total purchase price of the property.</span>
+                    </span>
+                </label>
+                <input type="number" id="salePrice" min="0" step="1000" required>
+            </div>
+            <div class="input-group">
+                <label for="leaseTerm">Lease Term (Years):
+                    <span class="info-icon">i
+                        <span class="tooltip">The duration of the lease agreement in years.</span>
+                    </span>
+                </label>
+                <input type="range" id="leaseTerm" min="1" max="30" value="5">
+                <output for="leaseTerm" id="leaseTermOutput">5</output>
+            </div>
+            <div class="input-group">
+                <label for="loanCostPercentage">Loan Cost (% of Sale Price):
+                    <span class="info-icon">i
+                        <span class="tooltip">The percentage of the sale price that will be financed through a loan.</span>
+                    </span>
+                </label>
+                <input type="range" id="loanCostPercentage" min="0" max="100" value="80" step="1">
+                <output for="loanCostPercentage" id="loanCostPercentageOutput">80</output>
+            </div>
+            <div class="input-group">
+                <label for="downPaymentPercentage">Down Payment (% of Sale Price):
+                    <span class="info-icon">i
+                        <span class="tooltip">The percentage of the sale price paid as a down payment.</span>
+                    </span>
+                </label>
+                <input type="range" id="downPaymentPercentage" min="0" max="100" value="20" step="1">
+                <output for="downPaymentPercentage" id="downPaymentPercentageOutput">20</output>
+            </div>
+            <div class="input-group">
+                <label for="occupancyRate">Occupancy Rate (%):
+                    <span class="info-icon">i
+                        <span class="tooltip">The expected percentage of time the property will be occupied and generating rental income.</span>
+                    </span>
+                </label>
+                <input type="range" id="occupancyRate" min="0" max="100" value="90" step="1">
+                <output for="occupancyRate" id="occupancyRateOutput">90</output>
+            </div>
+        </div>
+        <div class="analyze-button-container">
+            <button onclick="analyzeBusinessPurchase()">Analyze Business Purchase</button>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <h1>Advanced Business Purchase Feasibility Evaluator</h1>
+        <div id="analysis"></div>
+    </div>
+
+    <script>
+        // Update output values for range inputs
+        document.getElementById('leaseTerm').addEventListener('input', function() {
+            document.getElementById('leaseTermOutput').textContent = this.value;
+        });
+        
+        document.getElementById('rentIncrease').addEventListener('input', function() {
+            document.getElementById('rentIncreaseOutput').textContent = parseFloat(this.value).toFixed(1);
+        });
+
+        document.getElementById('occupancyRate').addEventListener('input', function() {
+            document.getElementById('occupancyRateOutput').textContent = this.value;
+        });
+
+        document.getElementById('loanCostPercentage').addEventListener('input', function() {
+            document.getElementById('loanCostPercentageOutput').textContent = this.value;
+            document.getElementById('downPaymentPercentage').value = 100 - parseInt(this.value);
+            document.getElementById('downPaymentPercentageOutput').textContent = 100 - parseInt(this.value);
+        });
+
+        document.getElementById('downPaymentPercentage').addEventListener('input', function() {
+            document.getElementById('downPaymentPercentageOutput').textContent = this.value;
+            document.getElementById('loanCostPercentage').value = 100 - parseInt(this.value);
+            document.getElementById('loanCostPercentageOutput').textContent = 100 - parseInt(this.value);
+        });
+
+        function loadExample(monthlyRent) {
+            let salePrice, annualCosts, leaseTerm, loanCostPercentage, rentIncrease, occupancyRate;
+
+            switch(monthlyRent) {
+                case 7500:
+                    salePrice = 2000000;
+                    annualCosts = 12000;
+                    leaseTerm = 20;
+                    loanCostPercentage = 100;
+                    rentIncrease = 1;
+                    occupancyRate = 100;
+                    break;
+                case 10000:
+                    salePrice = 3000000;
+                    annualCosts = 12000;
+                    leaseTerm = 20;
+                    loanCostPercentage = 100;
+                    rentIncrease = 1;
+                    occupancyRate = 100;
+                    break;
+                case 12500:
+                    salePrice = 4000000;
+                    annualCosts = 12000;
+                    leaseTerm = 20;
+                    loanCostPercentage = 100;
+                    rentIncrease = 1;
+                    occupancyRate = 100;
+                    break;
+            }
+
+            document.getElementById('salePrice').value = salePrice;
+            document.getElementById('currentRent').value = monthlyRent;
+            document.getElementById('annualCosts').value = annualCosts;
+            document.getElementById('leaseTerm').value = leaseTerm;
+            document.getElementById('loanCostPercentage').value = loanCostPercentage;
+            document.getElementById('downPaymentPercentage').value = 100 - loanCostPercentage;
+            document.getElementById('rentIncrease').value = rentIncrease;
+            document.getElementById('occupancyRate').value = occupancyRate;
+
+            // Trigger events to update output displays
+            document.getElementById('leaseTerm').dispatchEvent(new Event('input'));
+            document.getElementById('rentIncrease').dispatchEvent(new Event('input'));
+            document.getElementById('occupancyRate').dispatchEvent(new Event('input'));
+            document.getElementById('loanCostPercentage').dispatchEvent(new Event('input'));
+            document.getElementById('downPaymentPercentage').dispatchEvent(new Event('input'));
+        }
+
+        function analyzeBusinessPurchase() {
+            // Get input values
+            const salePrice = parseFloat(document.getElementById('salePrice').value);
+            const currentRent = parseFloat(document.getElementById('currentRent').value);
+            const annualCosts = parseFloat(document.getElementById('annualCosts').value);
+            const leaseTerm = parseInt(document.getElementById('leaseTerm').value);
+            const loanCostPercentage = parseFloat(document.getElementById('loanCostPercentage').value) / 100;
+            const downPaymentPercentage = parseFloat(document.getElementById('downPaymentPercentage').value) / 100;
+            const rentIncrease = parseFloat(document.getElementById('rentIncrease').value) / 100;
+            const occupancyRate = parseFloat(document.getElementById('occupancyRate').value) / 100;
+
+            // Calculate loan cost and down payment
+            const loanCost = salePrice * loanCostPercentage;
+            const downPayment = salePrice * downPaymentPercentage;
+
+            // Perform calculations
+            let totalRent = 0;
+            let monthlyRent = currentRent;
+            for (let year = 1; year <= leaseTerm; year++) {
+                totalRent += monthlyRent * 12 * occupancyRate;
+                monthlyRent *= (1 + rentIncrease);
+            }
+
+            const annualRentalIncome = currentRent * 12 * occupancyRate;
+            const totalCosts = annualCosts * leaseTerm;
+            const totalLoanPayment = loanCost;
+            const netProfit = totalRent - totalCosts - totalLoanPayment;
+            const roi = (netProfit / salePrice) * 100;
+            const capRate = ((annualRentalIncome - annualCosts) / salePrice) * 100;
+            const freeCashFlow = annualRentalIncome - annualCosts - (totalLoanPayment / leaseTerm);
+            const dscr = (annualRentalIncome - annualCosts) / (totalLoanPayment / leaseTerm);
+            const breakEvenOccupancy = (annualCosts + (totalLoanPayment / leaseTerm)) / (currentRent * 12);
+            const profitPerYear = netProfit / leaseTerm;
+            const profitAnnualized = (Math.pow(1 + (netProfit / salePrice), 1 / leaseTerm) - 1) * 100;
+
+            // Generate conclusion
+            let conclusion = '';
+            let conclusionClass = '';
+            if (netProfit > 0 && roi > 10 && capRate > 8 && dscr > 1.25) {
+                conclusion = `<strong>Conclusion:</strong> This business purchase appears to be financially viable. The projected net profit is positive, the ROI is above 10%, the cap rate is above 8%, and the DSCR is above 1.25, which are all generally considered good indicators for a business investment.`;
+                conclusionClass = 'positive';
+            } else if (netProfit > 0 && roi > 5 && capRate > 5 && dscr > 1) {
+                conclusion = `<strong>Conclusion:</strong> This business purchase may be viable, but proceed with caution. While the projected net profit is positive and key metrics are acceptable, there might be room for improvement. Consider negotiating better terms or exploring ways to increase revenue or decrease costs.`;
+                conclusionClass = 'neutral';
+            } else {
+                conclusion = `<strong>Conclusion:</strong> This business purchase does not appear to be financially viable based on the current projections. The combination of low ROI, cap rate, and DSCR suggests high risk. It's recommended to reconsider this investment, negotiate significantly better terms, or explore other opportunities.`;
+                conclusionClass = 'negative';
+            }
+
+            // Generate analysis table
+            let analysisTable = `
+                <table>
+                    <tr><th>Metric</th><th>Value</th><th>Formula</th></tr>
+                    <tr>
+                        <td>Sale Price</td>
+                        <td>$${salePrice.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="formula">User Input</td>
+                    </tr>
+                    <tr>
+                        <td>Monthly Rent</td>
+                        <td>$${currentRent.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="formula">User Input</td>
+                    </tr>
+                    <tr>
+                        <td>Annual Rental Income</td>
+                        <td>$${annualRentalIncome.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="formula">Monthly Rent × 12 × Occupancy Rate</td>
+                    </tr>
+                    <tr>
+                        <td>Total Projected Rent Income</td>
+                        <td>$${totalRent.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="formula">Sum of (Annual Rent × Occupancy Rate) for each year, with annual rent increase</td>
+                    </tr>
+                    <tr>
+                        <td>Total Costs</td>
+                        <td>$${totalCosts.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="formula">Annual Costs × Lease Term</td>
+                    </tr>
+                    <tr>
+                        <td>Total Loan Cost</td>
+                        <td>$${loanCost.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="formula">Sale Price × Loan Cost Percentage</td>
+                    </tr>
+                    <tr>
+                        <td>Down Payment</td>
+                        <td>$${downPayment.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="formula">Sale Price × Down Payment Percentage</td>
+                    </tr>
+                    <tr>
+                        <td>Net Profit</td>
+                        <td>$${netProfit.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="formula">Total Projected Rent Income - Total Costs - Total Loan Cost</td>
+                    </tr>
+                    <tr>
+                        <td>Profit per Year</td>
+                        <td>$${profitPerYear.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="formula">Net Profit / Lease Term</td>
+                    </tr>
+                    <tr>
+                        <td>Profit Annualized</td>
+                        <td>${profitAnnualized.toFixed(2)}%</td>
+                        <td class="formula">((1 + (Net Profit / Sale Price))^(1 / Lease Term) - 1) × 100</td>
+                    </tr>
+                    <tr>
+                        <td>Free Cash Flow (Annual)</td>
+                        <td>$${freeCashFlow.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="formula">Annual Rental Income - Annual Costs - (Total Loan Cost / Lease Term)</td>
+                    </tr>
+                    <tr>
+                        <td>Cap Rate</td>
+                        <td>${capRate.toFixed(2)}%</td>
+                        <td class="formula">((Annual Rental Income - Annual Costs) / Sale Price) × 100</td>
+                    </tr>
+                    <tr>
+                        <td>Return on Investment (ROI)</td>
+                        <td>${roi.toFixed(2)}%</td>
+                        <td class="formula">(Net Profit / Sale Price) × 100</td>
+                    </tr>
+                    <tr>
+                        <td>DSCR (Debt Service Coverage Ratio)</td>
+                        <td>${dscr.toFixed(2)}</td>
+                        <td class="formula">(Annual Rental Income - Annual Costs) / (Total Loan Cost / Lease Term)</td>
+                    </tr>
+                    <tr>
+                        <td>Break-even Occupancy</td>
+                        <td>${(breakEvenOccupancy * 100).toFixed(2)}%</td>
+                        <td class="formula">((Annual Costs + (Total Loan Cost / Lease Term)) / (Monthly Rent × 12)) × 100</td>
+                    </tr>
+                </table>
+            `;
+
+            // Display analysis
+            document.getElementById('analysis').innerHTML = `
+                <div class="conclusion ${conclusionClass}">${conclusion}</div>
+                <h2>Business Purchase Analysis</h2>
+                ${analysisTable}
+            `;
+        }
+    </script>
+</body>
+</html>

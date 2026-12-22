@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en" x-data="startPageApp()" :class="theme" @keydown.window="handleKeydown($event)">
+<head>
+    <!-- Meta Tags -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Page</title>
+
+    <!-- Favicon -->
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-ENjdO4Dr2bkBIFxQpeoC2cWSPaVM4eFSTtaTxIvhV+oP0Y5R1qH2UBB03LGvv1z"
+      crossorigin="anonymous"
+    >
+
+    <!-- FontAwesome (Official CDN) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      integrity="sha512-pP7n6f/IrQ6w/eqZvxWzqdFhqC/ZVcKl+X1bKbD/ObPq1cVyw5tIbq14RJxtM2hj3Hg7uE52mXv4zYB0WnBnjw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    >
+
+    <!-- Custom CSS -->
+    <style>
+        /* Custom Themes */
+        .theme-light {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --card-bg: #f8f9fa;
+            --card-text: #000000;
+            --badge-bg: #007bff;
+            font-family: Arial, sans-serif;
+        }
+
+        .theme-dark {
+            --bg-color: #121212;
+            --text-color: #ffffff;
+            --card-bg: #1e1e1e;
+            --card-text: #ffffff;
+            --badge-bg: #17a2b8;
+            font-family: Arial, sans-serif;
+        }
+
+        .theme-retro {
+            --bg-color: #fdf6e3;
+            --text-color: #586e75;
+            --card-bg: #eee8d5;
+            --card-text: #073642;
+            --badge-bg: #b58900;
+            font-family: "Courier New", monospace;
+        }
+
+        .theme-future {
+            /* Customize the Future theme here */
+            --bg-color: #0e0e0e;
+            --text-color: #00ffea;
+            --card-bg: #1a1a1a;
+            --card-text: #00ffea;
+            --badge-bg: #ff007f;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            color: var(--card-text);
+            cursor: pointer;
+        }
+
+        .badge-color {
+            background-color: var(--badge-bg);
+        }
+
+        /* Custom Styles */
+        .search-dropdown {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .search-result-item.active {
+            background-color: var(--badge-bg);
+            color: var(--card-text);
+        }
+
+        /* Context Menu Styles */
+        .custom-context-menu {
+            position: absolute;
+            z-index: 1000;
+            display: none;
+            min-width: 150px;
+        }
+
+        .custom-context-menu.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-3">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="text-center flex-grow-1">Start Page</h1>
+            <div class="d-flex align-items-center">
+                <!-- Theme Toggle Button -->
+                <button class="btn btn-link me-2" @click="toggleTheme()" :title="'Current Theme: ' + themeName">
+                    <i :class="themeIcon" class="fa-xl"></i>
+                </button>
+                <!-- Settings Button -->
+                <button class="btn btn-link" @click="openSettings()" title="Settings">
+                    <i class="fas fa-gear fa-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2">
+                <!-- Sections and Categories (Placeholder) -->
+                <!-- Implement filtering logic here as needed -->
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-md-10">
+                <!-- Search Bar -->
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" placeholder="Search..." aria-label="Search"
+                        x-model="searchQuery" @input.debounce.300ms="filterResults()" @focus="showSearchResults = true" x-ref="searchInput">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        {{ searchMode }}
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" @click.prevent="setSearchMode('Bookmarks')">Bookmarks</a></li>
+                        <li><a class="dropdown-item" href="#" @click.prevent="setSearchMode('DuckDuckGo')">DuckDuckGo</a></li>
+                        <li><a class="dropdown-item" href="#" @click.prevent="setSearchMode('Perplexity')">Perplexity</a></li>
+                    </ul>
+                </div>
+                <!-- Search Results Dropdown -->
+                <div class="list-group position-relative" x-show="showSearchResults" @click.away="showSearchResults = false">
+                    <div class="list-group search-dropdown position-absolute w-100">
+                        <a href="#" class="list-group-item list-group-item-action search-result-item"
+                            :class="{'active': highlightedIndex === index}"
+                            x-for="(result, index) in filteredResults" :key="index"
+                            @click.prevent="selectResult(index)"
+                            @mouseenter="highlightedIndex = index">
+                            <i :class="result.icon me-2"></i> {{ result.title }}
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Bookmark Grid -->
+                <div class="row mt-4">
+                    <template x-for="bookmark in bookmarks" :key="bookmark.id">
+                        <div class="col-sm-6 col-md-4 col-lg-3 mb-4">
+                            <div class="card h-100" 
+                                 @click="openBookmark(bookmark)" 
+                                 @contextmenu.prevent="openContextMenu($event, bookmark)" 
+                                 tabindex="0" 
+                                 @keydown.enter="openBookmark(bookmark)">
+                                <img :src="bookmark.image_url" class="card-img-top" loading="lazy" alt="Bookmark Image">
+                                <div class="card-body d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title mb-0">{{ bookmark.title }}</h5>
+                                    <span class="badge rounded-pill badge-color">&nbsp;</span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Context Menu -->
+    <div class="dropdown custom-context-menu" :style="{top: contextMenuY + 'px', left: contextMenuX + 'px'}" x-show="showContextMenu">
+        <ul class="dropdown-menu show">
+            <li><a class="dropdown-item" href="#" @click.prevent="editBookmark(contextMenuBookmark)">Edit Bookmark</a></li>
+        </ul>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true" x-ref="settingsModal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Bookmarks JSON</h5>
+                    <button type="button" class="btn-close" @click="closeSettings()" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea class="form-control" rows="15" x-model="bookmarksJSON" aria-label="Bookmarks JSON"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @click="closeSettings()">Close</button>
+                    <button type="button" class="btn btn-primary" @click="saveBookmarks()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Bookmark Modal -->
+    <div class="modal fade" id="editBookmarkModal" tabindex="-1" aria-labelledby="editBookmarkModalLabel" aria-hidden="true" x-ref="editBookmarkModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Bookmark</h5>
+                    <button type="button" class="btn-close" @click="closeEditBookmark()" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <!-- Form Fields -->
+                        <div class="mb-3">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-control" x-model="editBookmarkData.title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Section</label>
+                            <input type="text" class="form-control" x-model="editBookmarkData.section">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <input type="text" class="form-control" x-model="editBookmarkData.category">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Color</label>
+                            <input type="color" class="form-control form-control-color" x-model="editBookmarkData.color" title="Choose your color">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">URL</label>
+                            <input type="url" class="form-control" x-model="editBookmarkData.url" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" x-model="editBookmarkData.description"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Image URL</label>
+                            <input type="url" class="form-control" x-model="editBookmarkData.image_url">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @click="closeEditBookmark()">Close</button>
+                    <button type="button" class="btn btn-primary" @click="saveEditedBookmark()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alpine.js (Official CDN without integrity attribute) -->
+    <script src="https://unpkg.com/alpinejs@3.14.2/dist/cdn.min.js" defer></script>
+
+    <!-- Bootstrap JS Bundle -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+8ABnI5YfNv9+NIBvYuQeI1NQ2XK"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- Main Script -->
+    <script>
+        function startPageApp() {
+            return {
+                // Theme Management
+                theme: localStorage.getItem('theme') || 'theme-light',
+                themeIconMap: {
+                    'theme-light': 'fas fa-sun',
+                    'theme-dark': 'fas fa-moon',
+                    'theme-future': 'fas fa-rocket',
+                    'theme-retro': 'fas fa-clock'
+                },
+                get themeIcon() {
+                    return this.themeIconMap[this.theme];
+                },
+                get themeName() {
+                    switch(this.theme) {
+                        case 'theme-light':
+                            return 'Light';
+                        case 'theme-dark':
+                            return 'Dark';
+                        case 'theme-future':
+                            return 'Future';
+                        case 'theme-retro':
+                            return 'Retro';
+                        default:
+                            return 'Light';
+                    }
+                },
+                toggleTheme() {
+                    const themes = ['theme-light', 'theme-dark', 'theme-future', 'theme-retro'];
+                    let currentIndex = themes.indexOf(this.theme);
+                    this.theme = themes[(currentIndex + 1) % themes.length];
+                    localStorage.setItem('theme', this.theme);
+                },
+
+                // Bookmarks Management
+                bookmarks: [],
+                bookmarksJSON: '',
+                searchQuery: '',
+                filteredResults: [],
+                showSearchResults: false,
+                searchMode: 'Bookmarks',
+                highlightedIndex: -1,
+
+                // Context Menu Management
+                contextMenuX: 0,
+                contextMenuY: 0,
+                showContextMenu: false,
+                contextMenuBookmark: null,
+
+                // Edit Bookmark Data
+                editBookmarkData: {},
+
+                init() {
+                    // Load bookmarks from localStorage
+                    const savedBookmarks = localStorage.getItem('bookmarks');
+                    if (savedBookmarks) {
+                        try {
+                            this.bookmarks = JSON.parse(savedBookmarks);
+                        } catch (e) {
+                            console.error('Error parsing bookmarks from localStorage:', e);
+                            this.bookmarks = [];
+                        }
+                    } else {
+                        // Sample bookmarks
+                        this.bookmarks = [
+                            {
+                                "id": 1,
+                                "title": "OpenAI",
+                                "section": "AI",
+                                "category": "Technology",
+                                "color": "#0052cc",
+                                "url": "https://openai.com",
+                                "description": "Artificial Intelligence research laboratory.",
+                                "image_url": "https://via.placeholder.com/150"
+                            },
+                            {
+                                "id": 2,
+                                "title": "Neocities",
+                                "section": "Hosting",
+                                "category": "Web",
+                                "color": "#ff4500",
+                                "url": "https://neocities.org",
+                                "description": "Free web hosting for all.",
+                                "image_url": "https://via.placeholder.com/150"
+                            }
+                        ];
+                        localStorage.setItem('bookmarks', JSON.stringify(this.bookmarks));
+                    }
+                    this.bookmarksJSON = JSON.stringify(this.bookmarks, null, 4);
+
+                    // Focus the search input on page load
+                    this.$nextTick(() => {
+                        this.$refs.searchInput.focus();
+                    });
+                },
+
+                // Settings Modal Management
+                openSettings() {
+                    const modal = new bootstrap.Modal(this.$refs.settingsModal);
+                    modal.show();
+                },
+                closeSettings() {
+                    const modal = bootstrap.Modal.getInstance(this.$refs.settingsModal);
+                    modal.hide();
+                },
+                saveBookmarks() {
+                    try {
+                        const parsed = JSON.parse(this.bookmarksJSON);
+                        if (Array.isArray(parsed)) {
+                            this.bookmarks = parsed;
+                            localStorage.setItem('bookmarks', JSON.stringify(this.bookmarks));
+                            alert('Bookmarks saved successfully!');
+                            this.closeSettings();
+                        } else {
+                            throw new Error('JSON data is not an array.');
+                        }
+                    } catch (e) {
+                        alert('Invalid JSON format: ' + e.message);
+                    }
+                },
+
+                // Search Functionality
+                filterResults() {
+                    if (this.searchQuery.trim() === '') {
+                        this.filteredResults = [];
+                        this.showSearchResults = false;
+                        return;
+                    }
+                    this.showSearchResults = true;
+                    if (this.searchMode === 'Bookmarks') {
+                        this.filteredResults = this.bookmarks.filter(b => b.title.toLowerCase().includes(this.searchQuery.toLowerCase()))
+                            .map(b => ({...b, icon: 'fas fa-bookmark'}));
+                    } else {
+                        // Search engines
+                        const engines = {
+                            'DuckDuckGo': {
+                                title: `Search DuckDuckGo for "${this.searchQuery}"`,
+                                url: `https://duckduckgo.com/?q=${encodeURIComponent(this.searchQuery)}`,
+                                icon: 'fab fa-duckduckgo'
+                            },
+                            'Perplexity': {
+                                title: `Search Perplexity for "${this.searchQuery}"`,
+                                url: `https://www.perplexity.ai/search?q=${encodeURIComponent(this.searchQuery)}`,
+                                icon: 'fas fa-search'
+                            }
+                        };
+                        const engine = engines[this.searchMode];
+                        this.filteredResults = [engine];
+                    }
+                    this.highlightedIndex = -1;
+                },
+                setSearchMode(mode) {
+                    this.searchMode = mode;
+                    this.searchQuery = '';
+                    this.filteredResults = [];
+                    this.showSearchResults = false;
+                },
+                handleKeydown(event) {
+                    if (this.showSearchResults && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+                        event.preventDefault();
+                        if (event.key === 'ArrowDown') {
+                            if (this.highlightedIndex < this.filteredResults.length - 1) {
+                                this.highlightedIndex++;
+                            }
+                        } else {
+                            if (this.highlightedIndex > 0) {
+                                this.highlightedIndex--;
+                            }
+                        }
+                    } else if (this.showSearchResults && event.key === 'Enter') {
+                        event.preventDefault();
+                        if (this.highlightedIndex >= 0) {
+                            this.selectResult(this.highlightedIndex);
+                        }
+                    }
+                },
+                selectResult(index) {
+                    const result = this.filteredResults[index];
+                    if (result.url) {
+                        window.open(result.url, '_blank');
+                    }
+                    this.showSearchResults = false;
+                    this.searchQuery = '';
+                },
+
+                // Bookmark Actions
+                openBookmark(bookmark) {
+                    window.open(bookmark.url, '_blank');
+                },
+                openContextMenu(event, bookmark) {
+                    this.contextMenuX = event.pageX;
+                    this.contextMenuY = event.pageY;
+                    this.showContextMenu = true;
+                    this.contextMenuBookmark = bookmark;
+
+                    // Close context menu when clicking elsewhere
+                    document.addEventListener('click', this.closeContextMenu);
+                },
+                closeContextMenu() {
+                    this.showContextMenu = false;
+                    this.contextMenuBookmark = null;
+                    document.removeEventListener('click', this.closeContextMenu);
+                },
+                editBookmark(bookmark) {
+                    this.showContextMenu = false;
+                    this.editBookmarkData = {...bookmark};
+                    const modal = new bootstrap.Modal(this.$refs.editBookmarkModal);
+                    modal.show();
+                },
+                saveEditedBookmark() {
+                    const index = this.bookmarks.findIndex(b => b.id === this.editBookmarkData.id);
+                    if (index !== -1) {
+                        this.bookmarks.splice(index, 1, this.editBookmarkData);
+                        localStorage.setItem('bookmarks', JSON.stringify(this.bookmarks));
+                        alert('Bookmark updated successfully!');
+                        this.closeEditBookmark();
+                    } else {
+                        alert('Bookmark not found.');
+                    }
+                },
+                closeEditBookmark() {
+                    const modal = bootstrap.Modal.getInstance(this.$refs.editBookmarkModal);
+                    modal.hide();
+                }
+            };
+        }
+    </script>
+</body>
+</html>

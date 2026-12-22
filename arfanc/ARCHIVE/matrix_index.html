@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Matrix: Neocities</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Welcome to the Matrix</h1>
+            <nav>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                    <li><a href="https://arfanc.neocities.org/copy_2.html">copy_2</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <section id="home">
+                <h2>Wake up, Adnan...</h2>
+                <p>The Matrix has you. Follow the white rabbit.</p>
+            </section>
+
+            <section id="about">
+                <h2>What is the Matrix?</h2>
+                <p>The Matrix is everywhere. It is all around us. Even now, in this very room.</p>
+            </section>
+
+            <section id="contact">
+                <h2>Jack In</h2>
+                <form>
+                    <label for="name">Name:</label>
+                    <input type="text" id="name" name="name" required>
+
+                    <label for="message">Message:</label>
+                    <textarea id="message" name="message" required></textarea>
+
+                    <button type="submit">Send</button>
+                </form>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 The Matrix</p>
+        </footer>
+    </div>
+    <canvas id="matrix-rain"></canvas>
+
+    <script>
+        const matrixRain = document.getElementById('matrix-rain');
+        const ctx = matrixRain.getContext('2d');
+
+        matrixRain.width = window.innerWidth;
+        matrixRain.height = window.innerHeight;
+
+        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+        const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const nums = '0123456789';
+
+        const alphabet = katakana + latin + nums;
+
+        const fontSize = 16;
+        const columns = matrixRain.width / fontSize;
+
+        const rainDrops = [];
+
+        for (let x = 0; x < columns; x++) {
+            rainDrops[x] = 1;
+        }
+
+        let currentColor = '#0F0';
+        let startTime = Date.now();
+        let rainbowMode = false;
+
+        function getRandomColor() {
+            return `hsl(${Math.random() * 360}, 100%, 50%)`;
+        }
+
+        const draw = () => {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, matrixRain.width, matrixRain.height);
+
+            const elapsedTime = (Date.now() - startTime) / 1000;
+
+            if (elapsedTime > 30) {
+                rainbowMode = true;
+            } else if (elapsedTime > 15) {
+                currentColor = '#F00';
+            }
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                
+                if (rainbowMode) {
+                    ctx.fillStyle = getRandomColor();
+                } else {
+                    ctx.fillStyle = currentColor;
+                }
+
+                ctx.font = fontSize + 'px monospace';
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                if (rainDrops[i] * fontSize > matrixRain.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        };
+
+        setInterval(draw, 30);
+
+        window.addEventListener('resize', () => {
+            matrixRain.width = window.innerWidth;
+            matrixRain.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,819 @@
+<!doctype html>
+<html>
+    <head>
+        <base href="/" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Welcome to Silly City</title>
+        <link
+            rel="icon"
+            type="image/png"
+            href="https://arfanc.neocities.org/assets/b5p0H4-RSDu69pruSosbHA-removebg-preview.png"
+            sizes="32x32"
+        />
+        <link
+            href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+            rel="stylesheet"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+        <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+        <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+        <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+        <style>
+            body {
+                background: linear-gradient(
+                    90deg,
+                    #fca4cbee 0%,
+                    #fcd4a4ee 100%
+                );
+                font-family: monospace;
+                padding: 40px 10px;
+                font-size: 12pt;
+                position: relative;
+            }
+            h1,
+            a {
+                color: #ff0073;
+            }
+            .inline-toma {
+                vertical-align: bottom;
+            }
+            .silly-button {
+                background: rgba(255, 255, 255, 0.5);
+                width: 70%;
+                height: 48px;
+                display: flex;
+                justify-content: left;
+                align-items: center;
+                padding-left: 20px;
+            }
+            .tiny-link {
+                color: #007bff;
+                text-decoration: none;
+                font-size: 0.8rem;
+                font-style: italic;
+                margin-bottom: 2px;
+                display: inline-block;
+            }
+            .exit-button,
+            .settings-button {
+                position: fixed;
+                background: #3182ce;
+                color: white;
+                width: 40px;
+                height: 40px;
+                border: none;
+                border-radius: 50%;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+                transition:
+                    background 0.3s,
+                    transform 0.3s;
+            }
+            .exit-button2 {
+                background: #3182ce;
+                color: white;
+                width: 40px;
+                height: 40px;
+                border: none;
+                border-radius: 50%;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+                transition:
+                    background 0.3s,
+                    transform 0.3s;
+            }
+            .exit-button {
+                top: 16px;
+                right: 16px;
+                background: #e53e3e;
+            }
+            .exit-button:hover {
+                background: #c53030;
+                transform: scale(1.1);
+            }
+            .exit-button2 {
+                top: 16px;
+                right: 16px;
+                background: #e53e3e;
+            }
+            .exit-button2:hover {
+                background: #c53030;
+                transform: scale(1.1);
+            }
+            .settings-button {
+                bottom: 16px;
+                left: 16px;
+            }
+            .settings-button:hover {
+                background: #2b6cb0;
+                transform: scale(1.1);
+            }
+            .settings-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .settings-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1rem;
+            }
+            .clicked-link {
+                opacity: 0.5;
+            }
+            .disabled-link {
+                pointer-events: none;
+                color: gray;
+                opacity: 0.6;
+            }
+            .dynamic-link {
+                color: #c71585;
+                font-size: 1.2rem;
+                font-style: italic;
+                font-family: monospace;
+                text-decoration: none;
+                margin-bottom: 2px;
+                display: inline-block;
+                position: relative;
+                transition: color 0.3s;
+            }
+            .dynamic-link:hover {
+                color: #d870a0;
+            }
+            .spinner {
+                display: inline-block;
+                width: 14px;
+                height: 14px;
+                border: 2px solid rgba(0, 0, 0, 0.2);
+                border-top-color: #c71585;
+                border-radius: 50%;
+                animation: spin 0.6s linear infinite;
+                margin-left: 5px;
+                vertical-align: middle;
+            }
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            .links-header {
+                display: flex;
+                align-items: center;
+            }
+            .hidden {
+                display: none;
+            }
+        </style>
+        <script>
+            document.documentElement.classList.add("hidden");
+            window.addEventListener("load", function () {
+                document.documentElement.classList.remove("hidden");
+            });
+        </script>
+    </head>
+    <body class="max-w-3xl mx-auto">
+        <div id="app"></div>
+        <script type="text/babel">
+            const { useState, useEffect } = React;
+
+            function App() {
+                // State to hold the links data
+                const [links, setLinks] = useState([]);
+
+                // State to control expansion of categories and subcategories
+                const [expandedCategories, setExpandedCategories] = useState(
+                    {},
+                );
+                const [expandedSubcategories, setExpandedSubcategories] =
+                    useState({});
+
+                // State to show/hide settings modal
+                const [showSettings, setShowSettings] = useState(false);
+
+                // State to disable links temporarily
+                const [disabledLinks, setDisabledLinks] = useState({});
+
+                // State to hold the external links URL
+                const [externalLinksUrl, setExternalLinksUrl] = useState(() => {
+                    return (
+                        localStorage.getItem("externalLinksUrl") ||
+                        "https://arfanc.neocities.org/assets/links.txt"
+                    );
+                });
+
+                // Fetch the links from external .txt file
+                const fetchLinks = () => {
+                    const url = externalLinksUrl;
+                    fetch(url)
+                        .then((response) => {
+                            if (!response.ok) {
+                                throw new Error(
+                                    `HTTP error! status: ${response.status}`,
+                                );
+                            }
+                            return response.text();
+                        })
+                        .then((text) => {
+                            const parsedLinks = parseLinksFromText(text);
+                            setLinks(parsedLinks);
+                            expandAllCategories(parsedLinks);
+                        });
+                };
+
+                // Parse the .txt file into categories, subcategories, and items
+                const parseLinksFromText = (text) => {
+                    const lines = text.split("\n");
+                    const categories = {};
+
+                    lines.forEach((line) => {
+                        const parsed = parseLine(line);
+                        if (!parsed) {
+                            return; // Skip empty lines and comments
+                        }
+                        const { category, subcategory, linkText, fullText } =
+                            parsed;
+
+                        const catName = category || "Uncategorized";
+
+                        if (!categories[catName]) {
+                            categories[catName] = {
+                                name: catName,
+                                subcategories: {},
+                                items: [],
+                            };
+                        }
+
+                        if (subcategory) {
+                            const subcatName = subcategory;
+                            if (
+                                !categories[catName].subcategories[subcatName]
+                            ) {
+                                categories[catName].subcategories[subcatName] =
+                                    {
+                                        name: subcatName,
+                                        items: [],
+                                    };
+                            }
+                            categories[catName].subcategories[
+                                subcatName
+                            ].items.push({
+                                linkText,
+                                fullText,
+                            });
+                        } else {
+                            categories[catName].items.push({
+                                linkText,
+                                fullText,
+                            });
+                        }
+                    });
+
+                    // Convert categories object to array for ordering
+                    const categoriesArray = [];
+
+                    for (const catName in categories) {
+                        const category = categories[catName];
+                        const subcategoriesArray = [];
+
+                        for (const subcatName in category.subcategories) {
+                            subcategoriesArray.push({
+                                name: subcatName,
+                                items: category.subcategories[subcatName].items,
+                            });
+                        }
+
+                        categoriesArray.push({
+                            name: category.name,
+                            subcategories: subcategoriesArray,
+                            items: category.items,
+                        });
+                    }
+
+                    return categoriesArray;
+                };
+
+                // Parse individual line into category, subcategory, linkText, and fullText
+                const parseLine = (line) => {
+                    const trimmedLine = line.trim();
+                    if (!trimmedLine || trimmedLine.startsWith("#")) {
+                        return null; // Ignore empty lines and comments
+                    }
+
+                    const fullText = trimmedLine; // For URL
+                    let category = null;
+                    let subcategory = null;
+                    let linkText = null;
+
+                    if (trimmedLine.startsWith("[")) {
+                        const closingBracketIndex = trimmedLine.indexOf("]");
+                        if (closingBracketIndex !== -1) {
+                            // Extract category and optional subcategory
+                            const categorySubcategory = trimmedLine.substring(
+                                1,
+                                closingBracketIndex,
+                            );
+                            let afterBracket = trimmedLine.substring(
+                                closingBracketIndex + 1,
+                            );
+
+                            // Ignore the character immediately after ']' (if it's a space or '_')
+                            if (
+                                afterBracket.length > 0 &&
+                                (afterBracket[0] === " " ||
+                                    afterBracket[0] === "_")
+                            ) {
+                                afterBracket = afterBracket.substring(1);
+                            }
+
+                            linkText = afterBracket;
+
+                            // Split category and subcategory
+                            const parts = categorySubcategory.split(",");
+                            category = parts[0] || null;
+                            subcategory = parts[1] || null;
+                        } else {
+                            // No closing ']', treat as uncategorized
+                            category = "Uncategorized";
+                            linkText = trimmedLine;
+                        }
+                    } else {
+                        // Uncategorized
+                        category = "Uncategorized";
+                        linkText = trimmedLine;
+                    }
+
+                    return {
+                        category,
+                        subcategory,
+                        linkText,
+                        fullText,
+                    };
+                };
+
+                // Fetch links when component mounts or externalLinksUrl changes
+                useEffect(() => {
+                    fetchLinks();
+                }, [externalLinksUrl]);
+
+                // Expand all categories and subcategories
+                const expandAllCategories = (links) => {
+                    const newExpandedCategories = {};
+                    const newExpandedSubcategories = {};
+
+                    links.forEach((category) => {
+                        newExpandedCategories[category.name] = true;
+                        if (category.subcategories.length > 0) {
+                            newExpandedSubcategories[category.name] = {};
+                            category.subcategories.forEach((subcategory) => {
+                                newExpandedSubcategories[category.name][
+                                    subcategory.name
+                                ] = true;
+                            });
+                        }
+                    });
+
+                    setExpandedCategories(newExpandedCategories);
+                    setExpandedSubcategories(newExpandedSubcategories);
+                };
+
+                // Save externalLinksUrl to localStorage when it changes
+                useEffect(() => {
+                    localStorage.setItem("externalLinksUrl", externalLinksUrl);
+                }, [externalLinksUrl]);
+
+                // Toggle expansion of a category
+                const toggleCategory = (categoryName) => {
+                    setExpandedCategories((prev) => ({
+                        ...prev,
+                        [categoryName]: !prev[categoryName],
+                    }));
+                };
+
+                // Toggle expansion of a subcategory
+                const toggleSubcategory = (categoryName, subcategoryName) => {
+                    setExpandedSubcategories((prev) => ({
+                        ...prev,
+                        [categoryName]: {
+                            ...prev[categoryName],
+                            [subcategoryName]:
+                                !prev[categoryName][subcategoryName],
+                        },
+                    }));
+                };
+
+                // Toggle expansion of all categories and subcategories
+                const toggleAll = (expand) => {
+                    const newExpandedCategories = {};
+                    const newExpandedSubcategories = {};
+
+                    links.forEach((category) => {
+                        newExpandedCategories[category.name] = expand;
+                        if (category.subcategories.length > 0) {
+                            newExpandedSubcategories[category.name] = {};
+                            category.subcategories.forEach((subcategory) => {
+                                newExpandedSubcategories[category.name][
+                                    subcategory.name
+                                ] = expand;
+                            });
+                        }
+                    });
+
+                    setExpandedCategories(newExpandedCategories);
+                    setExpandedSubcategories(newExpandedSubcategories);
+                };
+
+                // Get total number of links
+                const getLinkCount = () => {
+                    let count = 0;
+                    links.forEach((category) => {
+                        count += category.items.length;
+                        category.subcategories.forEach((subcategory) => {
+                            count += subcategory.items.length;
+                        });
+                    });
+                    return count;
+                };
+
+                // Close the window
+                const closeWindow = () => {
+                    window.close();
+                };
+
+                // Handle link click
+                const handleLinkClick = (item, e) => {
+                    if (disabledLinks[item.fullText]) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    setDisabledLinks((prev) => ({
+                        ...prev,
+                        [item.fullText]: true,
+                    }));
+
+                    setTimeout(() => {
+                        setDisabledLinks((prev) => ({
+                            ...prev,
+                            [item.fullText]: false,
+                        }));
+                    }, 5000);
+                };
+
+                // Handle right-click on link
+                const handleRightClick = (item, e) => {
+                    e.preventDefault();
+                    const encodedItem = encodeURIComponent(item.fullText);
+                    window.location.href = `kmtrigger://macro=neocities_open_links_dynamically&value=${encodedItem}`;
+                };
+
+                // Check if all categories are expanded
+                const allExpanded = () => {
+                    return links.every(
+                        (category) => expandedCategories[category.name],
+                    );
+                };
+
+                return (
+                    <React.Fragment>
+                        {/* Exit Button */}
+                        <button
+                            onClick={closeWindow}
+                            className="exit-button"
+                            aria-label="Exit"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="24"
+                                height="30"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                transform="skewX(-10)"
+                            >
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+
+                        {/* Silly Button */}
+                        <div className="silly-button mt-4">
+                            <a href="https://silly.city">
+                                <span className="h96">
+                                    {getLinkCount()} links
+                                </span>
+                            </a>
+                        </div>
+
+                        {/* Links Hierarchy */}
+                        <div className="links-hierarchy border border-black p-4 mt-4">
+                            <div className="links-header">
+                                <h2 className="text-xl font-bold mb-2 inline-block">
+                                    Links
+                                </h2>
+                            </div>
+
+                            {/* Edit Links */}
+                            <div className="mb-4">
+                                <a
+                                    href={`kmtrigger://macro=${encodeURIComponent("edit Macros")}`}
+                                    className="tiny-link edit-macros-link"
+                                    onContextMenu={(e) => {
+                                        e.preventDefault();
+                                        const encodedItem =
+                                            encodeURIComponent("edit Macros");
+                                        window.location.href = `kmtrigger://macro=neocities_open_links_dynamically&value=${encodedItem}`;
+                                    }}
+                                >
+                                    edit Macros
+                                </a>
+                                <span
+                                    className="separator"
+                                    style={{ color: "black" }}
+                                >
+                                    {" "}
+                                    |{" "}
+                                </span>
+                                <a
+                                    href={`kmtrigger://macro=${encodeURIComponent("edit HTML")}`}
+                                    className="tiny-link edit-macros-link"
+                                    onContextMenu={(e) => {
+                                        e.preventDefault();
+                                        const encodedItem =
+                                            encodeURIComponent("edit HTML");
+                                        window.location.href = `kmtrigger://macro=neocities_open_links_dynamically&value=${encodedItem}`;
+                                    }}
+                                >
+                                    edit HTML
+                                </a>
+                                <span
+                                    className="separator"
+                                    style={{ color: "black" }}
+                                >
+                                    {" "}
+                                    |{" "}
+                                </span>
+                                <a
+                                    href={`kmtrigger://macro=${encodeURIComponent("edit TXT")}`}
+                                    className="tiny-link edit-macros-link"
+                                    onContextMenu={(e) => {
+                                        e.preventDefault();
+                                        const encodedItem =
+                                            encodeURIComponent("edit TXT");
+                                        window.location.href = `kmtrigger://macro=neocities_open_links_dynamically&value=${encodedItem}`;
+                                    }}
+                                >
+                                    edit TXT
+                                </a>
+                            </div>
+
+                            {/* Toggle All Button */}
+                            <button
+                                onClick={() => toggleAll(!allExpanded())}
+                                className="bg-blue-500 text-white px-4 py-2 rounded mb-4"
+                            >
+                                {allExpanded() ? "Collapse All" : "Expand All"}
+                            </button>
+
+                            {/* Categories and Links */}
+                            <ul>
+                                {links.map((category) => (
+                                    <li key={category.name}>
+                                        {/* Category Name */}
+                                        <span
+                                            onClick={() =>
+                                                toggleCategory(category.name)
+                                            }
+                                            className="cursor-pointer font-semibold"
+                                        >
+                                            {category.name}
+                                        </span>
+                                        {expandedCategories[category.name] && (
+                                            <ul>
+                                                {/* Items directly under category */}
+                                                {category.items.map((item) => (
+                                                    <li key={item.fullText}>
+                                                        <a
+                                                            href={`kmtrigger://macro=${encodeURIComponent(item.fullText)}`}
+                                                            className={`dynamic-link ${disabledLinks[item.fullText] ? "disabled-link" : ""}`}
+                                                            onClick={(e) =>
+                                                                handleLinkClick(
+                                                                    item,
+                                                                    e,
+                                                                )
+                                                            }
+                                                            onContextMenu={(
+                                                                e,
+                                                            ) =>
+                                                                handleRightClick(
+                                                                    item,
+                                                                    e,
+                                                                )
+                                                            }
+                                                        >
+                                                            {item.linkText}
+                                                            {disabledLinks[
+                                                                item.fullText
+                                                            ] && (
+                                                                <span className="spinner"></span>
+                                                            )}
+                                                        </a>
+                                                    </li>
+                                                ))}
+
+                                                {/* Subcategories */}
+                                                {category.subcategories.map(
+                                                    (subcategory) => (
+                                                        <li
+                                                            key={
+                                                                subcategory.name
+                                                            }
+                                                            style={{
+                                                                marginLeft:
+                                                                    "20px",
+                                                            }}
+                                                        >
+                                                            {/* Subcategory Name */}
+                                                            <span
+                                                                onClick={() =>
+                                                                    toggleSubcategory(
+                                                                        category.name,
+                                                                        subcategory.name,
+                                                                    )
+                                                                }
+                                                                className="cursor-pointer font-semibold"
+                                                            >
+                                                                {
+                                                                    subcategory.name
+                                                                }
+                                                            </span>
+                                                            {expandedSubcategories[
+                                                                category.name
+                                                            ] &&
+                                                                expandedSubcategories[
+                                                                    category
+                                                                        .name
+                                                                ][
+                                                                    subcategory
+                                                                        .name
+                                                                ] && (
+                                                                    <ul>
+                                                                        {subcategory.items.map(
+                                                                            (
+                                                                                item,
+                                                                            ) => (
+                                                                                <li
+                                                                                    key={
+                                                                                        item.fullText
+                                                                                    }
+                                                                                >
+                                                                                    <a
+                                                                                        href={`kmtrigger://macro=${encodeURIComponent(item.fullText)}`}
+                                                                                        className={`dynamic-link ${disabledLinks[item.fullText] ? "disabled-link" : ""}`}
+                                                                                        onClick={(
+                                                                                            e,
+                                                                                        ) =>
+                                                                                            handleLinkClick(
+                                                                                                item,
+                                                                                                e,
+                                                                                            )
+                                                                                        }
+                                                                                        onContextMenu={(
+                                                                                            e,
+                                                                                        ) =>
+                                                                                            handleRightClick(
+                                                                                                item,
+                                                                                                e,
+                                                                                            )
+                                                                                        }
+                                                                                    >
+                                                                                        {
+                                                                                            item.linkText
+                                                                                        }
+                                                                                        {disabledLinks[
+                                                                                            item
+                                                                                                .fullText
+                                                                                        ] && (
+                                                                                            <span className="spinner"></span>
+                                                                                        )}
+                                                                                    </a>
+                                                                                </li>
+                                                                            ),
+                                                                        )}
+                                                                    </ul>
+                                                                )}
+                                                        </li>
+                                                    ),
+                                                )}
+                                            </ul>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {/* Settings Button */}
+                        <button
+                            onClick={() => setShowSettings(true)}
+                            className="settings-button"
+                            aria-label="Settings"
+                        >
+                            <i data-feather="box"></i>
+                        </button>
+
+                        {/* Settings Modal */}
+                        {showSettings && (
+                            <div
+                                className="settings-overlay"
+                                onClick={() => setShowSettings(false)}
+                            >
+                                <div
+                                    className="bg-white p-8 rounded-lg max-w-2xl w-full"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <div className="settings-header">
+                                        <h3 className="text-2xl font-bold">
+                                            Settings
+                                        </h3>
+                                        <button
+                                            onClick={() =>
+                                                setShowSettings(false)
+                                            }
+                                            className="exit-button2"
+                                            aria-label="Close Settings"
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="24"
+                                                height="30"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                transform="skewX(-10)"
+                                            >
+                                                <line
+                                                    x1="18"
+                                                    y1="6"
+                                                    x2="6"
+                                                    y2="18"
+                                                ></line>
+                                                <line
+                                                    x1="6"
+                                                    y1="6"
+                                                    x2="18"
+                                                    y2="18"
+                                                ></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div className="mb-4">
+                                        <h4 className="text-xl font-semibold mb-2 inline-block">
+                                            External Links Source
+                                        </h4>
+                                        <div className="mt-2">
+                                            <input
+                                                type="text"
+                                                value={externalLinksUrl}
+                                                onChange={(e) =>
+                                                    setExternalLinksUrl(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="w-full p-2 border rounded"
+                                                placeholder="Enter links file URL"
+                                            />
+                                            <button
+                                                onClick={fetchLinks}
+                                                className="bg-blue-500 text-white px-4 py-2 rounded mt-2"
+                                            >
+                                                Refresh External Links
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </React.Fragment>
+                );
+            }
+
+            ReactDOM.render(<App />, document.getElementById("app"));
+        </script>
+    </body>
+</html>

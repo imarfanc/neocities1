@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Where Did My Day Go?</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Moment.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css"/>
+
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- jQuery Timepicker CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-timepicker/1.13.18/jquery.timepicker.min.css">
+    <!-- jQuery Timepicker JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-timepicker/1.13.18/jquery.timepicker.min.js"></script>
+
+    <style>
+        /* Custom Styles */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .main-container {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-top: 50px;
+            margin-bottom: 50px;
+        }
+        .header-title {
+            font-weight: 600;
+            color: #343a40;
+        }
+        .form-label {
+            font-weight: 600;
+        }
+        .activity-list .badge {
+            font-size: 0.9rem;
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+        }
+        .btn-custom {
+            margin-right: 10px;
+        }
+        .activity-entry {
+            margin-bottom: 15px;
+        }
+
+        /* Adjust the height of the timepicker dropdown */
+        .ui-timepicker-wrapper {
+            max-height: 300px; /* Increase or decrease this value as needed */
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Container -->
+    <div class="container main-container animate__animated animate__fadeIn">
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h1 class="header-title">Where Did My Day Go?</h1>
+        </div>
+
+        <!-- Main Content -->
+        <div class="row">
+            <!-- Left Column: Activity Input Form -->
+            <div class="col-lg-6 mb-4">
+                <h3>Add Activity</h3>
+                <form id="activity-form">
+                    <div class="mb-3">
+                        <label for="activity" class="form-label">Activity *</label>
+                        <input type="text" class="form-control" id="activity" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="category" class="form-label">Category *</label>
+                        <select class="form-select" id="category" required>
+                            <option value="" disabled selected>Select a category</option>
+                            <option>Housework</option>
+                            <option>Meal Preparation</option>
+                            <option>Business</option>
+                            <option>Old Family</option>
+                            <option>All Other</option>
+                            <option>Tosifa</option>
+                            <option>Aazad</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="start-time" class="form-label">Start Time *</label>
+                        <input type="text" class="form-control" id="start-time" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="duration" class="form-label">Duration (minutes) *</label>
+                        <input list="duration-options" type="number" class="form-control" id="duration" min="1" required>
+                        <datalist id="duration-options">
+                            <option value="15">
+                            <option value="30">
+                            <option value="45">
+                            <option value="60">
+                            <option value="75">
+                            <option value="90">
+                            <option value="105">
+                            <option value="120">
+                            <!-- Add more options as needed -->
+                        </datalist>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-custom">Add Activity</button>
+                    <button class="btn btn-warning btn-custom" id="add-sample-btn"><i class="fas fa-plus"></i> Add Sample Activities</button>
+                    <button type="button" class="btn btn-secondary btn-custom" id="cancel-edit-btn" style="display: none;">Cancel</button>
+                </form>
+            </div>
+
+            <!-- Right Column: Pie Chart -->
+            <div class="col-lg-6">
+                <h3>Time Spent by Category</h3>
+                <div class="chart-container">
+                    <canvas id="timeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity List and Data Management Buttons -->
+        <div class="mt-5">
+            <h3>Today's Activities</h3>
+            <div class="d-flex align-items-center mb-3">
+                <label for="sort-method" class="me-2">Sort by:</label>
+                <select id="sort-method" class="form-select w-auto">
+                    <option value="time">Start Time</option>
+                    <option value="category">Category</option>
+                    <option value="duration">Duration</option>
+                </select>
+            </div>
+            <div id="activity-list" class="activity-list">
+                <!-- Activities will be appended here -->
+            </div>
+            <div class="mt-4">
+                <button class="btn btn-success btn-custom" id="export-btn"><i class="fas fa-file-export"></i> Export Data</button>
+                <input type="file" id="import-input" accept=".json" style="display: none;">
+                <button class="btn btn-info btn-custom" id="import-btn"><i class="fas fa-file-import"></i> Import Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper.js -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Initialize variables
+        let activities = [];
+        let chart;
+
+        // DOM Elements
+        const activityForm = document.getElementById('activity-form');
+        const activityList = document.getElementById('activity-list');
+        const timeChart = document.getElementById('timeChart').getContext('2d');
+        const exportBtn = document.getElementById('export-btn');
+        const importBtn = document.getElementById('import-btn');
+        const importInput = document.getElementById('import-input');
+        const cancelEditBtn = document.getElementById('cancel-edit-btn');
+
+        // Categories and Colors
+        const categories = ['Housework', 'Meal Preparation', 'Business', 'Old Family', 'All Other', 'Tosifa', 'Aazad'];
+        const categoryColors = {
+            'Housework': '#36A2EB',
+            'Meal Preparation': '#FFCE56',
+            'Business': '#9966FF',
+            'Old Family': '#FF9F40',
+            'All Other': '#C9CBCF',
+            'Tosifa': '#FF6384',
+            'Aazad': '#4BC0C0'
+        };
+
+        // Initialize Chart
+        function initChart() {
+            chart = new Chart(timeChart, {
+                type: 'pie',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: []
+                    }]
+                },
+                options: {
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Time Spent by Category'
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update Chart
+        function updateChart() {
+            const categoryDurations = {};
+
+            // Calculate total duration per category
+            activities.forEach(activity => {
+                if (categoryDurations[activity.category]) {
+                    categoryDurations[activity.category] += activity.duration;
+                } else {
+                    categoryDurations[activity.category] = activity.duration;
+                }
+            });
+
+            // Update chart data
+            chart.data.labels = Object.keys(categoryDurations);
+            chart.data.datasets[0].data = Object.values(categoryDurations);
+            chart.data.datasets[0].backgroundColor = Object.keys(categoryDurations).map(category => categoryColors[category]);
+
+            chart.update();
+        }
+
+        // Render Activity List
+        function renderActivityList() {
+            activityList.innerHTML = '';
+
+            const sortMethod = document.getElementById('sort-method').value;
+
+            // Clone the activities array to avoid mutating the original
+            let sortedActivities = [...activities];
+
+            // Sort activities based on the selected method
+            if (sortMethod === 'time') {
+                sortedActivities.sort((a, b) => {
+                    const timeA = moment(a.startTime, 'h:mm A');
+                    const timeB = moment(b.startTime, 'h:mm A');
+                    return timeA - timeB;
+                });
+            } else if (sortMethod === 'category') {
+                sortedActivities.sort((a, b) => a.category.localeCompare(b.category));
+            } else if (sortMethod === 'duration') {
+                sortedActivities.sort((a, b) => a.duration - b.duration);
+            }
+
+            // Group activities based on the sorting method
+            let groupedActivities = {};
+
+            if (sortMethod === 'time') {
+                // Group by Morning, Afternoon, Evening
+                sortedActivities.forEach(activity => {
+                    const time = moment(activity.startTime, 'h:mm A');
+                    let period = '';
+
+                    if (time.hours() < 12) {
+                        period = 'Morning';
+                    } else if (time.hours() < 18) {
+                        period = 'Afternoon';
+                    } else {
+                        period = 'Evening';
+                    }
+
+                    if (!groupedActivities[period]) {
+                        groupedActivities[period] = [];
+                    }
+                    groupedActivities[period].push(activity);
+                });
+            } else if (sortMethod === 'category') {
+                // Group by Category
+                sortedActivities.forEach(activity => {
+                    const category = activity.category;
+                    if (!groupedActivities[category]) {
+                        groupedActivities[category] = [];
+                    }
+                    groupedActivities[category].push(activity);
+                });
+            } else if (sortMethod === 'duration') {
+                // Group into Short, Medium, Long
+                sortedActivities.forEach(activity => {
+                    let length = '';
+
+                    if (activity.duration < 30) {
+                        length = 'Short';
+                    } else if (activity.duration <= 60) {
+                        length = 'Medium';
+                    } else {
+                        length = 'Long';
+                    }
+
+                    if (!groupedActivities[length]) {
+                        groupedActivities[length] = [];
+                    }
+                    groupedActivities[length].push(activity);
+                });
+            }
+
+            // Render grouped activities
+            for (const group in groupedActivities) {
+                // Create group header
+                const groupHeader = document.createElement('h4');
+                groupHeader.textContent = group;
+                activityList.appendChild(groupHeader);
+
+                groupedActivities[group].forEach((activity) => {
+                    const index = activities.indexOf(activity); // Get the original index
+                    const activityDiv = document.createElement('div');
+                    activityDiv.classList.add('activity-entry', 'p-3', 'bg-light', 'rounded', 'mb-2');
+
+                    activityDiv.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5>${activity.activity} <span class="badge bg-secondary">${activity.category}</span></h5>
+                                <p class="mb-0"><i class="far fa-clock"></i> ${activity.startTime} | Duration: ${activity.duration} min</p>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-primary edit-btn" data-index="${index}">Edit</button>
+                            </div>
+                        </div>
+                    `;
+
+                    activityList.appendChild(activityDiv);
+                });
+            }
+
+            // Attach event listeners to Edit buttons
+            const editButtons = document.querySelectorAll('.edit-btn');
+            editButtons.forEach(button => {
+                button.addEventListener('click', handleEditActivity);
+            });
+        }
+
+        // Handle Edit Activity
+        function handleEditActivity(event) {
+            const index = event.target.getAttribute('data-index');
+            const activity = activities[index];
+
+            // Populate the form with the activity's data
+            document.getElementById('activity').value = activity.activity;
+            document.getElementById('category').value = activity.category;
+            document.getElementById('start-time').value = activity.startTime;
+            document.getElementById('duration').value = activity.duration;
+
+            // Add a data attribute to the form to indicate editing mode
+            activityForm.setAttribute('data-edit-index', index);
+
+            // Change the submit button text to "Update Activity"
+            activityForm.querySelector('button[type="submit"]').textContent = 'Update Activity';
+
+            // Show the cancel button
+            cancelEditBtn.style.display = 'inline-block';
+        }
+
+        // Add Activity
+        activityForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Get form values
+            const activityName = document.getElementById('activity').value.trim();
+            const category = document.getElementById('category').value;
+            const startTime = document.getElementById('start-time').value;
+            const durationInput = document.getElementById('duration').value;
+            const duration = parseInt(durationInput);
+
+            // Validate inputs
+            if (!activityName || !category || !startTime || !duration || duration < 1) {
+                alert('Please fill out all fields correctly.');
+                return;
+            }
+
+            // Check if editing an existing activity
+            const editIndex = activityForm.getAttribute('data-edit-index');
+
+            if (editIndex !== null) {
+                // Update existing activity
+                activities[editIndex] = {
+                    activity: activityName,
+                    category: category,
+                    startTime: startTime,
+                    duration: duration
+                };
+
+                // Clear editing state
+                activityForm.removeAttribute('data-edit-index');
+                activityForm.querySelector('button[type="submit"]').textContent = 'Add Activity';
+            } else {
+                // Add new activity to array
+                const newActivity = {
+                    activity: activityName,
+                    category: category,
+                    startTime: startTime,
+                    duration: duration
+                };
+                activities.push(newActivity);
+            }
+
+            // Update UI
+            renderActivityList();
+            updateChart();
+
+            // Reset form
+            activityForm.reset();
+            activityForm.removeAttribute('data-edit-index');
+            activityForm.querySelector('button[type="submit"]').textContent = 'Add Activity';
+            cancelEditBtn.style.display = 'none';
+        });
+
+        // Export Data
+        exportBtn.addEventListener('click', function() {
+            const dataStr = JSON.stringify(activities);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mom_activities.json';
+            a.click();
+
+            URL.revokeObjectURL(url);
+        });
+
+        // Import Data
+        importBtn.addEventListener('click', function() {
+            importInput.click();
+        });
+
+        importInput.addEventListener('change', function() {
+            const file = importInput.files[0];
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+
+                        if (Array.isArray(importedData)) {
+                            activities = importedData;
+                            renderActivityList();
+                            updateChart();
+                        } else {
+                            throw new Error('Invalid data format.');
+                        }
+                    } catch (error) {
+                        alert('Failed to import data: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // Initialize Chart on page load
+        initChart();
+
+        // Initialize jQuery Timepicker for start-time input
+        $(document).ready(function() {
+            // Initialize jQuery Timepicker
+            $('#start-time').timepicker({
+                timeFormat: 'h:i A', // 12-hour format with AM/PM
+                interval: 5,         // 5-minute increments
+                minTime: '12:00 AM', // Start time at midnight
+                maxTime: '11:55 PM', // End time before midnight
+                dynamic: false,
+                dropdown: true,
+                scrollbar: true
+            });
+
+            // Initialize Chart
+            initChart();
+
+            // Add Activity
+            activityForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                // Get form values
+                const activityName = document.getElementById('activity').value.trim();
+                const category = document.getElementById('category').value;
+                const startTime = document.getElementById('start-time').value;
+                const durationInput = document.getElementById('duration').value;
+                const duration = parseInt(durationInput);
+
+                // Validate inputs
+                if (!activityName || !category || !startTime || !duration || duration < 1) {
+                    alert('Please fill out all fields correctly.');
+                    return;
+                }
+
+                // Add activity to array
+                const newActivity = {
+                    activity: activityName,
+                    category: category,
+                    startTime: startTime,
+                    duration: duration
+                };
+                activities.push(newActivity);
+
+                // Update UI
+                renderActivityList();
+                updateChart();
+
+                // Reset form
+                activityForm.reset();
+            });
+        });
+
+        // Cancel Editing
+        cancelEditBtn.addEventListener('click', function() {
+            activityForm.reset();
+            activityForm.removeAttribute('data-edit-index');
+            activityForm.querySelector('button[type="submit"]').textContent = 'Add Activity';
+            cancelEditBtn.style.display = 'none';
+        });
+
+        // Add Event Listener for Sorting Changes
+        const sortMethodSelect = document.getElementById('sort-method');
+        sortMethodSelect.addEventListener('change', renderActivityList);
+
+        // Add Sample Activities
+        const addSampleBtn = document.getElementById('add-sample-btn');
+        const sampleActivities = [
+            {"activity":"coffee","category":"Tosifa","startTime":"09:00 AM","duration":30},
+            {"activity":"iron clothes","category":"Housework","startTime":"01:30 PM","duration":30},
+            {"activity":"wash/run dishwasher","category":"Housework","startTime":"07:00 AM","duration":15},
+            {"activity":"pitty training","category":"Aazad","startTime":"07:30 AM","duration":60}
+        ];
+
+        addSampleBtn.addEventListener('click', function() {
+            // Add sample activities to the existing activities array
+            activities = activities.concat(sampleActivities);
+
+            // Update UI
+            renderActivityList();
+            updateChart();
+
+            // Show a confirmation message
+            alert('Sample activities have been added!');
+        });
+    </script>
+</body>
+</html>

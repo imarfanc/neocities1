@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bootstrap Input Test</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@700&family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
+      crossorigin="anonymous"
+    />
+    <style>
+      * {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: #1a1d24;
+        font-family: 'Roboto', sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .container {
+        max-width: 300px;
+      }
+
+      h2 {
+        color: #4ecca3;
+        margin-bottom: 1.5rem;
+        font-size: 2.5rem;
+        font-weight: 500;
+      }
+
+      .card {
+        background: #232931;
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .input-group {
+        display: flex;
+        background: #2d333b;
+      }
+
+      .input-group:not(:last-child) {
+        border-bottom: 1px solid #393e46;
+      }
+
+      .input-group-text {
+        background-color: transparent;
+        border: none;
+        padding: 12px 16px;
+        min-width: 80px;
+        color: #4ecca3;
+        font-weight: 500;
+        font-size: 1.1rem;
+      }
+
+      .input-group-text:last-child {
+        text-align: right;
+        min-width: 50px;
+      }
+
+      .form-control {
+        background-color: transparent;
+        border: none;
+        padding: 12px;
+        flex: 1;
+        color: #4ecca3;
+        font-weight: 500;
+        font-size: 1.1rem;
+      }
+
+      .form-control:focus {
+        box-shadow: none;
+        background-color: transparent;
+        color: #4ecca3;
+      }
+
+      .form-control::placeholder {
+        color: #4ecca3;
+        opacity: 0.7;
+      }
+
+      .input-group:hover {
+        background-color: #343b44;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Input Group test-2</h2>
+      <div class="card">
+        <div class="card-body p-0">
+          <form id="inputForm">
+            <div class="input-group" id="numGroup1">
+              <span class="input-group-text" id="numLabel1">$100</span>
+              <input
+                type="text"
+                class="form-control"
+                aria-label="Amount input"
+                id="numInput1"
+              />
+              <span class="input-group-text" id="numLabel21">.00</span>
+            </div>
+            <div class="input-group" id="numGroup2">
+              <span class="input-group-text" id="numLabel2">$20</span>
+              <input
+                type="text"
+                class="form-control"
+                aria-label="Amount input"
+                id="numInput2"
+              />
+              <span class="input-group-text" id="numLabel22">.00</span>
+            </div>
+            <div class="input-group" id="numGroup3">
+              <span class="input-group-text" id="numLabel3">$10</span>
+              <input
+                type="text"
+                class="form-control"
+                aria-label="Amount input"
+                id="numInput3"
+              />
+              <span class="input-group-text" id="numLabel23">.00</span>
+            </div>
+            <div class="input-group" id="numGroup4">
+              <span class="input-group-text" id="numLabel4">$5</span>
+              <input
+                type="text"
+                class="form-control"
+                aria-label="Amount input"
+                id="numInput4"
+              />
+              <span class="input-group-text" id="numLabel24">.00</span>
+            </div>
+            <div class="input-group" id="numGroup5">
+              <span class="input-group-text" id="numLabel5">$1</span>
+              <input
+                type="text"
+                class="form-control"
+                aria-label="Amount input"
+                id="numInput5"
+              />
+              <span class="input-group-text" id="numLabel25">.00</span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

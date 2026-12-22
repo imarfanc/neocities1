@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo App with iziToast & Test Runner Button</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+
+    <!-- iziToast CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/izitoast/dist/css/iziToast.min.css"
+    />
+
+    <!-- Mocha CSS (from jsDelivr) -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/mocha@10.2.0/mocha.css"
+    />
+
+    <style>
+      /* Global Styles and CSS Variables */
+      :root {
+        --app-font-size: 16px;
+      }
+      /* Use !important so that the font size applies globally */
+      body {
+        font-size: var(--app-font-size) !important;
+        transition: font-size 0.3s ease;
+      }
+      /* Dark mode styles for the body */
+      body.dark-mode {
+        background-color: #121212;
+        color: #e0e0e0;
+      }
+      /* Settings Overlay Styles */
+      .settings-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        /* Semi-transparent black background */
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 1050;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      /* Settings content box */
+      .settings-content {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        min-width: 300px;
+      }
+      /* In dark mode, adjust settings content colors */
+      body.dark-mode .settings-content {
+        background: #333;
+        color: #e0e0e0;
+      }
+      /* Settings button anchored to bottom left */
+      .settings-button {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        z-index: 1100;
+      }
+      /* Run Tests button in the upper-right corner */
+      .run-tests {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1100;
+      }
+      /* Fade-in animation for todo items */
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      /* Example CSS Container Query */
+      @container (min-width: 500px) {
+        .todo-item {
+          font-size: 1.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Main container for the React App -->
+    <div id="root"></div>
+
+    <!-- Settings button anchored to bottom left -->
+    <button
+      class="btn btn-secondary settings-button"
+      data-testid="settings-button"
+      id="settings-button"
+    >
+      Settings
+    </button>
+
+    <!-- Run Tests button -->
+    <button id="run-tests" class="btn btn-primary run-tests">
+      Run Tests
+    </button>
+
+    <!-- Mocha test container -->
+    <div id="mocha" style="margin: 20px;"></div>
+
+    <!-- ==================================================================
+       Script Dependencies
+       ================================================================== -->
+    <!-- Bootstrap JS Bundle (includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- React and ReactDOM -->
+    <script
+      src="https://unpkg.com/react@18/umd/react.development.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+      crossorigin
+    ></script>
+    <!-- Babel for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- iziToast JS -->
+    <script src="https://cdn.jsdelivr.net/npm/izitoast/dist/js/iziToast.min.js"></script>
+    <!-- Mocha and Chai from jsDelivr with explicit crossorigin -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/mocha@10.2.0/mocha.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/chai@4.3.7/chai.min.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- ==================================================================
+       React Application Code
+       ================================================================== -->
+    <script type="text/babel">
+      // Global debugging mode flag. Set to true to enable logging.
+      const DEBUG_MODE = false
+
+      // Utility function to generate unique IDs for todos
+      const generateUniqueId = () =>
+        '_' + Math.random().toString(36).substr(2, 9)
+
+      // Main Todo App Component
+      function TodoApp() {
+        // State variables
+        const [todos, setTodos] = React.useState([])
+        const [todoInput, setTodoInput] = React.useState('')
+        const [filterOption, setFilterOption] = React.useState('all') // Options: all, completed, incomplete
+        const [isDarkMode, setIsDarkMode] = React.useState(false)
+        const [isSettingsVisible, setIsSettingsVisible] = React.useState(false)
+        const [appFontSize, setAppFontSize] = React.useState(16)
+
+        // Load todos from localStorage on component mount
+        React.useEffect(() => {
+          if (DEBUG_MODE) console.debug('Loading todos from localStorage')
+          const storedTodos = localStorage.getItem('todos')
+          if (storedTodos) {
+            setTodos(JSON.parse(storedTodos))
+          }
+        }, [])
+
+        // Save todos to localStorage on change
+        React.useEffect(() => {
+          if (DEBUG_MODE) console.debug('Saving todos to localStorage:', todos)
+          localStorage.setItem('todos', JSON.stringify(todos))
+        }, [todos])
+
+        // Update CSS variable for font size (affects entire app)
+        React.useEffect(() => {
+          if (DEBUG_MODE) console.debug('Setting app font size to', appFontSize)
+          document.documentElement.style.setProperty(
+            '--app-font-size',
+            appFontSize + 'px',
+          )
+        }, [appFontSize])
+
+        // Toggle dark mode on the body element
+        React.useEffect(() => {
+          if (isDarkMode) {
+            document.body.classList.add('dark-mode')
+            if (DEBUG_MODE) console.debug('Dark mode enabled')
+          } else {
+            document.body.classList.remove('dark-mode')
+            if (DEBUG_MODE) console.debug('Dark mode disabled')
+          }
+        }, [isDarkMode])
+
+        // Keyboard shortcuts: 's' for settings, 'd' for dark mode, 'Escape' to close settings
+        React.useEffect(() => {
+          const handleKeyDown = (e) => {
+            if (e.key.toLowerCase() === 's') {
+              setIsSettingsVisible((prev) => !prev)
+              if (DEBUG_MODE)
+                console.debug('Toggled settings visibility via keyboard')
+            }
+            if (e.key === 'Escape') {
+              setIsSettingsVisible(false)
+              if (DEBUG_MODE) console.debug('Closed settings via Escape key')
+            }
+            if (e.key.toLowerCase() === 'd') {
+              setIsDarkMode((prev) => !prev)
+              if (DEBUG_MODE) console.debug('Toggled dark mode via keyboard')
+            }
+          }
+          window.addEventListener('keydown', handleKeyDown)
+          return () => window.removeEventListener('keydown', handleKeyDown)
+        }, [])
+
+        // Function to add a new todo
+        const handleAddTodo = (event) => {
+          event.preventDefault()
+          if (DEBUG_MODE)
+            console.debug('Attempting to add todo, current input:', todoInput)
+          const trimmedInput = todoInput.trim()
+          if (!trimmedInput) {
+            iziToast.error({
+              message: 'Please enter a valid todo.',
+              position: 'topRight',
+            })
+            return
+          }
+          const newTodo = {
+            id: generateUniqueId(),
+            text: trimmedInput,
+            completed: false,
+            createdAt: Date.now(),
+          }
+          setTodos((prevTodos) => [newTodo, ...prevTodos])
+          setTodoInput('')
+          iziToast.success({
+            message: 'Todo added successfully!',
+            position: 'topRight',
+          })
+          if (DEBUG_MODE) console.debug('Added todo:', newTodo)
+        }
+
+        // Function to toggle todo's completion status
+        const handleToggleTodo = (id) => {
+          if (DEBUG_MODE) console.debug('Toggling todo with id:', id)
+          setTodos((prevTodos) =>
+            prevTodos.map((todo) =>
+              todo.id === id ? { ...todo, completed: !todo.completed } : todo,
+            ),
+          )
+          iziToast.success({
+            message: 'Todo status updated!',
+            position: 'topRight',
+          })
+        }
+
+        // Function to delete a todo
+        const handleDeleteTodo = (id) => {
+          if (DEBUG_MODE) console.debug('Deleting todo with id:', id)
+          setTodos((prevTodos) => prevTodos.filter((todo) => todo.id !== id))
+          iziToast.warning({
+            message: 'Todo deleted!',
+            position: 'topRight',
+          })
+        }
+
+        // Function to edit a todo
+        const handleEditTodo = (id) => {
+          if (DEBUG_MODE) console.debug('Editing todo with id:', id)
+          const newText = prompt('Edit your todo:')
+          if (newText !== null && newText.trim() !== '') {
+            setTodos((prevTodos) =>
+              prevTodos.map((todo) =>
+                todo.id === id ? { ...todo, text: newText } : todo,
+              ),
+            )
+            iziToast.success({
+              message: 'Todo updated!',
+              position: 'topRight',
+            })
+            if (DEBUG_MODE)
+              console.debug('Todo updated with new text:', newText)
+          } else {
+            iziToast.error({
+              message: 'Invalid todo text.',
+              position: 'topRight',
+            })
+            if (DEBUG_MODE)
+              console.debug('Edit cancelled or invalid input for todo id:', id)
+          }
+        }
+
+        // Filter todos based on the selected filter option
+        const filteredTodos = todos.filter((todo) => {
+          if (filterOption === 'completed') return todo.completed
+          if (filterOption === 'incomplete') return !todo.completed
+          return true
+        })
+
+        // Render the application UI
+        return (
+          <div id="todo-app-container" className="container my-4">
+            <h1 id="app-header" className="mb-4">
+              Todo App
+            </h1>
+
+            {/* Theme toggle button */}
+            <button
+              id="theme-toggle-button"
+              data-testid="theme-toggle"
+              className="btn btn-outline-primary mb-3"
+              onClick={() => setIsDarkMode((prev) => !prev)}
+            >
+              {isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            </button>
+
+            {/* Todo Form */}
+            <form id="todo-form" onSubmit={handleAddTodo} className="mb-3">
+              <div id="todo-input-group" className="input-group">
+                <input
+                  id="todo-input"
+                  type="text"
+                  className="form-control"
+                  placeholder="Enter a new todo..."
+                  value={todoInput}
+                  onChange={(e) => setTodoInput(e.target.value)}
+                  data-testid="todo-input"
+                />
+                <button
+                  id="add-todo-button"
+                  className="btn btn-success"
+                  type="submit"
+                  data-testid="add-todo-btn"
+                >
+                  <i className="bi bi-plus-lg"></i>
+                </button>
+              </div>
+            </form>
+
+            {/* Filter Options */}
+            <div id="filter-options-container" className="mb-3">
+              <select
+                id="filter-select"
+                className="form-select"
+                value={filterOption}
+                onChange={(e) => setFilterOption(e.target.value)}
+                data-testid="filter-select"
+              >
+                <option value="all">All Todos</option>
+                <option value="completed">Completed Todos</option>
+                <option value="incomplete">Incomplete Todos</option>
+              </select>
+            </div>
+
+            {/* Todo List */}
+            <ul id="todo-list" className="list-group">
+              {filteredTodos.map((todo) => (
+                <li
+                  key={todo.id}
+                  data-testid={`todo-item-${todo.id}`}
+                  className="list-group-item d-flex justify-content-between align-items-center fade-in todo-item"
+                >
+                  <span
+                    className="todo-text"
+                    style={{
+                      textDecoration: todo.completed ? 'line-through' : 'none',
+                    }}
+                  >
+                    {todo.text}
+                  </span>
+                  <div id={`todo-controls-${todo.id}`}>
+                    <button
+                      id={`toggle-todo-${todo.id}`}
+                      className="btn btn-sm btn-info me-2"
+                      onClick={() => handleToggleTodo(todo.id)}
+                      data-testid={`toggle-todo-${todo.id}`}
+                    >
+                      <i
+                        className={`bi ${
+                          todo.completed ? 'bi-check-circle-fill' : 'bi-circle'
+                        }`}
+                      ></i>
+                    </button>
+                    <button
+                      id={`edit-todo-${todo.id}`}
+                      className="btn btn-sm btn-warning me-2"
+                      onClick={() => handleEditTodo(todo.id)}
+                      data-testid={`edit-todo-${todo.id}`}
+                    >
+                      <i className="bi bi-pencil-square"></i>
+                    </button>
+                    <button
+                      id={`delete-todo-${todo.id}`}
+                      className="btn btn-sm btn-danger"
+                      onClick={() => handleDeleteTodo(todo.id)}
+                      data-testid={`delete-todo-${todo.id}`}
+                    >
+                      <i className="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            {/* Settings Overlay for font size adjustment */}
+            {isSettingsVisible && (
+              <div
+                id="settings-overlay"
+                data-testid="settings-overlay"
+                className="settings-overlay"
+                onClick={() => setIsSettingsVisible(false)}
+              >
+                <div
+                  id="settings-content"
+                  className="settings-content"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <h5 id="settings-header">Settings</h5>
+                  <div id="font-size-container" className="mb-3">
+                    <label htmlFor="fontSize" className="form-label">
+                      Font Size: {appFontSize}px
+                    </label>
+                    <input
+                      id="fontSize"
+                      type="range"
+                      className="form-range"
+                      min="12"
+                      max="24"
+                      value={appFontSize}
+                      onChange={(e) => setAppFontSize(e.target.value)}
+                      data-testid="font-size-input"
+                    />
+                  </div>
+                  <button
+                    id="close-settings-button"
+                    className="btn btn-secondary"
+                    onClick={() => setIsSettingsVisible(false)}
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )
+      }
+
+      // Render the TodoApp component into the root element
+      ReactDOM.createRoot(document.getElementById('root')).render(<TodoApp />)
+
+      // Add an event listener for the settings button to simulate the 's' key (toggle settings overlay)
+      document
+        .querySelector('[data-testid="settings-button"]')
+        .addEventListener('click', () => {
+          const event = new KeyboardEvent('keydown', { key: 's' })
+          window.dispatchEvent(event)
+        })
+    </script>
+
+    <!-- ==================================================================
+       Test Code (Mocha & Chai)
+       ================================================================== -->
+    <script>
+      // Set up Mocha with the BDD interface
+      mocha.setup('bdd')
+      const expect = chai.expect
+
+      describe('Todo App Functionality Tests', function () {
+        it('should add a new todo when the add button is clicked', function (done) {
+          // Get form elements by their semantic IDs
+          const todoForm = document.getElementById('todo-form')
+          const todoInput = document.getElementById('todo-input')
+
+          // Test data
+          const testTodoText = 'Test Todo Item'
+
+          // Simulate React's synthetic events for input change
+          const simulateInputChange = new Event('input', { bubbles: true })
+          simulateInputChange.simulated = true
+          Object.defineProperty(simulateInputChange, 'target', {
+            value: { value: testTodoText, id: 'todo-input' },
+          })
+          todoInput.value = testTodoText
+          todoInput.dispatchEvent(simulateInputChange)
+
+          // Trigger React's form submission
+          const simulateFormSubmit = new Event('submit', {
+            bubbles: true,
+            cancelable: true,
+            simulated: true,
+          })
+          todoForm.dispatchEvent(simulateFormSubmit)
+
+          // Use a shorter initial check interval for better performance
+          const checkTodoExists = () => {
+            const todoList = document.getElementById('todo-list')
+            const todoItems = todoList.querySelectorAll('.todo-item')
+            const storedTodos = JSON.parse(
+              localStorage.getItem('todos') || '[]',
+            )
+
+            // Check both DOM and localStorage
+            const existsInDOM = Array.from(todoItems).some((item) =>
+              item
+                .querySelector('.todo-text')
+                .textContent.includes(testTodoText),
+            )
+            const existsInStorage = storedTodos.some(
+              (todo) => todo.text === testTodoText,
+            )
+
+            if (existsInDOM && existsInStorage) {
+              done() // Success case
+            } else if (Date.now() - startTime > 2000) {
+              done(
+                new Error('Timeout: Todo item was not added within 2 seconds'),
+              )
+            } else {
+              setTimeout(checkTodoExists, 100) // Check again after 100ms
+            }
+          }
+
+          const startTime = Date.now()
+          setTimeout(checkTodoExists, 100) // Start checking after initial 100ms
+        })
+
+        it('should toggle dark mode when the theme toggle button is clicked', function (done) {
+          const themeToggle = document.querySelector(
+            '[data-testid="theme-toggle"]',
+          )
+          const initialDarkMode = document.body.classList.contains('dark-mode')
+
+          themeToggle.click()
+
+          setTimeout(() => {
+            expect(document.body.classList.contains('dark-mode')).to.equal(
+              !initialDarkMode,
+            )
+            // Toggle back for consistency
+            themeToggle.click()
+            done()
+          }, 300)
+        })
+
+        it('should open settings overlay and change font size', function (done) {
+          const settingsButton = document.querySelector(
+            '[data-testid="settings-button"]',
+          )
+          settingsButton.click()
+
+          setTimeout(() => {
+            const overlay = document.querySelector(
+              '[data-testid="settings-overlay"]',
+            )
+            expect(overlay).to.exist
+
+            // Change font size using the range input
+            const fontSizeInput = document.querySelector(
+              '[data-testid="font-size-input"]',
+            )
+            fontSizeInput.value = 20
+            const changeEvent = new Event('input', { bubbles: true })
+            fontSizeInput.dispatchEvent(changeEvent)
+
+            setTimeout(() => {
+              const fontSize = getComputedStyle(document.documentElement)
+                .getPropertyValue('--app-font-size')
+                .trim()
+              expect(fontSize).to.equal('20px')
+
+              // Close the settings overlay
+              const closeButton = overlay.querySelector('button')
+              closeButton.click()
+              done()
+            }, 300)
+          }, 300)
+        })
+
+        it('should mark a todo as completed when its toggle button is clicked', function (done) {
+          const todoItems = document.querySelectorAll('.todo-item')
+          let targetButton = null
+          todoItems.forEach((item) => {
+            if (
+              item &&
+              !item
+                .querySelector('span')
+                .style.textDecoration.includes('line-through')
+            ) {
+              const idAttr = item.getAttribute('data-testid')
+              const idMatch = idAttr.match(/todo-item-(.+)/)
+              if (idMatch) {
+                const id = idMatch[1]
+                targetButton = document.querySelector(
+                  `[data-testid="toggle-todo-${id}"]`,
+                )
+              }
+            }
+          })
+          if (targetButton) {
+            targetButton.click()
+            setTimeout(() => {
+              const parentItem = targetButton.closest('.todo-item')
+              expect(
+                parentItem.querySelector('span').style.textDecoration,
+              ).to.include('line-through')
+              done()
+            }, 300)
+          } else {
+            this.skip()
+            done()
+          }
+        })
+      })
+
+      // Instead of running tests automatically, use the Run Tests button
+      document
+        .getElementById('run-tests')
+        .addEventListener('click', function () {
+          // Clear any previous Mocha output
+          document.getElementById('mocha').innerHTML = ''
+          mocha.run()
+        })
+    </script>
+  </body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

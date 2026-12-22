@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Prompt crafting tool for a Python-based website" />
+  <title>Website Prompt Generator</title>
+  <!-- Bootstrap CSS and Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" integrity="sha384-4LISF5TTJX/fLmGSxO53rV4miRxdg84mZsxmO8Rx5jGtp/LbrixFETvWa5a6sESd" crossorigin="anonymous" />
+  <!-- Toastify CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.min.css" />
+  <!-- Custom Styles (Dark theme) -->
+  <style>
+    :root {
+      --bg-color: #121212;
+      --text-color: #f8f9fa;
+      --secondary-bg: #1f1f1f;
+      --primary-color: #0d6efd;
+    }
+    body {
+      color-scheme: dark;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      scroll-behavior: smooth;
+    }
+    header, main, footer {
+      display: block;
+    }
+    /* Custom styling for form elements */
+    label {
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+    input[type="text"], select, textarea {
+      background-color: #2b2b2b;
+      background-clip: padding-box;
+      border: 1px solid #555;
+      color: var(--text-color);
+      border-radius: 0.25rem;
+      padding: 0.5rem;
+      width: 100%;
+    }
+    input[type="text"]::placeholder {
+      color: #aaa;
+      opacity: 1;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--primary-color);
+      outline: none;
+      box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    /* Custom checkbox toggle style */
+    .form-check-input:checked {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+    .form-check-input:focus {
+      box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    /* Output preview styling */
+    #preview {
+      background-color: var(--secondary-bg);
+      border: 1px solid #444;
+      padding: 1rem;
+      border-radius: 0.25rem;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    #preview p {
+      margin-bottom: 0.5rem;
+    }
+    #preview ul {
+      padding-left: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    #preview li {
+      margin-bottom: 0.25rem;
+    }
+    /* Back to top button styling */
+    #backToTopBtn {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 999;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      padding: 0;
+    }
+    #backToTopBtn i {
+      font-size: 1.25rem;
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="py-3 text-center">
+    <h1 class="h3">Website Prompt Generator</h1>
+  </header>
+  <main class="container py-4">
+    <!-- Input Section -->
+    <section id="input-section" class="mb-5">
+      <h2 class="h5 mb-3">Website Requirements</h2>
+      <div class="mb-3">
+        <label for="purpose" class="form-label">Purpose of the website:</label>
+        <input type="text" id="purpose" placeholder="e.g., personal blog, online store..." />
+      </div>
+      <div class="form-check form-switch mb-3">
+        <input type="checkbox" id="needDb" class="form-check-input" />
+        <label for="needDb" class="form-check-label">Need a database (Supabase)</label>
+      </div>
+      <div class="mb-3">
+        <label for="authMethod" class="form-label">Authentication method:</label>
+        <select id="authMethod">
+          <option value="">None</option>
+          <option value="supabase">Supabase</option>
+          <option value="clerk">Clerk</option>
+        </select>
+      </div>
+      <div class="form-check form-switch mb-3">
+        <input type="checkbox" id="includeFonts" class="form-check-input" />
+        <label for="includeFonts" class="form-check-label">Include Google Fonts</label>
+      </div>
+      <div class="form-check form-switch mb-4">
+        <input type="checkbox" id="includeAnim" class="form-check-input" />
+        <label for="includeAnim" class="form-check-label">Include a JavaScript animation library</label>
+      </div>
+    </section>
+    <!-- Output Section -->
+    <section id="output-section">
+      <div class="d-flex align-items-center mb-2">
+        <h2 class="h5 mb-0">Generated Prompt</h2>
+        <button id="copyBtn" class="btn btn-primary btn-sm ms-auto" title="Copy prompt" aria-label="Copy prompt">
+          <i class="bi bi-clipboard"></i>
+        </button>
+      </div>
+      <div id="preview" aria-live="polite"><em class="text-muted">Fill out the form above to generate a prompt.</em></div>
+    </section>
+  </main>
+  <!-- Back to top button -->
+  <a id="backToTopBtn" href="#top" class="btn btn-primary d-inline-flex align-items-center justify-content-center d-none" title="Back to top" aria-label="Back to top">
+    <i class="bi bi-chevron-up"></i>
+  </a>
+  <!-- External Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.min.js"></script>
+  <!-- Custom Script -->
+  <script>
+    // Prompt generation logic
+    (function() {
+      const purposeInput = document.getElementById('purpose');
+      const needDbCheckbox = document.getElementById('needDb');
+      const authSelect = document.getElementById('authMethod');
+      const includeFontsCheckbox = document.getElementById('includeFonts');
+      const includeAnimCheckbox = document.getElementById('includeAnim');
+      const previewDiv = document.getElementById('preview');
+      const copyBtn = document.getElementById('copyBtn');
+      const backToTopBtn = document.getElementById('backToTopBtn');
+      
+      function generatePromptText() {
+        let purpose = purposeInput.value.trim();
+        if (purpose.endsWith('.')) purpose = purpose.slice(0, -1);
+        const needDb = needDbCheckbox.checked;
+        const auth = authSelect.value;
+        const includeFonts = includeFontsCheckbox.checked;
+        const includeAnim = includeAnimCheckbox.checked;
+        
+        if (!purpose) {
+          return ''; // If no purpose provided, return empty to indicate no prompt
+        }
+        
+        let promptLines = [];
+        // Intro line of the prompt
+        promptLines.push("Create a robust yet simple website with a Python backend. Ensure the project meets the following requirements:");
+        // Add purpose
+        promptLines.push(`- Purpose: ${purpose}.`);
+        // Database requirement
+        if (needDb && auth === 'supabase') {
+          promptLines.push("- Use Supabase for both the database and authentication.");
+        } else if (needDb) {
+          promptLines.push("- Use Supabase for the database.");
+        }
+        // Authentication requirement
+        if (auth === 'supabase' && needDb) {
+          // already handled by combined line above
+        } else if (auth === 'supabase') {
+          promptLines.push("- Use Supabase for user authentication.");
+        } else if (auth === 'clerk') {
+          promptLines.push("- Use Clerk for user authentication.");
+        }
+        // Google Fonts
+        if (includeFonts) {
+          promptLines.push("- Include Google Fonts for enhanced typography.");
+        }
+        // Animation library
+        if (includeAnim) {
+          promptLines.push("- Incorporate a JavaScript animation library (e.g., Anime.js) for interactive elements.");
+        }
+        
+        return promptLines.join("\\n");
+      }
+      
+      function updatePreview() {
+        const promptText = generatePromptText();
+        if (!promptText) {
+          // If prompt text is empty (no purpose provided), show placeholder
+          previewDiv.innerHTML = '<em class="text-muted">Fill out the form above to generate a prompt.</em>';
+        } else {
+          // Convert markdown to HTML for preview
+          const htmlContent = marked.parse(promptText);
+          previewDiv.innerHTML = htmlContent;
+        }
+      }
+      
+      // Event listeners for inputs to update preview
+      purposeInput.addEventListener('input', updatePreview);
+      needDbCheckbox.addEventListener('change', updatePreview);
+      authSelect.addEventListener('change', updatePreview);
+      includeFontsCheckbox.addEventListener('change', updatePreview);
+      includeAnimCheckbox.addEventListener('change', updatePreview);
+      
+      // Copy prompt text to clipboard
+      copyBtn.addEventListener('click', function() {
+        const promptText = generatePromptText();
+        if (promptText) {
+          navigator.clipboard.writeText(promptText).then(function() {
+            Toastify({
+              text: 'Prompt copied to clipboard',
+              duration: 3000,
+              gravity: 'top',
+              position: 'right',
+              style: {
+                background: 'linear-gradient(to right, #00b09b, #96c93d)'
+              }
+            }).showToast();
+          });
+        }
+      });
+      
+      // Show/hide back-to-top button on scroll
+      window.addEventListener('scroll', function() {
+        if (window.pageYOffset > 100) {
+          backToTopBtn.classList.remove('d-none');
+        } else {
+          backToTopBtn.classList.add('d-none');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+

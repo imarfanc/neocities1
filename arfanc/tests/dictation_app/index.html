@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#121212">
+    <meta name="description" content="Fancy Paper - Dictate your notes easily">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Fancy Paper">
+    <title>Fancy Paper - Dictate Notes</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app-container" class="app-container" aria-label="Note-taking application">
+        <header class="app-header">
+            <button id="toggle-dark-mode" aria-label="Toggle Dark Mode">☀️</button>
+            <button id="dictate-button" aria-label="Start dictating">Dictate</button>
+        </header>
+        <main class="note-area">
+            <textarea id="note-input" class="note-input" placeholder="Start dictating your notes..."></textarea>
+        </main>
+        <footer class="app-footer">
+            <button id="copy-button" aria-label="Copy note">Copy</button>
+            <button id="clear-button" aria-label="Clear note">Clear</button>
+            <div class="font-selector">
+                <button id="font-button" aria-label="Select font">Font</button>
+                <div class="font-menu" id="font-menu" hidden>
+                    <button data-font="Arial">Arial</button>
+                    <button data-font="Courier New">Courier New</button>
+                    <button data-font="Georgia">Georgia</button>
+                    <button data-font="Times New Roman">Times New Roman</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

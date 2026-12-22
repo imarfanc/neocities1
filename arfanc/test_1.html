@@ -1,0 +1,165 @@
+<html>
+    <head>
+        <base href="https://unpkg.com/" />
+        <link
+            rel="stylesheet"
+            href="@adobe/spectrum-css@3.0.0/dist/vars/spectrum-global.css"
+        />
+        <link
+            rel="stylesheet"
+            href="@adobe/spectrum-css@3.0.0/dist/vars/spectrum-medium.css"
+        />
+        <link
+            rel="stylesheet"
+            href="@adobe/spectrum-css@3.0.0/dist/vars/spectrum-light.css"
+        />
+        <link
+            rel="stylesheet"
+            href="@adobe/spectrum-css@3.0.0/dist/components/page/index-vars.css"
+        />
+        <link
+            rel="stylesheet"
+            href="@adobe/spectrum-css@3.0.0/dist/components/button/index-vars.css"
+        />
+        <link
+            rel="stylesheet"
+            href="@adobe/spectrum-css@3.0.0/dist/components/sidenav/index-vars.css"
+        />
+        <link
+            rel="stylesheet"
+            href="@adobe/spectrum-css@3.0.0/dist/components/card/index-vars.css"
+        />
+        <link
+            rel="stylesheet"
+            href="@adobe/spectrum-css@3.0.0/dist/components/divider/index-vars.css"
+        />
+        <link
+            rel="stylesheet"
+            href="@adobe/spectrum-css@3.0.0/dist/components/textfield/index-vars.css"
+        />
+        <style>
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: flex;
+            }
+            .content {
+                flex-grow: 1;
+                padding: 20px;
+            }
+        </style>
+    </head>
+    <body class="spectrum spectrum--light spectrum--medium">
+        <nav class="spectrum-SideNav">
+            <ul class="spectrum-SideNav-itemGroup">
+                <li
+                    class="spectrum-SideNav-item is-selected"
+                    aria-current="page"
+                >
+                    <a
+                        class="spectrum-SideNav-itemLink"
+                        href="https://example.com/home"
+                        >Home</a
+                    >
+                </li>
+                <li class="spectrum-SideNav-item">
+                    <a
+                        class="spectrum-SideNav-itemLink"
+                        href="https://example.com/products"
+                        >Products</a
+                    >
+                </li>
+                <li class="spectrum-SideNav-item">
+                    <a
+                        class="spectrum-SideNav-itemLink"
+                        href="https://example.com/about"
+                        >About</a
+                    >
+                </li>
+                <li class="spectrum-SideNav-item">
+                    <a
+                        class="spectrum-SideNav-itemLink"
+                        href="https://example.com/contact"
+                        >Contact</a
+                    >
+                </li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            <h1 class="spectrum-Heading spectrum-Heading--sizeXXL">
+                Welcome to Spectrum CSS Example
+            </h1>
+
+            <div class="spectrum-ButtonGroup">
+                <button
+                    class="spectrum-Button spectrum-Button--fill spectrum-Button--accent"
+                >
+                    <span class="spectrum-Button-label">Primary Action</span>
+                </button>
+                <button class="spectrum-Button spectrum-Button--outline">
+                    <span class="spectrum-Button-label">Secondary Action</span>
+                </button>
+            </div>
+
+            <hr
+                class="spectrum-Divider spectrum-Divider--large spectrum-Divider--horizontal"
+            />
+
+            <div class="spectrum-Card" style="width: 300px">
+                <div class="spectrum-Card-preview">
+                    <img
+                        alt="Abstract colorful geometric shapes, digital art"
+                        src="https://picsum.photos/200/300"
+                        width="300"
+                        height="200"
+                    />
+                </div>
+                <div class="spectrum-Card-body">
+                    <div class="spectrum-Card-header">
+                        <div class="spectrum-Card-title">Card Title</div>
+                        <div class="spectrum-Card-subtitle">Card Subtitle</div>
+                    </div>
+                    <div class="spectrum-Card-content">
+                        <p>
+                            This is an example card component using Spectrum
+                            CSS.
+                        </p>
+                    </div>
+                </div>
+                <div class="spectrum-Card-footer">
+                    <button
+                        class="spectrum-Button spectrum-Button--outline spectrum-Button--quiet"
+                    >
+                        <span class="spectrum-Button-label">Learn More</span>
+                    </button>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px">
+                <label for="name" class="spectrum-FieldLabel">Name</label>
+                <input
+                    type="text"
+                    name="name"
+                    id="name"
+                    class="spectrum-Textfield"
+                />
+            </div>
+        </div>
+
+        <script>
+            // Add some interactivity
+            document.querySelectorAll(".spectrum-Button").forEach((button) => {
+                button.addEventListener("click", function () {
+                    alert("You clicked: " + this.textContent.trim());
+                });
+            });
+
+            document
+                .getElementById("name")
+                .addEventListener("input", function () {
+                    console.log("Name input: " + this.value);
+                });
+        </script>
+    </body>
+</html>

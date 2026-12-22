@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Test 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="neoApp-api-test1.css">
+</head>
+<body>
+  <div class="container">
+    <a href="index.html" class="back-link">← BACK TO DASHBOARD</a>
+    <a href="api-config.html" class="config-link">CONFIGURE API KEY</a>
+    
+    <header>
+      <h1>API Test 1</h1>
+      <div class="status-indicator">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">CONNECTING...</span>
+      </div>
+    </header>
+
+    <div id="notifications"></div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-header">
+          <span>Create File</span>
+        </div>
+        <form id="createForm">
+          <div class="form-group">
+            <label>Filename</label>
+            <input type="text" id="createFilename" placeholder="example.json" required>
+          </div>
+          <div class="form-group">
+            <label>Content</label>
+            <textarea id="createContent" placeholder="File content..." required></textarea>
+          </div>
+          <button type="submit">Create File</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span>Files</span>
+          <button class="secondary" id="refreshBtn">Refresh</button>
+        </div>
+        <ul class="file-list" id="fileList"></ul>
+        <div class="empty-state" id="emptyState" style="display: none;">
+          No files found. Create your first file above.
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span>Read/Update File</span>
+      </div>
+      <form id="readForm">
+        <div class="form-group">
+          <label>Filename</label>
+          <input type="text" id="readFilename" placeholder="example.json" required>
+        </div>
+        <div class="btn-group">
+          <button type="submit">Read File</button>
+          <button type="button" class="secondary" id="loadUpdateBtn">Load for Update</button>
+        </div>
+      </form>
+      <div class="divider"></div>
+      <form id="updateForm">
+        <div class="form-group">
+          <label>Filename (Locked)</label>
+          <input type="text" id="updateFilename" disabled>
+        </div>
+        <div class="form-group">
+          <label>Content</label>
+          <textarea id="updateContent" placeholder="Loaded content will appear here..."></textarea>
+        </div>
+        <div class="btn-group">
+          <button type="submit" id="updateBtn" disabled>Update File</button>
+          <button type="button" class="secondary" id="deleteBtn" disabled>Delete File</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span>File Content Viewer</span>
+      </div>
+      <pre id="fileContent" style="background: var(--bg-input); padding: 1rem; overflow: auto; white-space: pre-wrap; color: var(--text-primary);">No content loaded</pre>
+    </div>
+    
+    <div style="text-align: center; padding: 2rem; color: var(--text-secondary); font-size: 0.75rem;">
+      Data file: api-test-data.json
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="neoApp-api-test1.js"></script>
+</body>
+</html>

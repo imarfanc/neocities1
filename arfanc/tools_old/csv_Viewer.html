@@ -1,0 +1,504 @@
+<!doctype html>
+<html>
+    <head>
+        <base href="" />
+        <title>CSV Viewer with Resizable Columns (Vanilla JS)</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- Default Bulma CSS -->
+        <link
+            id="bulma-stylesheet"
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css"
+        />
+        <!-- Default Font -->
+        <link
+            id="font-link"
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Roboto&display=swap"
+        />
+        
+        <style>
+            body {
+                font-family: "Roboto", sans-serif;
+                padding: 0 20px; /* Add padding on the sides */
+                overflow-x: auto; /* Allow horizontal scrolling if needed */
+            }
+            .resizer {
+                position: absolute;
+                right: 0;
+                top: 0;
+                height: 100%;
+                width: 5px;
+                background: rgba(0, 0, 0, 0.5);
+                cursor: col-resize;
+                user-select: none;
+                touch-action: none;
+            }
+            .resizer:hover {
+                background: rgba(0, 0, 0, 0.8);
+            }
+            th {
+                position: relative;
+            }
+            .measure-width {
+                position: absolute;
+                visibility: hidden;
+                height: auto;
+                width: auto;
+                white-space: nowrap;
+            }
+            #dropZone {
+                border: 2px dashed #ccc;
+                border-radius: 6px;
+                width: 100%;
+                height: 150px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+            }
+            #dropZone.is-dragover {
+                border-color: #000;
+                background-color: #f0f0f0;
+            }
+            #toggleTextareaButton {
+                height: 150px;
+                white-space: normal;
+                line-height: 1.2;
+            }
+            .alternate-row {
+                background-color: #f5f5f5;
+            }
+            /* Adjust section padding */
+            .section {
+                padding: 1rem 0;
+            }
+            /* Remove the table-container styles */
+        </style>
+    </head>
+    <body>
+        <section class="section">
+            <!-- Header and Theme/Font Selectors -->
+            <div class="columns is-vcentered mb-4">
+                <div class="column">
+                    <h1 class="title is-2">
+                        CSV Viewer with Resizable Columns
+                    </h1>
+                </div>
+                <div class="column is-narrow">
+                    <!-- Theme and Font Selectors -->
+                    <div class="field has-addons">
+                        <p class="control">
+                            <span class="select">
+                                <select id="themeSelector">
+                                    <option value="Default">Default</option>
+                                    <option value="Darkly">Darkly</option>
+                                    <option value="Flatly">Flatly</option>
+                                    <option value="Materia">Materia</option>
+                                    <option value="Minty">Minty</option>
+                                    <option value="Sketchy">Sketchy</option>
+                                </select>
+                            </span>
+                        </p>
+                        <!-- Font Selector -->
+                        <p class="control">
+                            <span class="select">
+                                <select id="fontSelector">
+                                    <option value="Roboto">Roboto</option>
+                                    <option value="Open Sans">Open Sans</option>
+                                    <option value="Lato">Lato</option>
+                                    <option value="Montserrat">
+                                        Montserrat
+                                    </option>
+                                    <option value="Source Sans Pro">
+                                        Source Sans Pro
+                                    </option>
+                                    <option value="Oswald">Oswald</option>
+                                    <option value="Raleway">Raleway</option>
+                                </select>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <!-- Drop Zone and Paste CSV Data Button -->
+            <div class="columns is-vcentered mb-4">
+                <div class="column">
+                    <div id="dropZone" class="box">
+                        <p class="is-size-5 has-text-weight-semibold">
+                            Drag and drop a CSV file here or click to select a
+                            file
+                        </p>
+                        <input
+                            type="file"
+                            id="fileInput"
+                            accept=".csv"
+                            class="is-hidden"
+                        />
+                    </div>
+                </div>
+                <div class="column is-narrow">
+                    <span class="is-size-5 has-text-weight-semibold">OR</span>
+                </div>
+                <div class="column is-narrow">
+                    <button
+                        id="toggleTextareaButton"
+                        class="button is-primary is-large"
+                        style="
+                            height: 100px;
+                            white-space: normal;
+                            line-height: 1.2;
+                        "
+                    >
+                        PASTE<br />CSV DATA
+                    </button>
+                </div>
+            </div>
+            <!-- Textarea for Pasting CSV Data -->
+            <div id="textareaContainer" class="mb-4 is-hidden">
+                <textarea
+                    id="csvInput"
+                    class="textarea"
+                    rows="10"
+                    placeholder="Or paste your CSV data here"
+                ></textarea>
+            </div>
+            <!-- Table (Removed tableContainer) -->
+            <div id="tableContainer"></div>
+        </section>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const csvInput = document.getElementById("csvInput");
+                const tableContainer =
+                    document.getElementById("tableContainer");
+                const dropZone = document.getElementById("dropZone");
+                const fileInput = document.getElementById("fileInput");
+                let headers = [];
+                let parsedData = [];
+                let columnWidths = {};
+                let alternateColors = false;
+
+                // Theme and Font Selectors
+                const themeSelector = document.getElementById("themeSelector");
+                const fontSelector = document.getElementById("fontSelector");
+                const bulmaStylesheet =
+                    document.getElementById("bulma-stylesheet");
+                const fontLink = document.getElementById("font-link");
+
+                // Theme Mapping
+                const themeMap = {
+                    Default: "https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css",
+                    Darkly: "https://cdnjs.cloudflare.com/ajax/libs/bulmaswatch/0.8.1/darkly/bulmaswatch.min.css",
+                    Flatly: "https://cdnjs.cloudflare.com/ajax/libs/bulmaswatch/0.8.1/flatly/bulmaswatch.min.css",
+                    Materia: "https://cdnjs.cloudflare.com/ajax/libs/bulmaswatch/0.8.1/materia/bulmaswatch.min.css",
+                    Minty: "https://cdnjs.cloudflare.com/ajax/libs/bulmaswatch/0.8.1/minty/bulmaswatch.min.css",
+                    Sketchy: "https://cdnjs.cloudflare.com/ajax/libs/bulmaswatch/0.8.1/sketchy/bulmaswatch.min.css",
+                };
+
+                // Font Mapping
+                const fontMap = {
+                    Roboto: "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
+                    "Open Sans":
+                        "https://fonts.googleapis.com/css2?family=Open+Sans&display=swap",
+                    Lato: "https://fonts.googleapis.com/css2?family=Lato&display=swap",
+                    Montserrat:
+                        "https://fonts.googleapis.com/css2?family=Montserrat&display=swap",
+                    "Source Sans Pro":
+                        "https://fonts.googleapis.com/css2?family=Source+Sans+Pro&display=swap",
+                    Oswald: "https://fonts.googleapis.com/css2?family=Oswald&display=swap",
+                    Raleway:
+                        "https://fonts.googleapis.com/css2?family=Raleway&display=swap",
+                };
+
+                // Load saved theme and font from localStorage
+                const savedTheme = localStorage.getItem("theme") || "Default";
+                const savedFont = localStorage.getItem("font") || "Roboto";
+
+                // Apply saved theme and font
+                bulmaStylesheet.href = themeMap[savedTheme];
+                fontLink.href = fontMap[savedFont];
+                document.body.style.fontFamily = `'${savedFont}', sans-serif`;
+                themeSelector.value = savedTheme;
+                fontSelector.value = savedFont;
+
+                // Event Listener for Theme Selector
+                themeSelector.addEventListener("change", function () {
+                    const selectedTheme = themeSelector.value;
+                    bulmaStylesheet.href = themeMap[selectedTheme];
+                    localStorage.setItem("theme", selectedTheme);
+                });
+
+                // Event Listener for Font Selector
+                fontSelector.addEventListener("change", function () {
+                    const selectedFont = fontSelector.value;
+                    fontLink.href = fontMap[selectedFont];
+                    document.body.style.fontFamily = `'${selectedFont}', sans-serif`;
+                    localStorage.setItem("font", selectedFont);
+                });
+
+                // Toggle Textarea Visibility
+                const toggleTextareaButton = document.getElementById(
+                    "toggleTextareaButton",
+                );
+                const textareaContainer =
+                    document.getElementById("textareaContainer");
+                toggleTextareaButton.addEventListener("click", function () {
+                    textareaContainer.classList.toggle("is-hidden");
+                });
+
+                csvInput.addEventListener("input", handleCsvChange);
+
+                // File drop functionality
+                dropZone.addEventListener("dragover", (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add("is-dragover");
+                });
+                dropZone.addEventListener("dragleave", () => {
+                    dropZone.classList.remove("is-dragover");
+                });
+                dropZone.addEventListener("drop", (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove("is-dragover");
+                    const file = e.dataTransfer.files[0];
+                    if (file) {
+                        readFile(file);
+                    }
+                });
+                dropZone.addEventListener("click", () => {
+                    fileInput.click();
+                });
+                fileInput.addEventListener("change", (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        readFile(file);
+                    }
+                });
+
+                function readFile(file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        csvInput.value = e.target.result;
+                        handleCsvChange();
+                    };
+                    reader.readAsText(file);
+                }
+
+                function handleCsvChange() {
+                    const csvText = csvInput.value;
+                    const rows = parseCSV(csvText);
+                    if (rows.length > 0) {
+                        headers = rows.shift();
+                        parsedData = rows.map((row) => {
+                            return headers.reduce((acc, header, index) => {
+                                acc[header] = row[index];
+                                return acc;
+                            }, {});
+                        });
+                        headers.forEach((header) => {
+                            if (!columnWidths[header]) {
+                                columnWidths[header] = 150;
+                            }
+                        });
+                        renderTable();
+                    }
+                }
+
+                function renderTable() {
+                    let tableHtml = `
+                        <div class="buttons mb-4">
+                            <button id="resizeButton" class="button is-primary">Resize Columns to Fit Content</button>
+                            <button id="toggleAlternateColors" class="button is-info">Toggle Alternate Colors</button>
+                        </div>
+                        <!-- Removed table-container -->
+                        <table id="csvTable" class="table is-bordered is-fullwidth">
+                            <thead>
+                                <tr>
+                                    ${headers
+                                        .map(
+                                            (header) => `
+                                        <th style="width: ${columnWidths[header]}px; min-width: ${columnWidths[header]}px;">
+                                            ${header}
+                                            <div class="resizer" data-header="${header}"></div>
+                                        </th>
+                                    `,
+                                        )
+                                        .join("")}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${parsedData
+                                    .map(
+                                        (row, index) => `
+                                    <tr class="${
+                                        alternateColors && index % 2 !== 0
+                                            ? "alternate-row"
+                                            : ""
+                                    }">
+                                        ${headers
+                                            .map(
+                                                (header) => `
+                                            <td style="width: ${columnWidths[header]}px; min-width: ${columnWidths[header]}px; ${
+                                                header.toLowerCase() ===
+                                                    "color" &&
+                                                isValidColor(row[header])
+                                                    ? `background-color: ${row[header]}; color: ${getTextColor(
+                                                          row[header],
+                                                      )};`
+                                                    : ""
+                                            }">
+                                                ${row[header] || ""}
+                                            </td>
+                                        `,
+                                            )
+                                            .join("")}
+                                    </tr>
+                                `,
+                                    )
+                                    .join("")}
+                            </tbody>
+                        </table>
+                    `;
+                    tableContainer.innerHTML = tableHtml;
+                    document.querySelectorAll(".resizer").forEach((resizer) => {
+                        resizer.addEventListener("mousedown", initResize);
+                    });
+                    document
+                        .getElementById("resizeButton")
+                        .addEventListener("click", resizeColumnsToFitContent);
+                    document
+                        .getElementById("toggleAlternateColors")
+                        .addEventListener("click", toggleAlternateColors);
+                }
+
+                function initResize(e) {
+                    const header = e.target.getAttribute("data-header");
+                    const startX = e.clientX;
+                    const startWidth = columnWidths[header];
+                    function handleMouseMove(e) {
+                        const newWidth = Math.max(
+                            50,
+                            startWidth + (e.clientX - startX),
+                        );
+                        columnWidths[header] = newWidth;
+                        renderTable();
+                    }
+                    function handleMouseUp() {
+                        document.removeEventListener(
+                            "mousemove",
+                            handleMouseMove,
+                        );
+                        document.removeEventListener("mouseup", handleMouseUp);
+                    }
+                    document.addEventListener("mousemove", handleMouseMove);
+                    document.addEventListener("mouseup", handleMouseUp);
+                }
+
+                function resizeColumnsToFitContent() {
+                    const measureElement = document.createElement("span");
+                    measureElement.className = "measure-width";
+                    document.body.appendChild(measureElement);
+                    headers.forEach((header) => {
+                        let maxWidth = getTextWidth(
+                            header,
+                            getComputedStyle(document.body).font,
+                        );
+                        parsedData.forEach((row) => {
+                            const cellContent = row[header] || "";
+                            const cellWidth = getTextWidth(
+                                cellContent,
+                                getComputedStyle(document.body).font,
+                            );
+                            maxWidth = Math.max(maxWidth, cellWidth);
+                        });
+                        columnWidths[header] = maxWidth + 35;
+                    });
+                    document.body.removeChild(measureElement);
+                    renderTable();
+                }
+
+                function getTextWidth(text, font) {
+                    const measureElement =
+                        document.querySelector(".measure-width");
+                    measureElement.style.font = font;
+                    measureElement.textContent = text;
+                    return measureElement.offsetWidth;
+                }
+
+                function isValidColor(strColor) {
+                    const s = new Option().style;
+                    s.color = strColor;
+                    return s.color !== "";
+                }
+
+                function getTextColor(bgColor) {
+                    const rgb = getRGB(bgColor);
+                    if (!rgb) {
+                        return "inherit";
+                    }
+                    const luminance =
+                        (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+                    return luminance > 0.5 ? "black" : "white";
+                }
+
+                function getRGB(color) {
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+                    ctx.fillStyle = color;
+                    const computed = ctx.fillStyle;
+                    if (computed === "") {
+                        return null;
+                    }
+                    ctx.fillRect(0, 0, 1, 1);
+                    const data = ctx.getImageData(0, 0, 1, 1).data;
+                    return { r: data[0], g: data[1], b: data[2] };
+                }
+
+                function parseCSV(text) {
+                    const rows = [];
+                    let currentRow = [];
+                    let currentValue = "";
+                    let inQuotes = false;
+                    for (let i = 0; i < text.length; i++) {
+                        const char = text[i];
+                        const nextChar = text[i + 1];
+                        if (char === '"' && inQuotes && nextChar === '"') {
+                            currentValue += '"';
+                            i++;
+                        } else if (char === '"') {
+                            inQuotes = !inQuotes;
+                        } else if (char === "," && !inQuotes) {
+                            currentRow.push(currentValue);
+                            currentValue = "";
+                        } else if (
+                            (char === "\n" || char === "\r") &&
+                            !inQuotes
+                        ) {
+                            if (char === "\r" && nextChar === "\n") {
+                                i++;
+                            }
+                            currentRow.push(currentValue);
+                            rows.push(currentRow);
+                            currentRow = [];
+                            currentValue = "";
+                        } else {
+                            currentValue += char;
+                        }
+                    }
+                    currentRow.push(currentValue);
+                    rows.push(currentRow);
+                    return rows.filter(
+                        (row) =>
+                            row.length > 1 ||
+                            (row.length === 1 && row[0] !== ""),
+                    );
+                }
+
+                function toggleAlternateColors() {
+                    alternateColors = !alternateColors;
+                    renderTable();
+                }
+            });
+        </script>
+    </body>
+</html>

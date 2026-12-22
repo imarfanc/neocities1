@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eod</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+    />
+    <!-- Google Fonts: Ubuntu Regular Italic -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* CSS Variables for light mode */
+      :root {
+        --bg-color: #ffffff;
+        --text-color: #000000;
+        --input-bg: #f8f9fa;
+        --input-text: #000000;
+        --input-border-radius: 0.375rem;
+        --input-padding: 0.5rem;
+        /* Global font for the app */
+        --global-font: 'Ubuntu', sans-serif;
+        /* Font for the input fields (can be different than global) */
+        --input-font: 'Ubuntu', sans-serif;
+        /* Font size inside input fields */
+        --input-font-size: 2rem;
+        /* Field width (size) variable */
+        --field-size: 100%;
+        /* Indentation inside input fields */
+        --input-indent: 1rem;
+      }
+      /* Dark mode overrides */
+      [data-theme='dark'] {
+        --bg-color: #1a202c;
+        --text-color: #f7fafc;
+        --input-bg: #2d3748;
+        --input-text: #f7fafc;
+      }
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        font-family: var(--global-font);
+        font-style: italic;
+        transition: background-color 0.3s, color 0.3s;
+      }
+      /* Custom input styling using CSS variables */
+      .custom-input {
+        background-color: var(--input-bg);
+        color: var(--input-text);
+        padding: var(--input-padding);
+        border-radius: var(--input-border-radius);
+        border: 1px solid #ccc;
+        outline: none;
+        width: var(--field-size);
+        font-family: var(--input-font);
+        font-size: var(--input-font-size);
+        text-indent: var(--input-indent);
+        font-style: italic; /* Ensures input text is italic */
+      }
+      .custom-input:focus {
+        border-color: #3182ce;
+        box-shadow: 0 0 0 1px #3182ce;
+      }
+    </style>
+  </head>
+  <body data-theme="dark">
+    <!-- Main app container -->
+    <div id="appContainer" class="max-w-md mx-auto p-4">
+      <!-- The dynamic UI will be rendered here -->
+    </div>
+
+    <script>
+      // Configuration object defining sections and their input fields.
+      // Notice that for fields that require decimals, type is set to "dec_number"
+      // and for fields that require currency formatting, type is set to "amount".
+      const appConfig = {
+        sections: [
+          {
+            id: 'section1',
+            title: 'Drawer',
+            fields: [
+              { id: 'cash', label: 'Cash', type: 'amount' },
+              { id: 'checks', label: 'Checks', type: 'amount' },
+            ],
+          },
+          {
+            id: 'section2',
+            title: 'Fuel',
+            fields: [
+              { id: 'regular', label: 'regular', type: 'dec_number' },
+              { id: 'super', label: 'super', type: 'dec_number' },
+              { id: 'diesel', label: 'diesel', type: 'dec_number' },
+            ],
+          },
+        ],
+      };
+
+      /**
+       * Adds a date picker at the top of the app and pre-fills it with today's date.
+       */
+      function addDatePicker() {
+        const container = document.getElementById('appContainer');
+        const dateDiv = document.createElement('div');
+        dateDiv.id = 'datePickerDiv';
+        dateDiv.className = 'mb-8';
+
+        const label = document.createElement('label');
+        label.htmlFor = 'datePicker';
+        label.textContent = 'Date:';
+        label.className = 'block font-bold mb-2';
+
+        const dateInput = document.createElement('input');
+        dateInput.id = 'datePicker';
+        dateInput.type = 'date';
+        dateInput.className = 'custom-input';
+        dateInput.style.width = '300px'; // Fixed width
+
+        // Pre-fill with today's date in YYYY-MM-DD format
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+
+        dateDiv.appendChild(label);
+        dateDiv.appendChild(dateInput);
+        container.appendChild(dateDiv);
+      }
+
+      /**
+       * Dynamically builds the UI from the configuration object.
+       */
+      function buildUI(config) {
+        const container = document.getElementById('appContainer');
+
+        // Iterate over each section in the config
+        config.sections.forEach(section => {
+          // Create a unique section container
+          const sectionDiv = document.createElement('div');
+          sectionDiv.id = section.id;
+          sectionDiv.className = 'mb-6';
+
+          // Create and append the section title
+          const titleEl = document.createElement('h2');
+          titleEl.textContent = section.title;
+          titleEl.className = 'text-xl font-bold mb-4';
+          sectionDiv.appendChild(titleEl);
+
+          // Iterate over each field in the section
+          section.fields.forEach(field => {
+            // Create a container for the input row
+            const rowDiv = document.createElement('div');
+            rowDiv.id = `${section.id}-${field.id}-row`;
+            rowDiv.className = 'flex items-center mb-3';
+
+            // Create the label element with fixed width, right aligned, and extra padding
+            const labelEl = document.createElement('label');
+            labelEl.htmlFor = `${section.id}-${field.id}`;
+            labelEl.textContent = field.label;
+            labelEl.className = 'w-1/3 text-right mr-2';
+
+            // Build the input element based on the field type
+            if (field.type === 'amount') {
+              // Create a container for the dollar prefix and the input
+              const inputContainer = document.createElement('div');
+              inputContainer.className = 'flex items-center flex-1';
+
+              // Create the prefix element
+              const prefixSpan = document.createElement('span');
+              prefixSpan.textContent = '$';
+              prefixSpan.className = 'mr-2';
+
+              // Create the input element
+              const inputEl = document.createElement('input');
+              inputEl.id = `${section.id}-${field.id}`;
+              inputEl.type = 'number';
+              inputEl.className = 'custom-input flex-1';
+              inputEl.inputMode = 'decimal';
+              inputEl.step = '0.01';
+              // Optionally, you can set a pattern to restrict to up to two decimal places:
+              // inputEl.pattern = '^\\d+(\\.\\d{0,2})?$';
+
+              // Auto-select all text when the input gains focus
+              inputEl.addEventListener('focus', e => e.target.select());
+
+              inputContainer.appendChild(prefixSpan);
+              inputContainer.appendChild(inputEl);
+              rowDiv.appendChild(labelEl);
+              rowDiv.appendChild(inputContainer);
+            } else {
+              const inputEl = document.createElement('input');
+              inputEl.id = `${section.id}-${field.id}`;
+
+              if (field.type === 'dec_number') {
+                inputEl.type = 'number';
+                inputEl.inputMode = 'decimal';
+                inputEl.step = 'any';
+              } else if (field.type === 'number') {
+                inputEl.type = 'number';
+                inputEl.inputMode = 'numeric';
+                inputEl.pattern = '[0-9]*';
+              } else {
+                inputEl.type = field.type;
+              }
+              inputEl.className = 'flex-1 custom-input';
+              inputEl.addEventListener('focus', e => e.target.select());
+              rowDiv.appendChild(labelEl);
+              rowDiv.appendChild(inputEl);
+            }
+
+            // Append the row to the section container
+            sectionDiv.appendChild(rowDiv);
+          });
+
+          // Append the entire section to the main container
+          container.appendChild(sectionDiv);
+        });
+
+        // Create the Share button container
+        const shareButtonDiv = document.createElement('div');
+        shareButtonDiv.id = 'shareButtonDiv';
+        shareButtonDiv.className = 'text-center mt-4';
+
+        // Create the Share button with Bootstrap Icon
+        const shareButton = document.createElement('button');
+        shareButton.id = 'shareButton';
+        shareButton.className =
+          'bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded inline-flex items-center';
+        shareButton.innerHTML = '<i class="bi bi-share mr-2"></i>Share';
+        shareButton.addEventListener('click', shareData);
+
+        shareButtonDiv.appendChild(shareButton);
+        container.appendChild(shareButtonDiv);
+      }
+
+      /**
+       * Collects all input values, organizes them into a nested JSON object grouped by section titles,
+       * and shares the data using the Web Share API. If the API isn't available, an alert is shown.
+       */
+      function shareData() {
+        const data = {};
+
+        // Get the date from the date picker
+        const dateValue = document.getElementById('datePicker').value;
+        data['Date'] = dateValue;
+
+        // Iterate over each section to collect its input data
+        appConfig.sections.forEach(section => {
+          const sectionData = {};
+          section.fields.forEach(field => {
+            const input = document.getElementById(`${section.id}-${field.id}`);
+            sectionData[field.label] = input.value;
+          });
+          data[section.title] = sectionData;
+        });
+
+        // Check if the Web Share API is supported
+        if (navigator.share) {
+          navigator
+            .share({
+              title: 'Shared Data',
+              text: JSON.stringify(data, null, 2),
+            })
+            .catch(err => console.error('Error sharing', err));
+        } else {
+          alert('Web Share API is not supported in your browser.');
+        }
+      }
+
+      // Initialize the dynamic UI once the DOM content is fully loaded
+      document.addEventListener('DOMContentLoaded', () => {
+        addDatePicker();
+        buildUI(appConfig);
+      });
+    </script>
+  </body>
+</html>

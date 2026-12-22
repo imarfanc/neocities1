@@ -1,0 +1,433 @@
+<!doctype html>
+<html>
+    <head>
+        <base href="/" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Bookmarks Start Page</title>
+        <!-- Tailwind CSS -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <!-- Google Fonts -->
+        <link
+            href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Montserrat:wght@400;600&family=Raleway:wght@400;600&display=swap"
+            rel="stylesheet"
+        />
+        <!-- Boxicons CDN -->
+        <link
+            href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
+            rel="stylesheet"
+        />
+        <!-- Custom Scrollbar -->
+        <style>
+            .custom-scrollbar::-webkit-scrollbar {
+                width: 8px;
+            }
+            .custom-scrollbar::-webkit-scrollbar-track {
+                background: #1f2937;
+            }
+            .custom-scrollbar::-webkit-scrollbar-thumb {
+                background-color: #4b5563;
+                border-radius: 20px;
+                border: 3px solid #1f2937;
+            }
+            /* Transition for hidden elements */
+            .hidden {
+                display: none;
+            }
+        </style>
+    </head>
+    <body class="bg-gray-900 text-white font-poppins">
+        <div id="app"></div>
+
+        <!-- Settings Modal -->
+        <div
+            id="settingsModal"
+            class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden"
+        >
+            <div
+                id="settingsContent"
+                class="bg-gray-800 p-8 rounded-lg max-w-md w-full"
+            >
+                <h2 class="text-2xl font-bold mb-4">Settings</h2>
+                <div class="mb-6">
+                    <label class="flex items-center cursor-pointer">
+                        <input
+                            type="checkbox"
+                            id="themeToggle"
+                            class="sr-only peer"
+                        />
+                        <div
+                            class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:bg-blue-600"
+                        ></div>
+                        <span class="ml-3 text-sm font-medium text-gray-400">
+                            Dark Mode
+                        </span>
+                    </label>
+                </div>
+                <div class="mb-6">
+                    <label class="block mb-2 text-sm font-medium text-gray-400">
+                        Grid Columns
+                    </label>
+                    <select
+                        id="gridColumns"
+                        class="w-full p-2 bg-gray-700 border border-gray-600 rounded"
+                    >
+                        <option value="1">1 Column</option>
+                        <option value="2">2 Columns</option>
+                        <option value="3" selected>3 Columns</option>
+                        <option value="4">4 Columns</option>
+                        <option value="5">5 Columns</option>
+                        <option value="6">6 Columns</option>
+                    </select>
+                </div>
+                <button
+                    id="closeSettings"
+                    class="mt-4 bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded transition-colors duration-300 flex items-center justify-center"
+                >
+                    <i class="bx bx-x mr-2"></i> Close
+                </button>
+            </div>
+        </div>
+
+        <!-- JavaScript -->
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                // Tile Data
+                const bookmarkTiles = [
+                    {
+                        id: 1,
+                        title: "Cosmic Exploration",
+                        subtitle: "Journey through the stars",
+                        imageUrl: "https://picsum.photos/300/300?random=1",
+                        link: "https://www.nasa.gov/",
+                    },
+                    {
+                        id: 2,
+                        title: "Ocean Depths",
+                        subtitle: "Discover underwater wonders",
+                        imageUrl: "https://picsum.photos/300/300?random=2",
+                        link: "https://ocean.si.edu/",
+                    },
+                    {
+                        id: 3,
+                        title: "Mountain Peaks",
+                        subtitle: "Conquer towering summits",
+                        imageUrl: "https://picsum.photos/300/300?random=3",
+                        link: "https://www.mountainguides.com/",
+                    },
+                    {
+                        id: 4,
+                        title: "Urban Adventures",
+                        subtitle: "Navigate bustling cityscapes",
+                        imageUrl: "https://picsum.photos/300/300?random=4",
+                        link: "https://www.lonelyplanet.com/cities",
+                    },
+                    {
+                        id: 5,
+                        title: "Desert Mirages",
+                        subtitle: "Uncover hidden oases",
+                        imageUrl: "https://picsum.photos/300/300?random=5",
+                        link: "https://www.nationalgeographic.com/environment/habitats/deserts/",
+                    },
+                    {
+                        id: 6,
+                        title: "Forest Mysteries",
+                        subtitle: "Explore enchanted woodlands",
+                        imageUrl: "https://picsum.photos/300/300?random=6",
+                        link: "https://www.forestservice.gov/",
+                    },
+                ];
+
+                // Application State
+                let isSidebarOpen = false;
+                let isSettingsOpen = false;
+                let activeTheme = "dark"; // 'dark' or 'light'
+                let gridColumns = 3; // Default number of columns
+
+                // DOM Elements
+                const app = document.getElementById("app");
+                const settingsModal = document.getElementById("settingsModal");
+                const closeSettingsBtn = document.getElementById("closeSettings");
+                const themeToggle = document.getElementById("themeToggle");
+                const gridColumnsSelect = document.getElementById("gridColumns");
+
+                // Initialize Theme
+                function initializeTheme() {
+                    const storedTheme = localStorage.getItem("activeTheme");
+                    if (storedTheme) {
+                        activeTheme = storedTheme;
+                    }
+                    applyTheme();
+                }
+
+                // Apply Theme
+                function applyTheme() {
+                    if (activeTheme === "dark") {
+                        document.body.classList.add("bg-gray-900", "text-white");
+                        document.body.classList.remove("bg-gray-100", "text-gray-900");
+                        themeToggle.checked = true;
+                    } else {
+                        document.body.classList.add("bg-gray-100", "text-gray-900");
+                        document.body.classList.remove("bg-gray-900", "text-white");
+                        themeToggle.checked = false;
+                    }
+                    localStorage.setItem("activeTheme", activeTheme);
+                }
+
+                // Toggle Theme
+                themeToggle.addEventListener("change", function () {
+                    activeTheme = this.checked ? "dark" : "light";
+                    applyTheme();
+                });
+
+                // Initialize Grid Columns
+                function initializeGridColumns() {
+                    const storedColumns = localStorage.getItem("gridColumns");
+                    if (storedColumns) {
+                        gridColumns = parseInt(storedColumns);
+                        gridColumnsSelect.value = gridColumns;
+                    }
+                    applyGridColumns();
+                }
+
+                // Apply Grid Columns
+                function applyGridColumns() {
+                    const gridContainer = document.getElementById("tilesGrid");
+                    if (gridContainer) {
+                        gridContainer.className = `grid gap-8 ${
+                            gridColumns === 1
+                                ? "grid-cols-1"
+                                : gridColumns === 2
+                                ? "grid-cols-2"
+                                : gridColumns === 3
+                                ? "grid-cols-3"
+                                : gridColumns === 4
+                                ? "grid-cols-4"
+                                : gridColumns === 5
+                                ? "grid-cols-5"
+                                : "grid-cols-6"
+                        }`;
+                    }
+                    localStorage.setItem("gridColumns", gridColumns);
+                }
+
+                // Handle Grid Columns Change
+                gridColumnsSelect.addEventListener("change", function () {
+                    gridColumns = parseInt(this.value);
+                    applyGridColumns();
+                });
+
+                // Render Bookmarks Grid
+                function renderBookmarks() {
+                    // Create Container
+                    const container = document.createElement("div");
+                    container.className = "container mx-auto px-4 py-8";
+
+                    // Header
+                    const header = document.createElement("header");
+                    header.className = "text-center mb-12";
+                    const title = document.createElement("h1");
+                    title.className = "text-4xl font-bold mb-2";
+                    title.textContent = "Bookmarks Start Page";
+                    const subtitle = document.createElement("p");
+                    subtitle.className =
+                        "font-montserrat text-xl text-gray-400";
+                    subtitle.textContent =
+                        "A stylish and organized collection of your favorite sites";
+                    header.appendChild(title);
+                    header.appendChild(subtitle);
+                    container.appendChild(header);
+
+                    // Grid
+                    const grid = document.createElement("div");
+                    grid.id = "tilesGrid";
+                    grid.className = `grid gap-8 ${
+                        gridColumns === 1
+                            ? "grid-cols-1"
+                            : gridColumns === 2
+                            ? "grid-cols-2"
+                            : gridColumns === 3
+                            ? "grid-cols-3"
+                            : gridColumns === 4
+                            ? "grid-cols-4"
+                            : gridColumns === 5
+                            ? "grid-cols-5"
+                            : "grid-cols-6"
+                    }`;
+
+                    // Create Tiles
+                    bookmarkTiles.forEach((tile) => {
+                        const tileDiv = document.createElement("div");
+                        tileDiv.className = "relative group";
+
+                        // Image Container
+                        const imgContainer = document.createElement("div");
+                        imgContainer.className =
+                            "overflow-hidden rounded-lg shadow-lg transition-transform duration-300 ease-in-out group-hover:scale-105 cursor-pointer";
+                        const img = document.createElement("img");
+                        img.src = tile.imageUrl;
+                        img.alt = tile.title;
+                        img.className = "w-full h-auto";
+                        img.addEventListener("click", () => {
+                            window.open(tile.link, "_blank");
+                        });
+                        imgContainer.appendChild(img);
+                        tileDiv.appendChild(imgContainer);
+
+                        // Title and Subtitle
+                        const infoDiv = document.createElement("div");
+                        infoDiv.className = "mt-4";
+                        const tileTitle = document.createElement("h3");
+                        tileTitle.className = "text-xl font-semibold";
+                        const titleLink = document.createElement("a");
+                        titleLink.href = tile.link;
+                        titleLink.target = "_blank";
+                        titleLink.rel = "noopener noreferrer";
+                        titleLink.textContent = tile.title;
+                        titleLink.className = "hover:text-blue-400 transition-colors duration-200";
+                        tileTitle.appendChild(titleLink);
+                        const tileSubtitle = document.createElement("p");
+                        tileSubtitle.className =
+                            "font-raleway text-sm text-gray-400";
+                        tileSubtitle.textContent = tile.subtitle;
+                        infoDiv.appendChild(tileTitle);
+                        infoDiv.appendChild(tileSubtitle);
+                        tileDiv.appendChild(infoDiv);
+
+                        grid.appendChild(tileDiv);
+                    });
+
+                    container.appendChild(grid);
+                    app.appendChild(container);
+                }
+
+                // Render Sidebar
+                function renderSidebar() {
+                    // Create Sidebar Container
+                    const sidebar = document.createElement("div");
+                    sidebar.id = "sidebar";
+                    sidebar.className = `fixed top-0 right-0 h-full ${
+                        activeTheme === "dark" ? "bg-gray-800" : "bg-white"
+                    } transition-all duration-300 ease-in-out ${
+                        isSidebarOpen ? "w-64" : "w-0"
+                    } overflow-hidden custom-scrollbar z-50`;
+
+                    // Sidebar Content
+                    const sidebarContent = document.createElement("div");
+                    sidebarContent.className = "p-4";
+                    const sidebarTitle = document.createElement("h2");
+                    sidebarTitle.className = "text-2xl font-bold mb-4 text-gray-200";
+                    sidebarTitle.textContent = "Bookmarks";
+                    sidebarContent.appendChild(sidebarTitle);
+
+                    const bookmarksList = document.createElement("ul");
+                    bookmarkTiles.forEach((tile) => {
+                        const listItem = document.createElement("li");
+                        listItem.className = "mb-2";
+                        const link = document.createElement("a");
+                        link.href = tile.link;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        link.className = "hover:text-blue-400 transition-colors duration-200";
+                        link.textContent = tile.title;
+                        listItem.appendChild(link);
+                        bookmarksList.appendChild(listItem);
+                    });
+                    sidebarContent.appendChild(bookmarksList);
+                    sidebar.appendChild(sidebarContent);
+                    app.appendChild(sidebar);
+                }
+
+                // Render Floating Buttons
+                function renderFloatingButtons() {
+                    const floatingContainer = document.createElement("div");
+                    floatingContainer.className =
+                        "fixed bottom-4 left-4 flex space-x-2 z-50";
+
+                    // Sidebar Toggle Button
+                    const sidebarToggleBtn = document.createElement("button");
+                    sidebarToggleBtn.id = "sidebarToggle";
+                    sidebarToggleBtn.className =
+                        "bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-full transition-colors duration-300";
+                    sidebarToggleBtn.innerHTML = isSidebarOpen
+                        ? '<i class="bx bx-x"></i>'
+                        : '<i class="bx bx-menu"></i>';
+                    sidebarToggleBtn.addEventListener("click", () => {
+                        isSidebarOpen = !isSidebarOpen;
+                        updateSidebar();
+                        sidebarToggleBtn.innerHTML = isSidebarOpen
+                            ? '<i class="bx bx-x"></i>'
+                            : '<i class="bx bx-menu"></i>';
+                    });
+
+                    // Settings Button
+                    const settingsBtn = document.createElement("button");
+                    settingsBtn.id = "settingsBtn";
+                    settingsBtn.className =
+                        "bg-green-500 hover:bg-green-600 text-white p-2 rounded-full transition-colors duration-300";
+                    settingsBtn.innerHTML = '<i class="bx bx-cog"></i>';
+                    settingsBtn.addEventListener("click", () => {
+                        isSettingsOpen = true;
+                        openSettings();
+                    });
+
+                    floatingContainer.appendChild(sidebarToggleBtn);
+                    floatingContainer.appendChild(settingsBtn);
+                    app.appendChild(floatingContainer);
+                }
+
+                // Update Sidebar
+                function updateSidebar() {
+                    const sidebar = document.getElementById("sidebar");
+                    if (sidebar) {
+                        sidebar.className = `fixed top-0 right-0 h-full ${
+                            activeTheme === "dark" ? "bg-gray-800" : "bg-white"
+                        } transition-all duration-300 ease-in-out ${
+                            isSidebarOpen ? "w-64" : "w-0"
+                        } overflow-hidden custom-scrollbar z-50`;
+                    }
+                }
+
+                // Open Settings Modal
+                function openSettings() {
+                    settingsModal.classList.remove("hidden");
+                }
+
+                // Close Settings Modal
+                function closeSettings() {
+                    isSettingsOpen = false;
+                    settingsModal.classList.add("hidden");
+                }
+
+                // Render the App
+                function renderApp() {
+                    // Clear existing content
+                    app.innerHTML = "";
+
+                    // Render Components
+                    renderBookmarks();
+                    renderSidebar();
+                    renderFloatingButtons();
+                }
+
+                // Initialize the App
+                function init() {
+                    initializeTheme();
+                    initializeGridColumns();
+                    renderApp();
+                }
+
+                // Event Listeners for Settings Modal
+                closeSettingsBtn.addEventListener("click", closeSettings);
+                settingsModal.addEventListener("click", function (e) {
+                    if (e.target === settingsModal) {
+                        closeSettings();
+                    }
+                });
+
+                // Initialize the application
+                init();
+            }); // Add this closing parenthesis and curly brace
+        </script>
+    </body>
+</html>

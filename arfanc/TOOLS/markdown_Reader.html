@@ -1,0 +1,503 @@
+<html>
+    <head>
+        <base href="" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Glass-Inspired Website with Icons & Markdown</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link
+            href="https://cdn.jsdelivr.net/npm/@mdi/font@6.9.96/css/materialdesignicons.min.css"
+            rel="stylesheet"
+        />
+
+        <!-- Highlight.js for code highlighting -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github-dark.min.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+
+        <!-- Marked.js for Markdown parsing -->
+        <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+
+        <style>
+            .frosted-glass {
+                background: rgba(255, 255, 255, 0.2);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+            .glass-button {
+                background: rgba(255, 255, 255, 0.2);
+                backdrop-filter: blur(5px);
+                -webkit-backdrop-filter: blur(5px);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                transition: all 0.3s ease;
+            }
+            .glass-button:hover {
+                background: rgba(255, 255, 255, 0.3);
+                box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            }
+            .blur-background {
+                backdrop-filter: blur(5px);
+                -webkit-backdrop-filter: blur(5px);
+            }
+            #main-content {
+                transition: margin-left 0.3s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                }
+                to {
+                    opacity: 1;
+                }
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            .glass-input {
+                background: rgba(255, 255, 255, 0.1);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                color: white;
+                transition: all 0.3s ease;
+            }
+            .glass-input:focus {
+                background: rgba(255, 255, 255, 0.2);
+                border-color: rgba(255, 255, 255, 0.4);
+                box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+            }
+            input[type="number"]::-webkit-inner-spin-button,
+            input[type="number"]::-webkit-outer-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+            input[type="number"] {
+                -moz-appearance: textfield;
+            }
+
+            /* Markdown rendered content styling */
+            #markdown-content {
+                color: #ffffff;
+                line-height: 1.6;
+            }
+            #markdown-content h1, #markdown-content h2, #markdown-content h3,
+            #markdown-content h4, #markdown-content h5, #markdown-content h6 {
+                margin-top: 1.5rem;
+                margin-bottom: 1rem;
+                font-weight: bold;
+            }
+            #markdown-content p {
+                margin-bottom: 1rem;
+            }
+            #markdown-content pre {
+                position: relative;
+                background: rgba(255,255,255,0.1);
+                border: 1px solid rgba(255,255,255,0.2);
+                padding: 1rem;
+                border-radius: 0.5rem;
+                overflow: auto;
+                margin-bottom: 1rem;
+            }
+            /* Copy button for code blocks */
+            .copy-button {
+                position: absolute;
+                top: 0.5rem;
+                right: 0.5rem;
+                background: rgba(255,255,255,0.2);
+                border: none;
+                color: white;
+                padding: 0.25rem 0.5rem;
+                font-size: 0.75rem;
+                cursor: pointer;
+                border-radius: 0.25rem;
+                transition: background 0.3s;
+            }
+            .copy-button:hover {
+                background: rgba(255,255,255,0.3);
+            }
+        </style>
+    </head>
+    <body class="bg-gradient-to-br from-purple-400 to-indigo-600 min-h-screen flex">
+        <div
+            id="sidebar"
+            class="frosted-glass fixed top-0 left-0 h-full w-0 transition-all duration-300 ease-in-out overflow-auto"
+        >
+            <div class="p-6">
+                <h2 class="text-2xl font-bold text-white mb-4">Sidebar Content</h2>
+                <p class="text-white mb-4">
+                    This is a frosted glass sidebar. Its width can be toggled between custom sizes and closed.
+                </p>
+                
+                <!-- Drop zone for .md files -->
+                <div id="drop-zone" class="w-full h-32 border-2 border-dashed border-white flex items-center justify-center mb-4 rounded hover:bg-white hover:bg-opacity-10 transition-colors">
+                    <p class="text-white text-center px-2">Drag & Drop .md Files Here</p>
+                </div>
+                
+                <!-- List of uploaded markdown files -->
+                <h3 class="text-xl font-bold text-white mb-2">Uploaded Markdown Files:</h3>
+                <ul id="file-list" class="text-white space-y-2">
+                    <!-- Dynamically added .md files will appear here -->
+                </ul>
+            </div>
+        </div>
+
+        <div
+            id="main-content"
+            class="flex-grow transition-all duration-300 ease-in-out p-8"
+            style="font-family: Arial, sans-serif; font-size:16px;"
+        >
+            <div
+                id="settings-overlay"
+                class="fixed inset-0 bg-black bg-opacity-50 hidden items-start justify-start blur-background"
+            >
+                <div class="frosted-glass rounded-lg p-8 max-w-md m-4">
+                    <h2 class="text-2xl font-bold text-white mb-4">Settings</h2>
+                    <div class="mb-4">
+                        <label for="font-select" class="block text-white mb-2">Font Family:</label>
+                        <select id="font-select" class="w-full p-2 rounded glass-input">
+                            <option value="sans">Sans-serif</option>
+                            <option value="serif">Serif</option>
+                            <option value="mono">Monospace</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="font-size" class="block text-white mb-2">Font Size:</label>
+                        <input
+                            type="range"
+                            id="font-size"
+                            min="12"
+                            max="24"
+                            value="16"
+                            class="w-full"
+                        />
+                        <span id="font-size-display" class="text-white">16px</span>
+                    </div>
+                    <div class="mb-4">
+                        <h3 class="text-white mb-2">Sidebar States:</h3>
+                        <div id="sidebar-states" class="flex flex-col space-y-2">
+                            <!-- Sidebar states will be dynamically added here -->
+                        </div>
+                        <div class="mt-2">
+                            <label for="custom-size" class="block text-white mb-2">Add Custom Size:</label>
+                            <div class="flex items-center">
+                                <input
+                                    type="number"
+                                    id="custom-size"
+                                    min="1"
+                                    class="w-24 p-2 rounded mr-2 glass-input"
+                                    placeholder="Size in px"
+                                />
+                                <button
+                                    id="add-custom-size"
+                                    class="glass-button text-white px-4 py-2 rounded"
+                                >
+                                    Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <button
+                            id="toggle-fullscreen"
+                            class="glass-button text-white px-4 py-2 rounded w-full"
+                        >
+                            <i class="mdi mdi-fullscreen mr-2"></i>Toggle Fullscreen
+                        </button>
+                    </div>
+                    <button
+                        id="save-settings"
+                        class="glass-button text-white px-4 py-2 rounded w-full"
+                    >
+                        <i class="mdi mdi-content-save mr-2"></i>Save Settings
+                    </button>
+                    <div id="save-indicator" class="mt-4 text-green-400 hidden fade-in">
+                        Settings saved successfully!
+                    </div>
+                </div>
+            </div>
+
+            <main class="mb-6">
+                <h1 class="text-4xl font-bold text-white mb-6">
+                    Welcome to the Glass-Inspired Website
+                </h1>
+                <p class="text-xl text-white mb-4">
+                    Click the buttons below to interact with the sidebar and settings.  
+                    You can also drop .md files into the sidebar and click on them to view their content.
+                </p>
+            </main>
+
+            <!-- Container for rendered markdown content -->
+            <div id="markdown-content"></div>
+
+            <div class="fixed bottom-4 left-4 flex space-x-4">
+                <button
+                    id="toggle-sidebar"
+                    class="glass-button text-white w-12 h-12 rounded-full flex items-center justify-center"
+                >
+                    <i class="mdi mdi-menu"></i>
+                </button>
+                <button
+                    id="open-settings"
+                    class="glass-button text-white w-12 h-12 rounded-full flex items-center justify-center"
+                >
+                    <i class="mdi mdi-cog"></i>
+                </button>
+            </div>
+        </div>
+
+        <script>
+            const sidebar = document.getElementById("sidebar");
+            const toggleSidebarBtn = document.getElementById("toggle-sidebar");
+            const settingsOverlay = document.getElementById("settings-overlay");
+            const openSettingsBtn = document.getElementById("open-settings");
+            const saveSettingsBtn = document.getElementById("save-settings");
+            const fontSelect = document.getElementById("font-select");
+            const fontSizeInput = document.getElementById("font-size");
+            const fontSizeDisplay = document.getElementById("font-size-display");
+            const mainContent = document.getElementById("main-content");
+            const sidebarStatesContainer = document.getElementById("sidebar-states");
+            const customSizeInput = document.getElementById("custom-size");
+            const addCustomSizeBtn = document.getElementById("add-custom-size");
+            const saveIndicator = document.getElementById("save-indicator");
+            const toggleFullscreenBtn = document.getElementById("toggle-fullscreen");
+
+            const dropZone = document.getElementById("drop-zone");
+            const fileList = document.getElementById("file-list");
+            const markdownContent = document.getElementById("markdown-content");
+
+            let sidebarState = 2; // Default to closed
+            let sidebarStates = [
+                { size: 400, enabled: true },
+                { size: 200, enabled: true },
+                { size: 0, enabled: true },
+            ];
+
+            // Store uploaded files in memory
+            let uploadedFiles = [];
+
+            // Handle sidebar toggling
+            toggleSidebarBtn.addEventListener("click", () => {
+                do {
+                    sidebarState = (sidebarState + 1) % sidebarStates.length;
+                } while (!sidebarStates[sidebarState].enabled);
+                updateSidebarWidth();
+            });
+
+            function updateSidebarWidth() {
+                const width = sidebarStates[sidebarState].size;
+                sidebar.style.width = `${width}px`;
+                mainContent.style.marginLeft = `${width}px`;
+            }
+
+            // Settings overlay handling
+            openSettingsBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                settingsOverlay.style.display = "flex";
+                positionSettingsOverlay();
+            });
+
+            function positionSettingsOverlay() {
+                const settingsContent = settingsOverlay.querySelector("div");
+                const buttonRect = openSettingsBtn.getBoundingClientRect();
+                settingsContent.style.position = "absolute";
+                settingsContent.style.left = `${buttonRect.left + 40}px`;
+                settingsContent.style.top = `${buttonRect.top - settingsContent.offsetHeight - 20}px`;
+            }
+
+            function closeSettingsOverlay() {
+                settingsOverlay.style.display = "none";
+            }
+
+            settingsOverlay.addEventListener("click", (e) => {
+                if (e.target === settingsOverlay) {
+                    closeSettingsOverlay();
+                }
+            });
+
+            saveSettingsBtn.addEventListener("click", () => {
+                applySettings();
+                showSaveIndicator();
+            });
+
+            function showSaveIndicator() {
+                saveIndicator.classList.remove("hidden");
+                setTimeout(() => {
+                    saveIndicator.classList.add("hidden");
+                }, 3000);
+            }
+
+            fontSizeInput.addEventListener("input", () => {
+                fontSizeDisplay.textContent = `${fontSizeInput.value}px`;
+            });
+
+            function applySettings() {
+                const fontFamily = fontSelect.value;
+                const fontSize = fontSizeInput.value;
+
+                mainContent.style.fontFamily = getFontFamily(fontFamily);
+                mainContent.style.fontSize = `${fontSize}px`;
+
+                sidebarStates.forEach((state) => {
+                    const checkbox = document.getElementById(`sidebar-${state.size}`);
+                    if (checkbox) {
+                        state.enabled = checkbox.checked;
+                    }
+                });
+
+                // Ensure at least one state is enabled
+                if (!sidebarStates.some((state) => state.enabled)) {
+                    sidebarStates[0].enabled = true;
+                    document.getElementById(`sidebar-${sidebarStates[0].size}`).checked = true;
+                }
+
+                // Adjust current sidebar state if it's not available
+                if (!sidebarStates[sidebarState].enabled) {
+                    sidebarState = sidebarStates.findIndex((state) => state.enabled);
+                }
+
+                updateSidebarWidth();
+            }
+
+            function getFontFamily(value) {
+                switch (value) {
+                    case "sans":
+                        return "Arial, sans-serif";
+                    case "serif":
+                        return "Georgia, serif";
+                    case "mono":
+                        return "Courier New, monospace";
+                    default:
+                        return "Arial, sans-serif";
+                }
+            }
+
+            addCustomSizeBtn.addEventListener("click", () => {
+                const size = parseInt(customSizeInput.value);
+                if (size && size > 0) {
+                    addSidebarState(size);
+                    customSizeInput.value = "";
+                }
+            });
+
+            function addSidebarState(size) {
+                if (!sidebarStates.some((state) => state.size === size)) {
+                    sidebarStates.push({ size, enabled: true });
+                    sidebarStates.sort((a, b) => b.size - a.size);
+                    updateSidebarStatesUI();
+                }
+            }
+
+            function updateSidebarStatesUI() {
+                sidebarStatesContainer.innerHTML = "";
+                sidebarStates.forEach((state) => {
+                    const label = document.createElement("label");
+                    label.className = "flex items-center text-white";
+                    label.innerHTML = `
+                        <input type="checkbox" id="sidebar-${state.size}" class="mr-2" ${state.enabled ? "checked" : ""}>
+                        ${state.size}px
+                    `;
+                    sidebarStatesContainer.appendChild(label);
+                });
+            }
+
+            window.addEventListener("resize", () => {
+                if (settingsOverlay.style.display === "flex") {
+                    positionSettingsOverlay();
+                }
+            });
+
+            toggleFullscreenBtn.addEventListener("click", () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    }
+                }
+            });
+
+            document.addEventListener("fullscreenchange", () => {
+                if (document.fullscreenElement) {
+                    toggleFullscreenBtn.innerHTML =
+                        '<i class="mdi mdi-fullscreen-exit mr-2"></i>Exit Fullscreen';
+                } else {
+                    toggleFullscreenBtn.innerHTML =
+                        '<i class="mdi mdi-fullscreen mr-2"></i>Enter Fullscreen';
+                }
+            });
+
+            // Markdown file dropping
+            dropZone.addEventListener("dragover", (e) => {
+                e.preventDefault();
+            });
+
+            dropZone.addEventListener("drop", (e) => {
+                e.preventDefault();
+                const files = e.dataTransfer.files;
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (file.type === "text/markdown" || file.name.endsWith(".md")) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                            uploadedFiles.push({
+                                name: file.name,
+                                content: event.target.result,
+                            });
+                            renderFileList();
+                        };
+                        reader.readAsText(file);
+                    }
+                }
+            });
+
+            function renderFileList() {
+                fileList.innerHTML = "";
+                uploadedFiles.forEach((f, index) => {
+                    const li = document.createElement("li");
+                    li.className = "cursor-pointer hover:underline";
+                    li.textContent = f.name;
+                    li.addEventListener("click", () => {
+                        renderMarkdownContent(f.content);
+                    });
+                    fileList.appendChild(li);
+                });
+            }
+
+            function renderMarkdownContent(md) {
+                const html = marked.parse(md);
+                markdownContent.innerHTML = html;
+                highlightCodeBlocks();
+                addCopyButtonsToCodeBlocks();
+            }
+
+            function highlightCodeBlocks() {
+                const codeBlocks = markdownContent.querySelectorAll("pre code");
+                codeBlocks.forEach((block) => {
+                    hljs.highlightElement(block);
+                });
+            }
+
+            function addCopyButtonsToCodeBlocks() {
+                const preBlocks = markdownContent.querySelectorAll("pre");
+                preBlocks.forEach((pre) => {
+                    const codeElement = pre.querySelector("code");
+                    if (codeElement) {
+                        const button = document.createElement("button");
+                        button.textContent = "Copy";
+                        button.className = "copy-button";
+                        button.addEventListener("click", () => {
+                            navigator.clipboard.writeText(codeElement.innerText).then(() => {
+                                button.textContent = "Copied!";
+                                setTimeout(() => {
+                                    button.textContent = "Copy";
+                                }, 1500);
+                            });
+                        });
+                        pre.appendChild(button);
+                    }
+                });
+            }
+
+            // Initialize sidebar width and UI
+            updateSidebarWidth();
+            updateSidebarStatesUI();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,90 @@
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    background-color: #121212;
+    color: #FFFFFF;
+}
+
+.app-container {
+    background-color: #1E1E1E;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    width: 80%;
+    max-width: 600px;
+}
+
+.note-area {
+    width: 100%;
+    height: 200px;
+    padding: 10px;
+    margin-top: 10px;
+    border: 1px solid #444;
+    border-radius: 4px;
+    background-color: #2E2E2E;
+    color: #FFFFFF;
+}
+
+.custom-textarea {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    color: #FFFFFF;
+}
+
+button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.app-footer {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+}
+
+.font-selector {
+    position: relative;
+}
+
+.font-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: #1E1E1E;
+    border: 1px solid #444;
+    border-radius: 4px;
+    margin-top: 5px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+}
+
+.font-menu button {
+    background: transparent;
+    border: none;
+    color: #FFFFFF;
+    padding: 5px;
+    cursor: pointer;
+}
+
+.font-menu button:hover {
+    background-color: #2E2E2E;
+}

@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dark Mode Vertical Scheduler</title>
+
+    <!-- 
+      Dark Mode Color Palette 
+      Background: #121212, Surfaces: #1F1F1F, #2B2B2B 
+      Text: #E0E0E0 (light grey) 
+      Accents: #4B7BE5 (blueish), #F05454 (reddish), #F5C000 (yellowish)
+    -->
+    <style>
+      :root {
+        --bg-color: #121212;
+        --surface-color: #1f1f1f;
+        --secondary-surface-color: #2b2b2b;
+        --text-color: #e0e0e0;
+
+        /* Accent colors */
+        --accent-blue: #4b7be5;
+        --accent-yellow: #f5c000;
+        --accent-red: #f05454;
+
+        /* 
+          User color variables 
+          Example usage: var(--kim-color) 
+          Use opacity in RGBA 
+        */
+        --kim-color: rgba(75, 123, 229, 0.8); /* "blueish" color */
+        --dorian-color: rgba(245, 192, 0, 0.8); /* "yellowish" color */
+        --rebecca-color: rgba(240, 84, 84, 0.8); /* "reddish" color */
+        --jennifer-color: rgba(98, 195, 112, 0.8); /* "greenish" color */
+        --melissa-color: rgba(217, 102, 255, 0.8); /* "purpleish" color */
+      }
+
+      /* Reset / body styling */
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        background: var(--bg-color);
+        color: var(--text-color);
+      }
+
+      /* Container for everything */
+      #mainSchedulerContainer {
+        max-width: 1200px;
+        margin: 20px auto;
+        padding: 16px;
+        background: var(--surface-color);
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        position: relative;
+      }
+
+      /* Header */
+      #headerSection {
+        margin-bottom: 16px;
+        text-align: center;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      #headerSection h1 {
+        margin: 0;
+        font-size: 1.3rem;
+        color: var(--accent-blue);
+      }
+
+      /* Settings button */
+      #settingsBtn {
+        margin-right: 8px;
+        background: var(--secondary-surface-color);
+        color: var(--accent-blue);
+        border: 1px solid #333;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      #settingsBtn:hover {
+        color: var(--accent-red);
+      }
+
+      /*********************************************************
+       *  TABLE FOR USER TOTAL HOURS
+       *********************************************************/
+      #userTotalsTable {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--secondary-surface-color);
+        border: 1px solid #333;
+        border-radius: 4px;
+        margin-bottom: 16px;
+        overflow: hidden; /* for rounded corners */
+      }
+      #userTotalsTable th,
+      #userTotalsTable td {
+        padding: 8px;
+        border: 1px solid #333;
+        text-align: center;
+        font-size: 0.9rem;
+      }
+      #userTotalsTable th {
+        background: var(--accent-blue);
+        color: #fff;
+        font-weight: normal;
+      }
+      #userTotalsTable tbody tr:nth-child(even) {
+        background: var(--surface-color);
+      }
+
+      /*********************************************************
+       *  VERTICAL GRID:
+       *  1 column for time labels + 7 columns for days
+       *********************************************************/
+      #verticalScheduleGrid {
+        display: grid;
+        grid-template-columns: 60px repeat(7, 1fr);
+        gap: 4px;
+        margin-bottom: 16px;
+        border: 1px solid #000;
+      }
+
+      /* Time labels (left column) */
+      #timeLabelsContainer {
+        border-right: 1px solid #333;
+        box-sizing: border-box;
+      }
+      .singleTimeLabel {
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        border-bottom: 1px solid #333;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Day columns */
+      .singleDayColumn {
+        position: relative;
+        background: var(--secondary-surface-color);
+        border-radius: 4px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .singleDayHeader {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: var(--surface-color);
+        padding: 6px;
+        font-weight: bold;
+        border-bottom: 1px solid #333;
+        position: relative;
+      }
+      .addShiftBtn {
+        position: absolute;
+        right: 8px;
+        font-size: 1.2rem;
+        color: var(--accent-blue);
+        cursor: pointer;
+        user-select: none;
+      }
+      .addShiftBtn:hover {
+        color: var(--accent-red);
+      }
+
+      /* Shift area container */
+      .shiftAreaContainer {
+        position: relative;
+        flex: 1;
+        height: 680px; /* 17 hours * 40px from 4AM to 9PM */
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      /*********************************************************
+       * SHIFT BARS
+       * Overlapping shifts get separate slices (vertical columns).
+       *********************************************************/
+      .singleShiftBar {
+        position: absolute;
+        box-sizing: border-box;
+        border-radius: 4px;
+        cursor: move;
+        display: flex;
+        justify-content: flex-start; /* left-aligned text */
+        align-items: center;
+        font-size: 0.7rem;
+        color: #fff;
+        padding: 2px 5px;
+        text-align: left;
+        overflow: hidden;
+      }
+      .shiftInfoText {
+        pointer-events: none; /* so text doesn't interfere with mouse events */
+        text-align: left;
+        line-height: 1.2;
+        white-space: pre-wrap; /* preserve newlines */
+      }
+
+      /* The "top" handle and "bottom" handle (instead of left/right) */
+      .shiftBarHandleTop {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.3);
+        cursor: n-resize;
+      }
+      .shiftBarHandleBottom {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.3);
+        cursor: s-resize;
+      }
+
+      /*********************************************************
+       * MODAL OVERLAYS
+       *********************************************************/
+      /* SHIFT MODAL OVERLAY (ADD or EDIT SHIFT) */
+      #shiftModalOverlay,
+      #settingsModalOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        display: none; /* hidden by default */
+        align-items: center;
+        justify-content: center;
+        z-index: 999;
+      }
+      #shiftModalContainer,
+      #settingsModalContainer {
+        background: var(--surface-color);
+        padding: 16px;
+        border-radius: 4px;
+        width: 320px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      }
+
+      /*********************************************************
+       * SHIFT MODAL
+       *********************************************************/
+      #shiftModalContainer h2 {
+        margin-top: 0;
+        margin-bottom: 16px;
+        color: var(--accent-blue);
+        font-size: 1rem;
+      }
+      #shiftModalForm {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 8px;
+      }
+      #shiftModalForm label {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+      }
+      #shiftModalForm select,
+      #shiftModalForm input[type='time'] {
+        width: 100%;
+        padding: 4px;
+        background: var(--secondary-surface-color);
+        color: var(--text-color);
+        border: 1px solid #333;
+        border-radius: 2px;
+      }
+      #shiftModalContainer .modalButtons {
+        margin-top: 16px;
+        text-align: right;
+      }
+      #shiftModalContainer button {
+        padding: 6px 12px;
+        margin-left: 8px;
+        background: var(--accent-blue);
+        border: 1px solid #333;
+        color: #fff;
+        cursor: pointer;
+      }
+      #shiftModalContainer button:hover {
+        background: var(--accent-red);
+      }
+
+      /*********************************************************
+       * SETTINGS MODAL
+       *********************************************************/
+      #settingsModalContainer h2 {
+        margin-top: 0;
+        margin-bottom: 16px;
+        color: var(--accent-blue);
+        font-size: 1rem;
+      }
+      /* 2-column layout for labels and fields */
+      .settingsForm {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .settingsForm label {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+      }
+      .settingsForm input[type='file'],
+      .settingsForm textarea {
+        width: 100%;
+        padding: 4px;
+        background: var(--secondary-surface-color);
+        color: var(--text-color);
+        border: 1px solid #333;
+        border-radius: 2px;
+      }
+      .settingsButtons {
+        text-align: right;
+      }
+      .settingsButtons button {
+        padding: 6px 12px;
+        margin-left: 8px;
+        background: var(--accent-blue);
+        border: 1px solid #333;
+        color: #fff;
+        cursor: pointer;
+      }
+      .settingsButtons button:hover {
+        background: var(--accent-red);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="mainSchedulerContainer">
+      <!-- 1) HEADER -->
+      <div id="headerSection">
+        <h1>Dark Mode Vertical Scheduler</h1>
+        <button id="settingsBtn" onclick="openSettings()">Settings</button>
+      </div>
+
+      <!-- 2) TABLE FOR TOTAL HOURS -->
+      <div style="max-width: 500px; margin: 0;">
+        <table id="userTotalsTable">
+          <thead>
+            <tr>
+              <th>Users</th>
+              <th style="width: 100px;">Total Hours</th>
+            </tr>
+          </thead>
+          <tbody id="totalsTableBody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 3) THE MAIN SCHEDULE (VERTICAL) -->
+      <div id="verticalScheduleGrid">
+        <!-- LEFT COLUMN: TIME LABELS -->
+        <div id="timeLabelsContainer"></div>
+
+        <!-- 7 DAY COLUMNS (MON -> SUN) -->
+        <div class="singleDayColumn" data-day-index="0">
+          <div class="singleDayHeader">
+            Mon
+            <span class="addShiftBtn" data-day-index="0">+</span>
+          </div>
+          <div class="shiftAreaContainer"></div>
+        </div>
+        <div class="singleDayColumn" data-day-index="1">
+          <div class="singleDayHeader">
+            Tue
+            <span class="addShiftBtn" data-day-index="1">+</span>
+          </div>
+          <div class="shiftAreaContainer"></div>
+        </div>
+        <div class="singleDayColumn" data-day-index="2">
+          <div class="singleDayHeader">
+            Wed
+            <span class="addShiftBtn" data-day-index="2">+</span>
+          </div>
+          <div class="shiftAreaContainer"></div>
+        </div>
+        <div class="singleDayColumn" data-day-index="3">
+          <div class="singleDayHeader">
+            Thu
+            <span class="addShiftBtn" data-day-index="3">+</span>
+          </div>
+          <div class="shiftAreaContainer"></div>
+        </div>
+        <div class="singleDayColumn" data-day-index="4">
+          <div class="singleDayHeader">
+            Fri
+            <span class="addShiftBtn" data-day-index="4">+</span>
+          </div>
+          <div class="shiftAreaContainer"></div>
+        </div>
+        <div class="singleDayColumn" data-day-index="5">
+          <div class="singleDayHeader">
+            Sat
+            <span class="addShiftBtn" data-day-index="5">+</span>
+          </div>
+          <div class="shiftAreaContainer"></div>
+        </div>
+        <div class="singleDayColumn" data-day-index="6">
+          <div class="singleDayHeader">
+            Sun
+            <span class="addShiftBtn" data-day-index="6">+</span>
+          </div>
+          <div class="shiftAreaContainer"></div>
+        </div>
+      </div>
+
+      <!-- 4) SHIFT MODAL OVERLAY (ADD or EDIT SHIFT) -->
+      <div id="shiftModalOverlay">
+        <div id="shiftModalContainer">
+          <h2 id="modalTitleText">Add / Edit Shift</h2>
+          <form id="shiftModalForm">
+            <label>User:</label>
+            <select id="userNameSelect"></select>
+
+            <label>Day:</label>
+            <select id="daySelectInput">
+              <option value="0">Monday</option>
+              <option value="1">Tuesday</option>
+              <option value="2">Wednesday</option>
+              <option value="3">Thursday</option>
+              <option value="4">Friday</option>
+              <option value="5">Saturday</option>
+              <option value="6">Sunday</option>
+            </select>
+
+            <!-- Use time inputs with 30-min steps (step="1800") -->
+            <label>Start:</label>
+            <input
+              type="time"
+              id="startTimeInput"
+              step="1800"
+              min="04:00"
+              max="21:00"
+              value="09:00"
+            />
+
+            <label>End:</label>
+            <input
+              type="time"
+              id="endTimeInput"
+              step="1800"
+              min="04:30"
+              max="21:00"
+              value="17:00"
+            />
+          </form>
+
+          <div class="modalButtons">
+            <button type="button" onclick="saveShiftChanges()">Save</button>
+            <button type="button" onclick="closeShiftModal()">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5) SETTINGS OVERLAY -->
+      <div id="settingsModalOverlay">
+        <div id="settingsModalContainer">
+          <h2>Settings</h2>
+          <div class="settingsForm">
+            <!-- EXPORT -->
+            <label>Export:</label>
+            <textarea id="exportDataTextarea" rows="4" readonly></textarea>
+
+            <!-- IMPORT -->
+            <label>Import:</label>
+            <textarea id="importDataTextarea" rows="4"></textarea>
+          </div>
+
+          <div class="settingsButtons">
+            <button type="button" onclick="exportData()">Export</button>
+            <button type="button" onclick="exportDataToFile()">
+              Export to File
+            </button>
+            <button type="button" onclick="importData()">Import</button>
+            <button type="button" onclick="clearAllData()">
+              Clear All Data
+            </button>
+            <button type="button" onclick="closeSettings()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /*********************************************************
+       * A) USER LIST (now referencing CSS variables for color)
+       *********************************************************/
+      const userList = [
+        { name: 'Kim', color: 'var(--kim-color)' },
+        { name: 'Dorian', color: 'var(--dorian-color)' },
+        { name: 'Rebecca', color: 'var(--rebecca-color)' },
+        { name: 'Jennifer', color: 'var(--jennifer-color)' },
+        { name: 'Melissa', color: 'var(--melissa-color)' },
+      ]
+
+      /*********************************************************
+       * B) BASIC SETTINGS
+       *********************************************************/
+      const startHourForSchedule = 3 // 4 AM
+      const endHourForSchedule = 23 // 10 PM
+      const snapIncrement = 0.5 // 30 minutes
+      const hourBlockHeight = 40 // 40 px per hour
+
+      /* 
+        We'll store 7 days of shifts.
+        Each day is an array of shift objects:
+        shift = { userName, startHour, endHour, userColor }
+      */
+      let scheduleData = [[], [], [], [], [], [], []] // 7 days
+
+      /*********************************************************
+       * C) REFERENCES
+       *********************************************************/
+      const timeLabelsContainer = document.getElementById('timeLabelsContainer')
+      const shiftModalOverlay = document.getElementById('shiftModalOverlay')
+      const userNameSelect = document.getElementById('userNameSelect')
+      const daySelectInput = document.getElementById('daySelectInput')
+      const startTimeInput = document.getElementById('startTimeInput')
+      const endTimeInput = document.getElementById('endTimeInput')
+      const modalTitleText = document.getElementById('modalTitleText')
+      const totalsTableBody = document.getElementById('totalsTableBody')
+
+      const settingsModalOverlay = document.getElementById(
+        'settingsModalOverlay',
+      )
+      const exportDataTextarea = document.getElementById('exportDataTextarea')
+      const importDataTextarea = document.getElementById('importDataTextarea')
+
+      let currentShiftDayIndex = null
+      let currentShiftIndex = null // if editing an existing shift, else null for new
+
+      /*********************************************************
+       * D) CREATE TIME LABELS (left column)
+       *********************************************************/
+      function createTimeLabels() {
+        timeLabelsContainer.innerHTML = ''
+        // Start from startHourForSchedule and go up to but not including endHourForSchedule
+        for (
+          let hour = startHourForSchedule;
+          hour < endHourForSchedule;
+          hour++
+        ) {
+          const labelDiv = document.createElement('div')
+          labelDiv.className = 'singleTimeLabel'
+          labelDiv.textContent = formatHour(hour)
+          timeLabelsContainer.appendChild(labelDiv)
+        }
+      }
+      function formatHour(hour24) {
+        const h12 = hour24 % 12 || 12
+        const ampm = hour24 < 12 ? 'AM' : 'PM'
+        return `${h12}${ampm}`
+      }
+
+      /*********************************************************
+       * E) RENDER SHIFTS FOR ALL DAYS
+       *********************************************************/
+      function renderAllDays() {
+        const dayCols = document.querySelectorAll('.singleDayColumn')
+        dayCols.forEach((column) => {
+          const dayIndex = parseInt(column.dataset.dayIndex)
+          const shiftArea = column.querySelector('.shiftAreaContainer')
+          shiftArea.innerHTML = '' // clear
+
+          // retrieve the shifts for this day
+          const shifts = scheduleData[dayIndex] || []
+          const numShifts = shifts.length
+
+          // optional: sort by startHour
+          shifts.sort((a, b) => a.startHour - b.startHour)
+
+          shifts.forEach((shiftObj, shiftIdx) => {
+            const shiftBar = document.createElement('div')
+            shiftBar.className = 'singleShiftBar'
+            shiftBar.dataset.dayIndex = dayIndex
+            shiftBar.dataset.shiftIndex = shiftIdx
+
+            // apply user color
+            shiftBar.style.backgroundColor = shiftObj.userColor
+
+            // position & size (vertical)
+            const topPx =
+              (shiftObj.startHour - startHourForSchedule) * hourBlockHeight
+            const heightPx =
+              (shiftObj.endHour - shiftObj.startHour) * hourBlockHeight
+            shiftBar.style.top = `${topPx}px`
+            shiftBar.style.height = `${heightPx}px`
+
+            // place shifts side by side if multiple
+            if (numShifts > 0) {
+              const sliceWidthPercent = 100 / numShifts
+              shiftBar.style.width = `${sliceWidthPercent}%`
+              shiftBar.style.left = `${sliceWidthPercent * shiftIdx}%`
+            }
+
+            // build shift info text
+            const shiftLength = shiftObj.endHour - shiftObj.startHour
+            const startString = hourToTimeString(shiftObj.startHour)
+            const endString = hourToTimeString(shiftObj.endHour)
+
+            const displayText =
+              `${shiftObj.userName}\n\n` +
+              `${startString}\n` +
+              `${endString}\n\n` +
+              `(${shiftLength}h)\n`
+
+            shiftBar.innerHTML = `
+              <div class="shiftInfoText">
+                ${displayText.replace(/\n/g, '<br>')}
+              </div>
+              <div class="shiftBarHandleTop"></div>
+              <div class="shiftBarHandleBottom"></div>
+            `
+
+            // mouse events for drag/resize
+            shiftBar.addEventListener('mousedown', onShiftBarMouseDown)
+
+            // Middle-click => edit
+            shiftBar.addEventListener('mousedown', (e) => {
+              if (e.button === 1) {
+                e.preventDefault()
+                openEditShiftModal(dayIndex, shiftIdx)
+              }
+            })
+
+            shiftArea.appendChild(shiftBar)
+          })
+        })
+
+        // Also store to local storage whenever we re-render
+        saveToLocalStorage()
+      }
+
+      function hourToTimeString(h) {
+        const baseHour = Math.floor(h)
+        const mins = (h - baseHour) * 60
+        const hourStr = String(baseHour).padStart(2, '0')
+        const minStr = mins === 0 ? '00' : '30'
+        return `${hourStr}:${minStr}`
+      }
+
+      /*********************************************************
+       * F) DRAG / RESIZE LOGIC
+       *********************************************************/
+      let draggingShiftBar = null
+      let currentHandle = null
+      let startY = 0
+      let initialTop = 0
+      let initialHeight = 0
+
+      function onShiftBarMouseDown(e) {
+        if (e.button !== 0) return // only left-click for drag/resize
+        e.preventDefault()
+
+        draggingShiftBar = e.currentTarget
+
+        if (e.target.classList.contains('shiftBarHandleTop')) {
+          currentHandle = 'top'
+        } else if (e.target.classList.contains('shiftBarHandleBottom')) {
+          currentHandle = 'bottom'
+        } else {
+          currentHandle = 'move'
+        }
+
+        startY = e.clientY
+        initialTop = parseFloat(draggingShiftBar.style.top)
+        initialHeight = parseFloat(draggingShiftBar.style.height)
+
+        document.addEventListener('mousemove', onDocumentMouseMove)
+        document.addEventListener('mouseup', onDocumentMouseUp)
+      }
+
+      function onDocumentMouseMove(e) {
+        if (!draggingShiftBar) return
+
+        const dy = e.clientY - startY
+
+        if (currentHandle === 'move') {
+          let newTop = initialTop + dy
+          newTop = Math.max(newTop, 0)
+          const maxTop =
+            (endHourForSchedule - startHourForSchedule) * hourBlockHeight -
+            initialHeight
+          newTop = Math.min(newTop, maxTop)
+          draggingShiftBar.style.top = `${newTop}px`
+        } else if (currentHandle === 'bottom') {
+          let newHeight = initialHeight + dy
+          newHeight = Math.max(newHeight, 10)
+          const maxHeight =
+            (endHourForSchedule - startHourForSchedule) * hourBlockHeight -
+            initialTop
+          newHeight = Math.min(newHeight, maxHeight)
+          draggingShiftBar.style.height = `${newHeight}px`
+        } else if (currentHandle === 'top') {
+          let newTop = initialTop + dy
+          let newHeight = initialHeight - dy
+          if (newTop < 0) {
+            newTop = 0
+            newHeight = initialTop + initialHeight
+          }
+          if (newHeight < 10) {
+            newHeight = 10
+            newTop = initialTop + initialHeight - 10
+          }
+          draggingShiftBar.style.top = `${newTop}px`
+          draggingShiftBar.style.height = `${newHeight}px`
+        }
+      }
+
+      function onDocumentMouseUp() {
+        if (!draggingShiftBar) return
+
+        // Convert new position / size to updated times
+        const dayIndex = parseInt(draggingShiftBar.dataset.dayIndex)
+        const shiftIndex = parseInt(draggingShiftBar.dataset.shiftIndex)
+
+        const finalTop = parseFloat(draggingShiftBar.style.top)
+        const finalHeight = parseFloat(draggingShiftBar.style.height)
+
+        let newStartHour = finalTop / hourBlockHeight + startHourForSchedule
+        let newEndHour = newStartHour + finalHeight / hourBlockHeight
+
+        // snap to half-hour increments
+        newStartHour = snapToIncrement(newStartHour, snapIncrement)
+        newEndHour = snapToIncrement(newEndHour, snapIncrement)
+
+        // update data
+        scheduleData[dayIndex][shiftIndex].startHour = newStartHour
+        scheduleData[dayIndex][shiftIndex].endHour = newEndHour
+
+        document.removeEventListener('mousemove', onDocumentMouseMove)
+        document.removeEventListener('mouseup', onDocumentMouseUp)
+
+        // Re-render
+        renderAllDays()
+        updateUserTotals()
+
+        draggingShiftBar = null
+        currentHandle = null
+      }
+
+      function snapToIncrement(value, increment) {
+        return Math.round(value / increment) * increment
+      }
+
+      /*********************************************************
+       * G) MODAL: ADD or EDIT SHIFT
+       *********************************************************/
+      // + button => open the Add Shift modal
+      const addShiftButtons = document.querySelectorAll('.addShiftBtn')
+      addShiftButtons.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const dayIndex = parseInt(e.currentTarget.dataset.dayIndex)
+          openAddShiftModal(dayIndex)
+        })
+      })
+
+      function openAddShiftModal(dayIndex = 0) {
+        currentShiftDayIndex = null
+        currentShiftIndex = null
+        modalTitleText.textContent = 'Add New Shift'
+
+        daySelectInput.value = dayIndex
+        userNameSelect.value = userList[0].name
+        startTimeInput.value = '09:00'
+        endTimeInput.value = '17:00'
+
+        shiftModalOverlay.style.display = 'flex'
+      }
+
+      function openEditShiftModal(dayIndex, shiftIndex) {
+        currentShiftDayIndex = dayIndex
+        currentShiftIndex = shiftIndex
+        modalTitleText.textContent = 'Edit Shift'
+
+        const shiftDataObj = scheduleData[dayIndex][shiftIndex]
+
+        daySelectInput.value = dayIndex
+        userNameSelect.value = shiftDataObj.userName
+        startTimeInput.value = hourToTimeString(shiftDataObj.startHour)
+        endTimeInput.value = hourToTimeString(shiftDataObj.endHour)
+
+        shiftModalOverlay.style.display = 'flex'
+      }
+
+      function closeShiftModal() {
+        shiftModalOverlay.style.display = 'none'
+      }
+
+      function saveShiftChanges() {
+        const nameVal = userNameSelect.value
+        const dayVal = parseInt(daySelectInput.value)
+        let startVal = timeStringToDecimal(startTimeInput.value)
+        let endVal = timeStringToDecimal(endTimeInput.value)
+
+        // Snap to 30-min increments
+        startVal = snapToIncrement(startVal, snapIncrement)
+        endVal = snapToIncrement(endVal, snapIncrement)
+
+        if (endVal <= startVal) {
+          alert('End time must be greater than start time.')
+          return
+        }
+
+        // find the color in userList
+        const userObj = userList.find((u) => u.name === nameVal) || userList[0]
+        const colorVal = userObj.color
+
+        // editing existing shift or adding new?
+        if (currentShiftDayIndex !== null && currentShiftIndex !== null) {
+          if (dayVal !== currentShiftDayIndex) {
+            // remove from old day
+            const oldShift =
+              scheduleData[currentShiftDayIndex][currentShiftIndex]
+            scheduleData[currentShiftDayIndex].splice(currentShiftIndex, 1)
+
+            // add to new day
+            scheduleData[dayVal].push({
+              userName: nameVal,
+              startHour: startVal,
+              endHour: endVal,
+              userColor: colorVal,
+            })
+          } else {
+            // same day, just update
+            scheduleData[dayVal][currentShiftIndex].userName = nameVal
+            scheduleData[dayVal][currentShiftIndex].startHour = startVal
+            scheduleData[dayVal][currentShiftIndex].endHour = endVal
+            scheduleData[dayVal][currentShiftIndex].userColor = colorVal
+          }
+        } else {
+          // new shift
+          scheduleData[dayVal].push({
+            userName: nameVal,
+            startHour: startVal,
+            endHour: endVal,
+            userColor: colorVal,
+          })
+        }
+
+        closeShiftModal()
+        renderAllDays()
+        updateUserTotals()
+      }
+
+      function timeStringToDecimal(timeStr) {
+        // e.g. "09:30" => 9.5
+        const [hh, mm] = timeStr.split(':').map(Number)
+        return hh + mm / 60
+      }
+
+      /*********************************************************
+       * H) CALCULATE & DISPLAY TOTAL HOURS
+       *********************************************************/
+      function updateUserTotals() {
+        const hoursMap = {}
+        scheduleData.forEach((dayShifts) => {
+          dayShifts.forEach((shift) => {
+            const duration = shift.endHour - shift.startHour
+            if (!hoursMap[shift.userName]) {
+              hoursMap[shift.userName] = 0
+            }
+            hoursMap[shift.userName] += duration
+          })
+        })
+
+        totalsTableBody.innerHTML = ''
+        // Show rows for each user in userList, even if 0 hours
+        userList.forEach((usr) => {
+          const name = usr.name
+          const totalHrs = hoursMap[name] ? hoursMap[name] : 0
+          const tr = document.createElement('tr')
+          tr.innerHTML = `
+            <td>${name}</td>
+            <td>${totalHrs}</td>
+          `
+          totalsTableBody.appendChild(tr)
+        })
+      }
+
+      /*********************************************************
+       * I) LOCAL STORAGE
+       *********************************************************/
+      const STORAGE_KEY = 'verticalSchedulerData'
+
+      function saveToLocalStorage() {
+        // Save scheduleData to local storage
+        try {
+          const jsonData = JSON.stringify(scheduleData)
+          localStorage.setItem(STORAGE_KEY, jsonData)
+        } catch (e) {
+          console.error('Failed to save to local storage:', e)
+        }
+      }
+
+      function loadFromLocalStorage() {
+        try {
+          const rawData = localStorage.getItem(STORAGE_KEY)
+          if (rawData) {
+            const parsed = JSON.parse(rawData)
+            // Basic validation: check if it's an array of length 7
+            if (Array.isArray(parsed) && parsed.length === 7) {
+              scheduleData = parsed
+            }
+          }
+        } catch (e) {
+          console.error('Failed to load from local storage:', e)
+        }
+      }
+
+      /*********************************************************
+       * J) SETTINGS OVERLAY: Import/Export/Clear
+       *********************************************************/
+      function openSettings() {
+        // On open, automatically generate export data
+        exportDataTextarea.value = JSON.stringify(scheduleData, null, 2)
+        settingsModalOverlay.style.display = 'flex'
+      }
+      function closeSettings() {
+        settingsModalOverlay.style.display = 'none'
+      }
+
+      function exportData() {
+        // Just refresh the export text area
+        exportDataTextarea.value = JSON.stringify(scheduleData, null, 2)
+      }
+
+      function exportDataToFile() {
+        // Convert scheduleData to JSON
+        const dataStr = JSON.stringify(scheduleData, null, 2)
+
+        // Create a Blob object
+        const dataBlob = new Blob([dataStr], { type: 'application/json' })
+
+        // Create an object URL for the Blob
+        const url = URL.createObjectURL(dataBlob)
+
+        // Create a temporary <a> to "click"
+        const link = document.createElement('a')
+        link.href = url
+        link.download = 'shifts.json'
+        link.click()
+
+        // Clean up
+        URL.revokeObjectURL(url)
+      }
+
+      function importData() {
+        try {
+          const raw = importDataTextarea.value.trim()
+          if (!raw) return
+          const parsed = JSON.parse(raw)
+          // Validate
+          if (!Array.isArray(parsed) || parsed.length !== 7) {
+            alert('Invalid format. Must be an array of 7 day arrays.')
+            return
+          }
+          scheduleData = parsed
+          closeSettings()
+          renderAllDays()
+          updateUserTotals()
+        } catch (e) {
+          alert('Could not parse import data. Please ensure valid JSON.')
+        }
+      }
+
+      function clearAllData() {
+        if (confirm('Are you sure you want to clear all saved data?')) {
+          localStorage.removeItem(STORAGE_KEY)
+          // Reset local schedule data
+          scheduleData = [[], [], [], [], [], [], []]
+          renderAllDays()
+          updateUserTotals()
+          exportDataTextarea.value = ''
+          importDataTextarea.value = ''
+          alert('All data has been cleared.')
+        }
+      }
+
+      /*********************************************************
+       * K) INITIALIZE
+       *********************************************************/
+      function populateUserSelect() {
+        userNameSelect.innerHTML = ''
+        userList.forEach((usr) => {
+          const opt = document.createElement('option')
+          opt.value = usr.name
+          opt.textContent = usr.name
+          userNameSelect.appendChild(opt)
+        })
+      }
+
+      // On page load
+      loadFromLocalStorage()
+      populateUserSelect()
+      createTimeLabels()
+      renderAllDays()
+      updateUserTotals()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Svelte Progress Bar Demo (Single File)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      padding: 2rem;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+        Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #app { width: 100%; max-width: 400px; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Raw Svelte source lives here -->
+  <script type="text/svelte" id="svelte-src">
+<script>
+  let progress = 0;
+  function setProgress(v) { progress = v; }
+  $: pct = Math.round(progress * 100);
+</script>
+
+<style>
+  main {
+    padding: 3rem;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+  h1 { color: #333; margin-bottom: 2rem; }
+  .progress-container { margin-bottom: 2rem; }
+  progress {
+    width: 100%;
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    appearance: none;
+  }
+  progress::-webkit-progress-bar {
+    background-color: #f0f0f0;
+    border-radius: 10px;
+  }
+  progress::-webkit-progress-value {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+  }
+  progress::-moz-progress-bar {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 10px;
+  }
+  .progress-text {
+    margin-top: 0.5rem;
+    font-weight: bold;
+    color: #667eea;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.5rem;
+  }
+  .buttons button {
+    padding: 0.75rem;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .buttons button:hover { transform: scale(1.05); }
+  .btn-0   { background: #ff6b6b; }
+  .btn-25  { background: #feca57; }
+  .btn-50  { background: #48dbfb; }
+  .btn-75  { background: #0abde3; }
+  .btn-100 { background: #1dd1a1; }
+</style>
+
+<main>
+  <h1>Progress Tracker</h1>
+  <div class="progress-container">
+    <progress value={progress} max="1"></progress>
+    <p class="progress-text">{pct}% Complete</p>
+  </div>
+  <div class="buttons">
+    <button on:click={() => setProgress(0)}    class="btn-0">0%</button>
+    <button on:click={() => setProgress(0.25)} class="btn-25">25%</button>
+    <button on:click={() => setProgress(0.5)}  class="btn-50">50%</button>
+    <button on:click={() => setProgress(0.75)} class="btn-75">75%</button>
+    <button on:click={() => setProgress(1)}    class="btn-100">100%</button>
+  </div>
+</main>
+  </script>
+
+  <!-- Compile & mount -->
+  <script type="module">
+    import { compile } from 'https://esm.sh/svelte@5/compiler';
+
+    const source = document.getElementById('svelte-src').textContent.trim();
+
+    // Compile to ESM (default); request CSS separately
+    const { js, css } = compile(source, {
+      css: 'external' // valid per docs; no 'format' option!
+    });
+
+    // Inject CSS
+    if (css && css.code) {
+      const style = document.createElement('style');
+      style.textContent = css.code;
+      document.head.appendChild(style);
+    }
+
+    // Turn JS into a module and import it
+    const blob = new Blob([js.code], { type: 'application/javascript' });
+    const url  = URL.createObjectURL(blob);
+    const { default: App } = await import(url);
+
+    new App({ target: document.getElementById('app') });
+  </script>
+</body>
+</html>

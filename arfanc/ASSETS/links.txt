@@ -1,0 +1,12 @@
+[trade]_bitx
+[work,cstore]_₁_chrome_SignIN
+[work,cstore]_₁dashboard
+[work,cstore]_₁dashboard copy
+[work,fuel]_pricing
+[work,payroll]_harrels_Agency
+[work,payroll]_labor_Sheet {csv}
+[work,square]_₁_chrome_signin
+[work,square]_₂_chrome_download_laborcost {IMG}
+[x]_edit TXT
+[x]_engine.log
+[x]_neocities_open_links_dynamically-old

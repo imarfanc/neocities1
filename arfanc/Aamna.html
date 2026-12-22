@@ -1,0 +1,561 @@
+<html>
+    <head>
+        <base href="https://websimengine.com" />
+        <title>What is Money? 💰</title>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Lobster&family=Roboto&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
+            rel="stylesheet"
+        />
+        <style>
+            body {
+                font-family: "Quicksand", "Roboto", sans-serif;
+                background-color: #e6f3ff; /* Light blue background */
+            }
+            .main-container {
+                background-color: white;
+                border-radius: 15px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                padding: 30px;
+                margin-top: 50px;
+            }
+            h1 {
+                text-align: center;
+                font-weight: 700;
+                color: #4a90e2; /* Blue color for title */
+                font-family: "Lobster", cursive;
+            }
+            label {
+                font-weight: bold;
+                color: #2c3e50; /* Dark blue for labels */
+            }
+            .btn-custom {
+                margin-right: 10px;
+            }
+            .activity-entry {
+                background-color: #e6f3ff; /* Light blue for activity entries */
+                border-radius: 10px;
+                padding: 15px;
+                margin-bottom: 15px;
+                border-left: 5px solid #4a90e2; /* Blue left border */
+            }
+            #chart-placeholder {
+                background-color: #d4e6f1; /* Light blue for chart placeholder */
+                height: 300px;
+                border-radius: 10px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-weight: bold;
+                color: #2c3e50;
+            }
+            .btn-primary {
+                background-color: #3498db; /* Blue for primary buttons */
+                border-color: #3498db;
+            }
+            .btn-secondary {
+                background-color: #2c3e50; /* Dark blue for secondary buttons */
+                border-color: #2c3e50;
+            }
+            .btn-effect {
+                background-color: #e74c3c; /* Red for effect button */
+                border-color: #e74c3c;
+                color: white;
+            }
+            #birthdayOverlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: black; /* Completely black celebration background */
+                display: none;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            }
+            #birthdayText {
+                color: white;
+                text-align: center;
+                font-size: 0px;
+                animation: fontChange 2s infinite; /* Changed from 5s to 2s for faster changes */
+                z-index: 1001; /* Ensure text is above the overlay */
+            }
+            @keyframes fontChange {
+                0% {
+                    font-family: "Roboto", sans-serif;
+                }
+                12.5% {
+                    font-family: "Lobster", cursive;
+                }
+                25% {
+                    font-family: "Courier New", monospace;
+                }
+                37.5% {
+                    font-family: "Georgia", serif;
+                }
+                50% {
+                    font-family: "Arial", sans-serif;
+                }
+                62.5% {
+                    font-family: "Times New Roman", serif;
+                }
+                75% {
+                    font-family: "Comic Sans MS", cursive;
+                }
+                87.5% {
+                    font-family: "Impact", sans-serif;
+                }
+                100% {
+                    font-family: "Verdana", sans-serif;
+                }
+            }
+            #fireworks {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: 1002; /* Ensure fireworks are above the overlay and text */
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container main-container">
+            <header>
+                <h1 id="title">What is Money? 💰</h1>
+                <div class="text-center mb-3">
+                    <button id="birthdayButton" class="btn btn-primary">
+                        Click this 🎉
+                    </button>
+                </div>
+            </header>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <h2>Convert BTC 🪙</h2>
+                    <div class="mb-3">
+                        <label for="btcInput" class="form-label"
+                            >BTC Amount:</label
+                        >
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="btcInput"
+                            value="0.0015"
+                            step="0.000001"
+                        />
+                    </div>
+                    <div id="conversions">
+                        <p>USD: <span id="usdValue">Loading...</span> 🇺🇸</p>
+                        <p>
+                            Pakistani Rupees:
+                            <span id="pkrValue">Loading...</span> 🇵🇰
+                        </p>
+                        <p>
+                            Korean Won: <span id="krwValue">Loading...</span> 🇰🇷
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div id="chart-placeholder">Pie Chart Placeholder 📊</div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <h2>Add Activity ➕</h2>
+                    <form id="activityForm">
+                        <div class="mb-3">
+                            <label for="activityName" class="form-label">
+                                Activity Name:
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="activityName"
+                                required
+                            />
+                        </div>
+                        <div class="mb-3">
+                            <label for="category" class="form-label">
+                                Category:
+                            </label>
+                            <select class="form-select" id="category" required>
+                                <option value="">Select a category</option>
+                                <option value="work">Work 💼</option>
+                                <option value="personal">Personal 🏠</option>
+                                <option value="study">Study 📚</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="startTime" class="form-label">
+                                Start Time:
+                            </label>
+                            <input
+                                type="time"
+                                class="form-control"
+                                id="startTime"
+                                required
+                            />
+                        </div>
+                        <div class="mb-3">
+                            <label for="duration" class="form-label">
+                                Duration (minutes):
+                            </label>
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="duration"
+                                required
+                                min="1"
+                            />
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            Add Activity
+                        </button>
+                    </form>
+                </div>
+                <div class="col-md-6">
+                    <h2>Today's Activities 📅</h2>
+                    <button class="btn btn-effect mb-3" id="randomEffect">
+                        Random Effect 🎭
+                    </button>
+                    <div class="mb-3">
+                        <label for="sortActivities" class="form-label">
+                            Sort by:
+                        </label>
+                        <select class="form-select" id="sortActivities">
+                            <option value="time">Time ⏰</option>
+                            <option value="category">Category 🏷️</option>
+                            <option value="duration">Duration ⏳</option>
+                        </select>
+                    </div>
+                    <div id="activityList">
+                        <!-- Sample activities -->
+                        <div class="activity-entry">
+                            <h3>Work on project 💻</h3>
+                            <p>Category: Work 💼</p>
+                            <p>Start Time: 09:00</p>
+                            <p>Duration: 120 minutes</p>
+                        </div>
+                        <div class="activity-entry">
+                            <h3>Read a book 📖</h3>
+                            <p>Category: Personal 🏠</p>
+                            <p>Start Time: 13:00</p>
+                            <p>Duration: 60 minutes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="mt-4">
+                <button class="btn btn-secondary btn-custom" id="exportData">
+                    <i class="fas fa-file-export"></i> Export Data 📤
+                </button>
+                <button class="btn btn-secondary btn-custom" id="importData">
+                    <i class="fas fa-file-import"></i> Import Data 📥
+                </button>
+            </footer>
+        </div>
+
+        <div id="birthdayOverlay">
+            <div id="birthdayText"></div>
+        </div>
+
+        <canvas id="fireworks"></canvas>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/fireworks-js@2.10.7/dist/index.umd.js"></script>
+        <script>
+            // Placeholder for dynamic title update
+            function updateTitle() {
+                // This function can be implemented to update the title dynamically
+            }
+
+            // Placeholder for form validation
+            document
+                .getElementById("activityForm")
+                .addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    // Implement form validation logic here
+                    console.log("Form submitted");
+                });
+
+            // Placeholder for sorting logic
+            document
+                .getElementById("sortActivities")
+                .addEventListener("change", function () {
+                    // Implement sorting logic here
+                    console.log("Sorting option changed");
+                });
+
+            // Placeholder for data export functionality
+            document
+                .getElementById("exportData")
+                .addEventListener("click", function () {
+                    // Implement data export logic here
+                    console.log("Exporting data");
+                });
+
+            // Placeholder for data import functionality
+            document
+                .getElementById("importData")
+                .addEventListener("click", function () {
+                    // Implement data import logic here
+                    console.log("Importing data");
+                });
+
+            // BTC conversion functionality
+            async function convertBTC() {
+                const btcAmount = parseFloat(
+                    document.getElementById("btcInput").value,
+                );
+                try {
+                    const response = await fetch(
+                        `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,pkr,krw`,
+                    );
+                    const data = await response.json();
+
+                    const usdValue = (btcAmount * data.bitcoin.usd).toFixed(2);
+                    const pkrValue = (btcAmount * data.bitcoin.pkr).toFixed(2);
+                    const krwValue = (btcAmount * data.bitcoin.krw).toFixed(2);
+
+                    document.getElementById("usdValue").textContent =
+                        `$${usdValue}`;
+                    document.getElementById("pkrValue").textContent =
+                        `₨${pkrValue}`;
+                    document.getElementById("krwValue").textContent =
+                        `₩${krwValue}`;
+                } catch (error) {
+                    console.error("Error fetching conversion rates:", error);
+                }
+            }
+
+            document
+                .getElementById("btcInput")
+                .addEventListener("input", convertBTC);
+            convertBTC(); // Initial conversion
+
+            // Placeholder for chart rendering
+            function renderChart() {
+                // This function can be implemented to render the pie chart
+                console.log("Rendering chart");
+            }
+
+            // Random effect functionality
+            document
+                .getElementById("randomEffect")
+                .addEventListener("click", function () {
+                    const effects = [
+                        () => (document.body.style.transform = "rotate(1deg)"),
+                        () =>
+                            (document.body.style.filter = "hue-rotate(90deg)"),
+                        () => (document.body.style.animation = "shake 0.5s"),
+                        () =>
+                            document
+                                .querySelectorAll(".activity-entry")
+                                .forEach(
+                                    (el) =>
+                                        (el.style.transform = "scale(1.05)"),
+                                ),
+                        () =>
+                            (document.getElementById("title").style.textShadow =
+                                "2px 2px 4px rgba(0,0,0,0.5)"),
+                    ];
+                    const randomEffect =
+                        effects[Math.floor(Math.random() * effects.length)];
+                    randomEffect();
+                    setTimeout(() => {
+                        document.body.style.transform = "";
+                        document.body.style.filter = "";
+                        document.body.style.animation = "";
+                        document
+                            .querySelectorAll(".activity-entry")
+                            .forEach((el) => (el.style.transform = ""));
+                        document.getElementById("title").style.textShadow = "";
+                    }, 2000);
+                });
+
+            // Birthday button effect
+            document
+                .getElementById("birthdayButton")
+                .addEventListener("click", function () {
+                    const overlay = document.getElementById("birthdayOverlay");
+                    const text = document.getElementById("birthdayText");
+                    overlay.style.display = "flex";
+
+                    let size = 4;
+                    const maxSize = 72;
+                    const growthInterval = setInterval(() => {
+                        if (size <= maxSize) {
+                            text.style.fontSize = `${size}px`;
+                            text.innerHTML = "Happy Birthday,<br>Aamna!! 🚫🍰";
+                            size += 2;
+                        } else {
+                            clearInterval(growthInterval);
+                            startCelebration();
+                        }
+                    }, 50);
+                });
+
+            function startCelebration() {
+                // Confetti
+                const duration = 15 * 1000;
+                const animationEnd = Date.now() + duration;
+                const defaults = {
+                    startVelocity: 30,
+                    spread: 360,
+                    ticks: 60,
+                    zIndex: 1003, // Ensure confetti is above everything else
+                };
+
+                function randomInRange(min, max) {
+                    return Math.random() * (max - min) + min;
+                }
+
+                const interval = setInterval(function () {
+                    const timeLeft = animationEnd - Date.now();
+
+                    if (timeLeft <= 0) {
+                        return clearInterval(interval);
+                    }
+
+                    const particleCount = 50 * (timeLeft / duration);
+                    confetti(
+                        Object.assign({}, defaults, {
+                            particleCount,
+                            origin: {
+                                x: randomInRange(0.1, 0.3),
+                                y: Math.random() - 0.2,
+                            },
+                        }),
+                    );
+                    confetti(
+                        Object.assign({}, defaults, {
+                            particleCount,
+                            origin: {
+                                x: randomInRange(0.7, 0.9),
+                                y: Math.random() - 0.2,
+                            },
+                        }),
+                    );
+                }, 250);
+
+                // Fireworks
+                const container = document.getElementById("fireworks");
+                const fireworks = new Fireworks.default(container, {
+                    autoresize: true,
+                    opacity: 0.5,
+                    acceleration: 1.05,
+                    friction: 0.97,
+                    gravity: 1.5,
+                    particles: 50,
+                    traceLength: 3,
+                    traceSpeed: 10,
+                    explosion: 5,
+                    intensity: 30,
+                    flickering: 50,
+                    lineStyle: "round",
+                    hue: {
+                        min: 0,
+                        max: 360,
+                    },
+                    delay: {
+                        min: 30,
+                        max: 60,
+                    },
+                    rocketsPoint: {
+                        min: 50,
+                        max: 50,
+                    },
+                    lineWidth: {
+                        explosion: {
+                            min: 1,
+                            max: 3,
+                        },
+                        trace: {
+                            min: 1,
+                            max: 2,
+                        },
+                    },
+                    brightness: {
+                        min: 50,
+                        max: 80,
+                    },
+                    decay: {
+                        min: 0.015,
+                        max: 0.03,
+                    },
+                    mouse: {
+                        click: false,
+                        move: false,
+                        max: 1,
+                    },
+                });
+                fireworks.start();
+
+                // Stop fireworks after duration
+                setTimeout(() => {
+                    fireworks.stop();
+                    overlay.style.display = "none";
+                    text.innerHTML = "";
+                }, duration);
+            }
+
+            // Call necessary functions on page load
+            document.addEventListener("DOMContentLoaded", function () {
+                updateTitle();
+                renderChart();
+            });
+        </script>
+        <style>
+            @keyframes shake {
+                0% {
+                    transform: translate(1px, 1px) rotate(0deg);
+                }
+                10% {
+                    transform: translate(-1px, -2px) rotate(-1deg);
+                }
+                20% {
+                    transform: translate(-3px, 0px) rotate(1deg);
+                }
+                30% {
+                    transform: translate(3px, 2px) rotate(0deg);
+                }
+                40% {
+                    transform: translate(1px, -1px) rotate(1deg);
+                }
+                50% {
+                    transform: translate(-1px, 2px) rotate(-1deg);
+                }
+                60% {
+                    transform: translate(-3px, 1px) rotate(0deg);
+                }
+                70% {
+                    transform: translate(3px, 1px) rotate(-1deg);
+                }
+                80% {
+                    transform: translate(-1px, -1px) rotate(1deg);
+                }
+                90% {
+                    transform: translate(1px, 2px) rotate(0deg);
+                }
+                100% {
+                    transform: translate(1px, -2px) rotate(-1deg);
+                }
+            }
+        </style>
+    </body>
+</html>

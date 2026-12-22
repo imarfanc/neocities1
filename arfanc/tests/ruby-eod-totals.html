@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Input Test</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@1,300&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playwrite+AU+SA:wght@100..400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <style>
+      :root {
+        --left-column-width: 300px;
+        --right-column-width: 500px;
+        --bottom-padding: 2rem;
+        --primary: #4ecca3;
+        --timestamp-color: #ff69b4;
+        --positive-amount: #4ecca3;
+        --negative-amount: #ff4d4d;
+        --bg-dark: #1a1d24;
+        --bg-card: #232931;
+        --bg-input: #2d333b;
+        --bg-input-hover: #343b44;
+        --font-lg: 2.5rem;
+        --input-height: 36px;
+      }
+
+      body {
+        background-color: var(--bg-dark);
+        font-family: 'Merriweather', serif;
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: var(--left-column-width) var(
+            --right-column-width
+          );
+        align-items: start;
+        justify-content: center;
+        gap: 2rem;
+        padding: 2rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: var(--left-column-width);
+      }
+
+      .notes {
+        width: 100%;
+        max-width: var(--right-column-width);
+        height: calc(100vh - var(--bottom-padding));
+        display: flex;
+        flex-direction: column;
+        padding-bottom: var(--bottom-padding);
+      }
+
+      .notes-list {
+        margin-top: 1rem;
+        overflow-y: auto;
+        flex: 1;
+        margin-bottom: 1rem;
+      }
+
+      .notes-bottom {
+        margin-top: auto;
+      }
+
+      h2 {
+        font-family: 'Playwrite AU SA', serif;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        font-size: var(--font-lg);
+        font-weight: 500;
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .input-group {
+        display: flex;
+        background: var(--bg-input);
+        min-height: var(--input-height);
+      }
+
+      .input-group-text {
+        background-color: var(--primary);
+        border: none;
+        padding: 6px 12px;
+        color: var(--bg-card);
+        font-weight: 500;
+        font-size: 1.1rem;
+        border-radius: 0;
+        display: flex;
+        align-items: center;
+        width: fit-content;
+        font-style: italic;
+      }
+
+      .form-control {
+        background-color: transparent;
+        border: none;
+        padding: 6px 12px;
+        flex: 1;
+        color: var(--primary);
+        font-weight: 500;
+        font-size: 1.1rem;
+        text-align: center;
+      }
+
+      .form-control:focus {
+        box-shadow: none;
+        background-color: transparent;
+        color: var(--primary);
+      }
+
+      .input-group:hover {
+        background-color: var(--bg-input-hover);
+      }
+
+      /* Note Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+      }
+
+      .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background: var(--bg-card);
+        padding: 1.5rem;
+        border-radius: 10px;
+        width: 90%;
+        max-width: var(--right-column-width);
+      }
+
+      .modal-header {
+        color: var(--primary);
+        margin-bottom: 1rem;
+      }
+
+      .modal-header h3 {
+        margin: 0;
+      }
+
+      .form-group {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 0.5rem;
+        align-items: center;
+        margin-bottom: 0.75rem;
+      }
+
+      .modal-body label {
+        color: var(--primary);
+        font-size: 0.9rem;
+      }
+
+      .modal-body select,
+      .modal-body input,
+      .modal-body textarea {
+        width: 100%;
+        padding: 0.4rem 0.5rem;
+        background: var(--bg-input);
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        border-radius: 4px;
+        font-size: 0.9rem;
+      }
+
+      .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        margin-top: 1rem;
+      }
+
+      .btn {
+        font-size: 0.9rem;
+        padding: 0.4rem 0.8rem;
+        background-color: var(--primary);
+        color: var(--bg-card);
+        border: none;
+      }
+
+      .btn:hover {
+        opacity: 0.9;
+        background-color: darken(var(--primary), 10%);
+      }
+
+      /* Add these styles for the notes display */
+      .note-item {
+        background: var(--bg-card);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+      }
+
+      .note-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        color: var(--primary);
+        font-size: 0.9rem;
+      }
+
+      .note-type {
+        font-weight: bold;
+      }
+
+      .note-timestamp {
+        font-style: italic;
+        color: var(--timestamp-color);
+      }
+
+      .note-content {
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+      }
+
+      .note-contact {
+        font-size: 0.8rem;
+        color: var(--primary);
+        opacity: 0.8;
+      }
+
+      .total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--primary);
+        font-size: 1.1rem;
+        font-weight: 500;
+      }
+
+      .amount {
+        font-family: monospace;
+      }
+
+      .amount.positive {
+        color: var(--positive-amount);
+      }
+
+      .amount.negative {
+        color: var(--negative-amount);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>ruby</h2>
+
+      <!-- Card for Rolls of Pennies and Nickels -->
+      <div class="card mt-3 mb-3">
+        <div class="card-body p-0">
+          <form id="rollsForm">
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                rolls of Pennies
+              </span>
+              <input type="text" class="form-control" data-value="0.50" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                rolls of Nickels
+              </span>
+              <input type="text" class="form-control" data-value="2.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End of Card for Rolls of Pennies and Nickels -->
+
+      <!-- Card for Rolls of Dimes and Quarters -->
+      <div class="card mt-3 mb-3">
+        <div class="card-body p-0">
+          <form id="dimesQuartersForm">
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                rolls of Dimes
+              </span>
+              <input type="text" class="form-control" data-value="5.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                rolls of Quarters
+              </span>
+              <input type="text" class="form-control" data-value="10.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End of Card for Rolls of Dimes and Quarters -->
+
+      <!-- Card for Bundles of Currency -->
+      <div class="card mt-3 mb-3">
+        <div class="card-body p-0">
+          <form id="bundlesForm">
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                bundle of One's
+              </span>
+              <input type="text" class="form-control" data-value="20.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                bundle of Five's
+              </span>
+              <input type="text" class="form-control" data-value="100.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                bundle of $20's
+              </span>
+              <input type="text" class="form-control" data-value="100.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End of Card for Bundles of Currency -->
+
+      <!-- Card for Quarters, Dimes, and Nickels -->
+      <div class="card mt-3 mb-3">
+        <div class="card-body p-0">
+          <form id="inputForm">
+            <div class="input-group">
+              <span class="input-group-text">quarters</span>
+              <input type="text" class="form-control" data-value="0.25" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">dimes</span>
+              <input type="text" class="form-control" data-value="0.10" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">nickels</span>
+              <input type="text" class="form-control" data-value="0.05" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">pennies</span>
+              <input type="text" class="form-control" data-value="0.01" />
+              <span class="input-group-text">.00</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End of Card for Quarters, Dimes, and Nickels -->
+
+      <!-- Card for Denominations -->
+      <div class="card mt-3 mb-3">
+        <div class="card-body p-0">
+          <form id="denominationsForm">
+            <div class="input-group">
+              <span class="input-group-text">ones</span>
+              <input type="text" class="form-control" data-value="1.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">fives</span>
+              <input type="text" class="form-control" data-value="5.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">tens</span>
+              <input type="text" class="form-control" data-value="10.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">twenties</span>
+              <input type="text" class="form-control" data-value="20.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">fifties</span>
+              <input type="text" class="form-control" data-value="50.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">hundreds</span>
+              <input type="text" class="form-control" data-value="100.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End of Card for Denominations -->
+    </div>
+    <div class="notes">
+      <h2>Notes</h2>
+      <button class="btn" onclick="openNoteModal()">Add</button>
+      <div class="notes-list" id="notesList">
+        <!-- Notes will be added here dynamically -->
+      </div>
+
+      <div class="notes-bottom">
+        <!-- Custom Amount Fields -->
+        <div class="card mt-3">
+          <div class="card-body p-0">
+            <form id="customAmountForm">
+              <div class="input-group">
+                <span class="input-group-text">Custom Amount 1</span>
+                <input
+                  type="text"
+                  class="form-control amount-input"
+                  data-value="1.00"
+                />
+                <span class="input-group-text">.00</span>
+              </div>
+              <div class="input-group">
+                <span class="input-group-text">Custom Amount 2</span>
+                <input
+                  type="text"
+                  class="form-control amount-input"
+                  data-value="1.00"
+                />
+                <span class="input-group-text">.00</span>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Totals Section -->
+        <div class="card mt-3">
+          <div class="card-body">
+            <div class="total-row">
+              <span>Total Amount:</span>
+              <span id="totalAmount" class="amount">$0.00</span>
+            </div>
+            <div class="input-group mt-2">
+              <span class="input-group-text">Expected Amount</span>
+              <input
+                type="text"
+                class="form-control amount-input"
+                id="expectedAmount"
+                data-value="1.00"
+              />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="total-row mt-2">
+              <span>Difference:</span>
+              <span id="amountDifference" class="amount">$0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div class="modal" id="noteModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Add Note</h3>
+        </div>
+        <div class="modal-body">
+          <form id="noteForm">
+            <div class="form-group">
+              <label for="noteType">Note Type</label>
+              <select id="noteType" required>
+                <option value="">Select Type</option>
+                <option value="customer">Customer Note</option>
+                <option value="maintenance">Maintenance Note</option>
+                <option value="salesman">Salesman Note</option>
+                <option value="delivery">Delivery Note</option>
+                <option value="payout">Payout</option>
+                <option value="no-sale">No Sale</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="name">Name</label>
+              <input type="text" id="name" required />
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone</label>
+              <input type="tel" id="phone" />
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" />
+            </div>
+            <div class="form-group">
+              <label for="message">Message</label>
+              <textarea id="message" rows="10" required></textarea>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn" onclick="closeNoteModal()">
+                Cancel
+              </button>
+              <button type="submit" class="btn">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      // Currency display logic
+      function updateCurrency(input) {
+        const value = parseFloat(input.value) || 0
+        const multiplier = parseFloat(input.dataset.value)
+        const result = (value * multiplier).toFixed(2)
+        const span = input.parentElement.querySelector(
+          '.input-group-text:last-child',
+        )
+        const symbol = result < 1 ? '¢' : '$'
+
+        span.textContent =
+          result === '0.00'
+            ? '0'
+            : `${symbol === '¢' ? result : `${symbol}${result}`}${
+                symbol === '¢' ? '¢' : ''
+              }`
+
+        // Update totals when any amount changes
+        calculateTotals()
+      }
+
+      function calculateTotals() {
+        // Get all amount inputs
+        const inputs = document.querySelectorAll('.form-control')
+        let total = 0
+
+        inputs.forEach((input) => {
+          if (input.id !== 'expectedAmount') {
+            const value = parseFloat(input.value) || 0
+            const multiplier = parseFloat(input.dataset.value)
+            total += value * multiplier
+          }
+        })
+
+        // Update total display
+        const totalAmountElement = document.getElementById('totalAmount')
+        totalAmountElement.textContent = `$${total.toFixed(2)}`
+
+        // Calculate difference
+        const expectedInput = document.getElementById('expectedAmount')
+        const expectedValue =
+          (parseFloat(expectedInput.value) || 0) *
+          parseFloat(expectedInput.dataset.value)
+        const difference = total - expectedValue
+
+        // Update difference display with color coding
+        const differenceElement = document.getElementById('amountDifference')
+        differenceElement.textContent = `$${Math.abs(difference).toFixed(2)}`
+        differenceElement.className =
+          'amount ' + (difference >= 0 ? 'positive' : 'negative')
+        differenceElement.textContent =
+          (difference >= 0 ? '+' : '-') + differenceElement.textContent
+      }
+
+      // Note modal logic
+      function openNoteModal() {
+        document.getElementById('noteModal').classList.add('show')
+      }
+
+      function closeNoteModal() {
+        document.getElementById('noteModal').classList.remove('show')
+      }
+
+      // Dismiss modal on click outside
+      window.addEventListener('click', function (event) {
+        const modal = document.getElementById('noteModal')
+        if (event.target === modal) {
+          closeNoteModal()
+        }
+      })
+
+      // Format the timestamp
+      function formatTimestamp(date) {
+        return new Intl.DateTimeFormat('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(date)
+      }
+
+      // Create note HTML
+      function createNoteHTML(noteData) {
+        const timestamp = formatTimestamp(new Date(noteData.timestamp))
+        return `
+          <div class="note-item">
+            <div class="note-header">
+              <span class="note-type">${noteData.type}</span>
+              <span class="note-timestamp">${timestamp}</span>
+            </div>
+            <div class="note-content">${noteData.message}</div>
+            <div class="note-contact">
+              ${noteData.name}
+              ${noteData.phone ? ` • ${noteData.phone}` : ''}
+              ${noteData.email ? ` • ${noteData.email}` : ''}
+            </div>
+          </div>
+        `
+      }
+
+      // Form submission
+      document
+        .getElementById('noteForm')
+        .addEventListener('submit', function (e) {
+          e.preventDefault()
+
+          // Collect form data
+          const noteData = {
+            type: document.getElementById('noteType').value,
+            name: document.getElementById('name').value,
+            phone: document.getElementById('phone').value,
+            email: document.getElementById('email').value,
+            message: document.getElementById('message').value,
+            timestamp: new Date().toISOString(),
+          }
+
+          // Add note to the list
+          const notesList = document.getElementById('notesList')
+          notesList.insertAdjacentHTML('afterbegin', createNoteHTML(noteData))
+
+          // Reset form and close modal
+          e.target.reset()
+          closeNoteModal()
+        })
+
+      // Initialize
+      document.addEventListener('DOMContentLoaded', function () {
+        const inputs = document.querySelectorAll('.form-control')
+        inputs.forEach((input) => {
+          input.addEventListener('input', () => updateCurrency(input))
+        })
+
+        // Initial calculation
+        calculateTotals()
+      })
+    </script>
+  </body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Insights: Path to AGI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+<!-- Highlight.js -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/default.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+
+<!-- Highlight.js Line Numbers Plugin -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js" integrity="sha512-3GF/CtVRIpjLC+0kZeCFfJ0mW1zaNwGFEv5lryCwv/u6h1Mvtdw5i0UUuCf4PD7f0pW6IskJ4zOJSWyZoxqvGw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  hljs.highlightAll();
+  hljs.initLineNumbersOnLoad();
+});
+</script>
+
+<style>
+  body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    color: #333;
+    line-height: 1.6;
+  }
+
+  /* Minimal Floating Nav */
+  nav {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    z-index: 999;
+  }
+
+  nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  nav li {
+    cursor: pointer;
+    font-weight: 500;
+    color: #fff;
+    transition: color 0.3s;
+    font-size: 0.95rem;
+  }
+
+  nav li:hover {
+    color: #ff6f61;
+  }
+
+  /* Hero Section */
+  .hero {
+    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                url('https://images.unsplash.com/photo-1496080174650-637e3f22fa03?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+    background-size: cover;
+    background-position: center;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    color: #fff;
+    padding: 0 2rem;
+  }
+
+  .hero h1 {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    max-width: 600px;
+  }
+
+  .hero p {
+    font-size: 1.2rem;
+    max-width: 600px;
+    margin-bottom: 2rem;
+  }
+
+  .hero button {
+    background: #ff6f61;
+    color: #fff;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 4px;
+    font-weight: 500;
+    transition: background 0.3s;
+  }
+
+  .hero button:hover {
+    background: #ff5a4c;
+  }
+
+  /* Content Section */
+  .content {
+    max-width: 1000px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+  }
+
+  .content h2 {
+    margin-bottom: 1rem;
+    font-size: 2rem;
+    font-weight: 600;
+  }
+
+  .content p {
+    margin-bottom: 1rem;
+  }
+
+  .highlight {
+    background: #f3f3f3;
+    padding: 2rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+  }
+
+  .highlight h3 {
+    margin-top: 0;
+    font-weight: 600;
+  }
+
+  /* Table Styles */
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 2rem 0;
+    font-size: 0.95rem;
+  }
+
+  table, th, td {
+    border: 1px solid #ddd;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 0.8rem;
+  }
+
+  th {
+    background: #0d0d0d;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  tr:nth-child(even) {
+    background-color: #f9f9f9;
+  }
+
+  /* Video Section */
+  .video {
+    margin: 2rem 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  iframe {
+    border: none;
+  }
+
+  /* Code Block */
+  .code-block {
+    position: relative;
+    background: #f3f3f3;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 2rem 0;
+    font-size: 0.9rem;
+    font-family: Consolas, Monaco, 'Courier New', Courier, monospace;
+  }
+
+  .code-block pre {
+    margin: 0;
+    white-space: pre; /* Ensure line numbering works correctly */
+  }
+
+  .copy-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #ff6f61;
+    border: none;
+    color: #fff;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  .copy-button:hover {
+    background: #ff5a4c;
+  }
+
+  /* Highlight.js line numbers styling */
+  .hljs-ln-numbers {
+    text-align: right;
+    border-right: 1px solid #ccc;
+    color: #888;
+    user-select: none;
+    margin-right: 10px;
+    padding-right: 10px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    background: #0d0d0d;
+    color: #ffffff;
+    padding: 2rem 1rem;
+    margin-top: 3rem;
+    font-size: 0.9rem;
+  }
+
+  footer p {
+    margin: 0.5rem 0;
+  }
+
+  /* Smooth scroll */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Responsive */
+  @media(max-width: 600px) {
+    .hero h1 {
+      font-size: 2rem;
+    }
+    .hero p {
+      font-size: 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <ul>
+    <li onclick="scrollToSection('overview')">Overview</li>
+    <li onclick="scrollToSection('industry')">Impact</li>
+    <li onclick="scrollToSection('advancements')">Advancements</li>
+    <li onclick="scrollToSection('api')">API</li>
+    <li onclick="scrollToSection('video')">Watch</li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <h1>OpenAI’s Noam Brown on O1 & The Path to AGI</h1>
+  <p>Discover how test-time compute and scalable reasoning methods are propelling us toward artificial general intelligence.</p>
+  <button onclick="scrollToSection('overview')">Learn More</button>
+</section>
+
+<section class="content" id="overview">
+  <h2>Overview</h2>
+  <p>
+    In recent years, breakthroughs in AI, particularly in large language models (LLMs),
+    have accelerated at a pace that few predicted. Noam Brown, a research scientist at OpenAI,
+    highlights the shift from traditional scaling (larger datasets and model sizes)
+    toward more flexible “test-time compute” — giving models additional reasoning steps at inference.
+    This approach, demonstrated with models like O1, shows remarkable improvements in problem-solving.
+  </p>
+  <div class="highlight">
+    <h3>Key Insights:</h3>
+    <ul>
+      <li>Scaling test-time compute unlocks complex reasoning capabilities without linear cost increases.</li>
+      <li>Future research hurdles are likely less challenging than those already overcome.</li>
+      <li>Models that can self-correct, strategize, and break down problems signal a move toward general intelligence.</li>
+      <li>Techniques that scale with more data and compute will outlast brittle, domain-specific solutions.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="content" id="industry">
+  <h2>Industry Impact</h2>
+  <p>
+    The implications of these advancements are vast. As LLMs become more adept at reasoning and problem-solving:
+  </p>
+  <ul>
+    <li>They can surpass human experts in specialized domains, accelerating research and innovation.</li>
+    <li>They open avenues for cost-effective, complex computations where traditional scaling is prohibitive.</li>
+    <li>They reduce reliance on manual scaffolding, enabling more automated and robust solutions.</li>
+    <li>Enterprises can leverage powerful, general-purpose models augmented by specialized tools to handle diverse tasks.</li>
+  </ul>
+  <p>
+    This transformation encourages the AI community to invest in test-time strategies, multi-step reasoning,
+    and technologies that scale gracefully with resources, ultimately pushing us closer to true AGI.
+  </p>
+</section>
+
+<section class="content" id="advancements">
+  <h2>Comparing Model Capabilities</h2>
+  <p>
+    Below is a simplified table illustrating how different generations of AI models 
+    have improved over time in key metrics like reasoning depth, cost-efficiency, and domain generality.
+  </p>
+  <table>
+    <tr>
+      <th>Generation</th>
+      <th>Reasoning Depth</th>
+      <th>Cost per Query</th>
+      <th>Domain Coverage</th>
+      <th>Example Models</th>
+    </tr>
+    <tr>
+      <td>Early LLMs (Pre-2020)</td>
+      <td>Shallow, surface-level reasoning</td>
+      <td>Low</td>
+      <td>Narrow (text completion, basic Q&A)</td>
+      <td>GPT-2</td>
+    </tr>
+    <tr>
+      <td>Mid-Era LLMs (2020-2022)</td>
+      <td>Moderate reasoning with prompt tricks</td>
+      <td>Moderate</td>
+      <td>Wider (code, math, logic with tuning)</td>
+      <td>GPT-3, Codex</td>
+    </tr>
+    <tr>
+      <td>Advanced LLMs (2023-Present)</td>
+      <td>Deeper, multi-step reasoning via test-time compute</td>
+      <td>Flexible (pay more only when needed)</td>
+      <td>Broad, multi-domain tasks, research-level problem solving</td>
+      <td>O1, GPT-4 (with reasoning steps)</td>
+    </tr>
+  </table>
+</section>
+
+<section class="content" id="api">
+  <h2>Using the OpenAI API</h2>
+  <p>
+    OpenAI’s API allows developers to interact with models like GPT-4 or O1 (once available) 
+    to generate text, solve problems, and power sophisticated applications. Here’s a simple example 
+    in JavaScript using the Fetch API. Make sure to replace <code>YOUR_API_KEY</code> 
+    with your actual OpenAI API key.
+  </p>
+
+  <div class="code-block">
+    <button class="copy-button" onclick="copyCode()">Copy</button>
+    <pre><code class="language-javascript">
+// Example: Using OpenAI API with fetch in JavaScript
+
+const API_KEY = "YOUR_API_KEY";
+
+async function getCompletion(prompt) {
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${API_KEY}`
+    },
+    body: JSON.stringify({
+      model: "gpt-4",
+      messages: [{ role: "user", content: prompt }],
+      max_tokens: 100,
+      temperature: 0.7
+    })
+  });
+
+  const data = await response.json();
+  console.log(data.choices[0].message.content);
+}
+
+getCompletion("Explain how test-time compute works in simple terms.");
+    </code></pre>
+  </div>
+</section>
+
+<section class="content" id="video">
+  <h2>Watch the Discussion</h2>
+  <p>
+    Dive deeper into the conversation with Noam Brown, exploring how O1’s release sets the stage for the path to AGI
+    and reshapes our understanding of scalable intelligence.
+  </p>
+  <div class="video">
+    <iframe width="560" height="315" src="https://www.youtube.com/embed/YOUR_VIDEO_ID" title="YouTube video player" allowfullscreen></iframe>
+  </div>
+</section>
+
+<footer>
+  <p>&copy; 2024 AI Frontier. All rights reserved.</p>
+  <p>Contact: info@aifrontier.com | Follow us on <a href="#" style="color:#ff6f61;text-decoration:none;">Twitter</a></p>
+</footer>
+
+<script>
+  function scrollToSection(id) {
+    document.getElementById(id).scrollIntoView({behavior: 'smooth'});
+  }
+
+  function copyCode() {
+    const codeBlock = document.querySelector('.code-block pre code');
+    const textToCopy = codeBlock.innerText;
+
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      alert("Code copied to clipboard!");
+    }).catch(err => {
+      console.error("Failed to copy: ", err);
+    });
+  }
+</script>
+</body>
+</html>

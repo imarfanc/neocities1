@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Link Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        .card-hover { transition: all 0.2s ease-in-out; }
+        .card-hover:hover { transform: translateY(-2px); }
+        
+        .visited-today {
+            border-color: #10b981; /* Emerald 500 */
+            background: rgba(16, 185, 129, 0.05);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+        }
+        
+        .not-visited {
+            border-color: #334155; /* Slate 700 */
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-10 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-500 p-2 rounded-lg shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-calendar-check text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white">Daily Visit Tracker</h1>
+                    <p class="text-xs text-slate-400" id="current-date">Loading date...</p>
+                </div>
+            </div>
+            
+            <!-- Add Button (Mobile) -->
+            <button onclick="toggleModal()" class="md:hidden bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow p-4 md:p-8">
+        <div class="max-w-6xl mx-auto">
+            
+            <!-- Input Form (Desktop & Modal hybrid) -->
+            <div id="add-form-container" class="hidden md:block bg-slate-800 p-6 rounded-xl border border-slate-700 mb-8 shadow-xl">
+                <h2 class="text-lg font-semibold mb-4 text-indigo-300 flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle"></i> Add New Website
+                </h2>
+                <form id="add-site-form" class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-grow">
+                        <input type="text" id="site-name" placeholder="Site Name (e.g., Reddit)" 
+                            class="w-full bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition placeholder-slate-500" required>
+                    </div>
+                    <div class="flex-grow-[2]">
+                        <input type="url" id="site-url" placeholder="URL (e.g., https://reddit.com)" 
+                            class="w-full bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition placeholder-slate-500" required>
+                    </div>
+                    <button type="submit" 
+                        class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-6 py-3 rounded-lg transition shadow-lg shadow-indigo-900/50 flex items-center justify-center gap-2 whitespace-nowrap">
+                        Add Site
+                    </button>
+                </form>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-slate-800 p-4 rounded-lg border border-slate-700">
+                    <p class="text-slate-400 text-xs uppercase font-bold tracking-wider">Visited Today</p>
+                    <p class="text-2xl font-bold text-emerald-400 mt-1" id="total-visited-today">0</p>
+                </div>
+                <div class="bg-slate-800 p-4 rounded-lg border border-slate-700">
+                    <p class="text-slate-400 text-xs uppercase font-bold tracking-wider">Pending</p>
+                    <p class="text-2xl font-bold text-amber-400 mt-1" id="total-pending">0</p>
+                </div>
+                 <div class="bg-slate-800 p-4 rounded-lg border border-slate-700">
+                    <p class="text-slate-400 text-xs uppercase font-bold tracking-wider">Total Sites</p>
+                    <p class="text-2xl font-bold text-blue-400 mt-1" id="total-sites">0</p>
+                </div>
+                 <div class="bg-slate-800 p-4 rounded-lg border border-slate-700">
+                    <p class="text-slate-400 text-xs uppercase font-bold tracking-wider">Total Clicks</p>
+                    <p class="text-2xl font-bold text-indigo-400 mt-1" id="total-clicks">0</p>
+                </div>
+            </div>
+
+            <!-- Grid of Sites -->
+            <div id="sites-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards injected via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 text-center">
+                <div class="bg-slate-800 p-6 rounded-full mb-4">
+                    <i class="fa-solid fa-earth-americas text-4xl text-slate-600"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">No websites tracked yet</h3>
+                <p class="text-slate-400 max-w-md">Add websites you visit daily to start building your streak and tracking your habits.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="p-6 text-center text-slate-500 text-sm">
+        <p>Data stored locally in your browser.</p>
+    </footer>
+
+    <script>
+        // --- Data Management ---
+        
+        const STORAGE_KEY = 'daily_tracker_sites_v1';
+        let sites = [];
+
+        // Helper: Get Start of Day Date Object
+        const getStartOfDay = (date) => {
+            const d = new Date(date);
+            d.setHours(0, 0, 0, 0);
+            return d;
+        };
+
+        // Helper: Date diff in days
+        const daysBetween = (d1, d2) => {
+            const oneDay = 24 * 60 * 60 * 1000;
+            return Math.round(Math.abs((d1 - d2) / oneDay));
+        };
+
+        // Initialize
+        function init() {
+            // Set header date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', options);
+
+            // Load Data
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                sites = JSON.parse(stored);
+            }
+
+            render();
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sites));
+            render();
+        }
+
+        function addSite(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('site-name');
+            const urlInput = document.getElementById('site-url');
+            
+            let url = urlInput.value;
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            const newSite = {
+                id: crypto.randomUUID(),
+                name: nameInput.value,
+                url: url,
+                visits: [] // Array of timestamps
+            };
+
+            sites.push(newSite);
+            nameInput.value = '';
+            urlInput.value = '';
+            saveData();
+        }
+
+        function deleteSite(id) {
+            if(confirm('Stop tracking this website? Data will be lost.')) {
+                sites = sites.filter(s => s.id !== id);
+                saveData();
+            }
+        }
+
+        function trackVisit(id) {
+            const site = sites.find(s => s.id === id);
+            if (site) {
+                site.visits.push(Date.now());
+                saveData();
+                window.open(site.url, '_blank');
+            }
+        }
+
+        // --- Statistics Logic ---
+
+        function getStats(visits) {
+            const now = new Date();
+            const todayStart = getStartOfDay(now);
+            const yesterdayStart = new Date(todayStart);
+            yesterdayStart.setDate(todayStart.getDate() - 1);
+            
+            const oneWeekAgo = new Date(todayStart);
+            oneWeekAgo.setDate(todayStart.getDate() - 7);
+            
+            const oneMonthAgo = new Date(todayStart);
+            oneMonthAgo.setDate(todayStart.getDate() - 30);
+
+            let todayCount = 0;
+            let yesterdayCount = 0;
+            let weekCount = 0;
+            let monthCount = 0;
+
+            visits.forEach(ts => {
+                const date = new Date(ts);
+                if (date >= todayStart) todayCount++;
+                if (date >= yesterdayStart && date < todayStart) yesterdayCount++;
+                if (date >= oneWeekAgo) weekCount++;
+                if (date >= oneMonthAgo) monthCount++;
+            });
+
+            return { today: todayCount, yesterday: yesterdayCount, week: weekCount, month: monthCount };
+        }
+
+        // --- Rendering ---
+
+        function render() {
+            const grid = document.getElementById('sites-grid');
+            const emptyState = document.getElementById('empty-state');
+            
+            // Global Counters
+            let totalVisitedToday = 0;
+            let globalTotalClicks = 0;
+
+            grid.innerHTML = '';
+
+            if (sites.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                
+                // Sort: Visited sites go to bottom? Or custom sort? 
+                // Let's sort by Name for stability, or user could ask for sorting later.
+                // For now, keep order added.
+                
+                sites.forEach(site => {
+                    const stats = getStats(site.visits);
+                    const isVisitedToday = stats.today > 0;
+                    
+                    if (isVisitedToday) totalVisitedToday++;
+                    globalTotalClicks += site.visits.length;
+
+                    // Determine Card Styles based on state
+                    const borderClass = isVisitedToday ? 'visited-today' : 'not-visited border-l-4 border-l-slate-600';
+                    const titleColor = isVisitedToday ? 'text-emerald-400' : 'text-indigo-300';
+                    const iconColor = isVisitedToday ? 'text-emerald-500' : 'text-slate-500';
+                    const statusText = isVisitedToday 
+                        ? '<span class="text-emerald-400 font-bold text-xs flex items-center gap-1"><i class="fa-solid fa-check"></i> Done Today</span>' 
+                        : '<span class="text-amber-500 font-bold text-xs flex items-center gap-1"><i class="fa-regular fa-circle"></i> Pending</span>';
+
+                    // Get Favicon (simple Google service)
+                    const domain = new URL(site.url).hostname;
+                    const favicon = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+
+                    const cardHTML = `
+                        <div class="bg-slate-800 rounded-xl border ${borderClass} p-5 shadow-lg card-hover flex flex-col h-full relative group">
+                            
+                            <!-- Delete Button (Hidden by default, shown on hover) -->
+                            <button onclick="deleteSite('${site.id}')" class="absolute top-3 right-3 text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition p-1">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+
+                            <div class="flex items-start gap-4 mb-4">
+                                <img src="${favicon}" alt="icon" class="w-10 h-10 rounded bg-slate-900 p-1 object-contain border border-slate-700" onerror="this.src='https://via.placeholder.com/40?text=?'">
+                                <div>
+                                    <h3 class="font-bold text-lg ${titleColor} leading-tight mb-1">${site.name}</h3>
+                                    <a href="${site.url}" target="_blank" class="text-xs text-slate-500 hover:text-slate-300 truncate max-w-[150px] block">${domain}</a>
+                                </div>
+                            </div>
+
+                            <!-- Quick Status -->
+                            <div class="mb-4 flex justify-between items-center bg-slate-900/50 p-2 rounded-lg">
+                                ${statusText}
+                                <div class="text-xs text-slate-400">
+                                    Total Visits: <span class="text-white font-mono">${site.visits.length}</span>
+                                </div>
+                            </div>
+
+                            <!-- Detailed Stats Grid -->
+                            <div class="grid grid-cols-3 gap-2 mb-6 text-center">
+                                <div class="bg-slate-900 p-2 rounded border border-slate-700/50">
+                                    <div class="text-[10px] text-slate-500 uppercase">Yest.</div>
+                                    <div class="text-sm font-mono text-slate-300">${stats.yesterday}</div>
+                                </div>
+                                <div class="bg-slate-900 p-2 rounded border border-slate-700/50">
+                                    <div class="text-[10px] text-slate-500 uppercase">Week</div>
+                                    <div class="text-sm font-mono text-slate-300">${stats.week}</div>
+                                </div>
+                                <div class="bg-slate-900 p-2 rounded border border-slate-700/50">
+                                    <div class="text-[10px] text-slate-500 uppercase">Month</div>
+                                    <div class="text-sm font-mono text-slate-300">${stats.month}</div>
+                                </div>
+                            </div>
+
+                            <!-- Action Button -->
+                            <button onclick="trackVisit('${site.id}')" 
+                                class="mt-auto w-full py-2 rounded-lg font-medium transition flex items-center justify-center gap-2
+                                ${isVisitedToday 
+                                    ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' 
+                                    : 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-lg shadow-indigo-900/20'}">
+                                <span>${isVisitedToday ? 'Visit Again' : 'Visit Site'}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                    grid.innerHTML += cardHTML;
+                });
+            }
+
+            // Update Dashboard Counters
+            document.getElementById('total-visited-today').textContent = totalVisitedToday;
+            document.getElementById('total-pending').textContent = sites.length - totalVisitedToday;
+            document.getElementById('total-sites').textContent = sites.length;
+            document.getElementById('total-clicks').textContent = globalTotalClicks;
+        }
+
+        // Event Listeners
+        document.getElementById('add-site-form').addEventListener('submit', addSite);
+
+        // Boot
+        init();
+
+    </script>
+</body>
+</html>

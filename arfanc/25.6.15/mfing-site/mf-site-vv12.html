@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" data-theme="retro">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Better Motherfucking Website</title>
+                
+        <!-- daisyui -->
+        <link href="https://cdn.jsdelivr.net/npm/daisyui@latest" rel="stylesheet" type="text/css" />
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@latest"></script>
+        <link href="https://cdn.jsdelivr.net/npm/daisyui@latest/themes.css" rel="stylesheet" type="text/css" />
+        
+        <!-- Iconify -->
+        <script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+        
+        <!-- 1. Define import map before any modules -->
+        <script type="importmap">
+            {
+                "imports": {
+                    "react": "https://esm.sh/react@19",
+                    "react-dom/client": "https://esm.sh/react-dom@19/client",
+                    "react-markdown": "https://esm.sh/react-markdown@9",
+                    "remark-gfm": "https://esm.sh/remark-gfm@4"
+                }
+            }
+        </script>
+
+        <!-- 2. Shim to make bare imports work -->
+        <script src="https://unpkg.com/es-module-shims@1.8.1/dist/es-module-shims.js"></script>
+
+        <!-- 3. Babel standalone for in-browser JSX + ESM compilation -->
+        <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    </head>
+    <body>
+        <div id="root"></div>
+
+        <script type="text/babel" data-type="module" data-presets="react">
+            import React, { useState, useEffect } from "react";
+            import ReactDOM from "react-dom/client";
+            import ReactMarkdown from "react-markdown";
+            import remarkGfm from "remark-gfm";
+
+            // Custom markdown components with DaisyUI styling
+            const markdownComponents = {
+                h1: ({ children }) => (
+                    <h1 id="main-title" className="text-4xl font-bold text-base-content mb-2 leading-tight flex items-center gap-2">
+                        <iconify-icon icon="mdi:web" className="text-primary"></iconify-icon>
+                        {children}
+                    </h1>
+                ),
+                h2: ({ children }) => (
+                    <h2 className="text-2xl font-semibold text-base-content mb-4 mt-8 flex items-center gap-2">
+                        <iconify-icon icon="mdi:lightbulb-outline" className="text-primary"></iconify-icon>
+                        {children}
+                    </h2>
+                ),
+                h3: ({ children }) => (
+                    <h3 className="text-xl font-semibold text-base-content mb-4 flex items-center gap-2">
+                        <iconify-icon icon="mdi:star-outline" className="text-primary"></iconify-icon>
+                        {children}
+                    </h3>
+                ),
+                p: ({ children }) => (
+                    <p className="mb-4 text-lg leading-7 text-base-content">
+                        {children}
+                    </p>
+                ),
+                a: ({ href, children }) => (
+                    <a href={href} className="text-primary hover:text-primary-focus underline transition-colors inline-flex items-center gap-1">
+                        {children}
+                        <iconify-icon icon="mdi:external-link" className="text-sm"></iconify-icon>
+                    </a>
+                ),
+                ul: ({ children }) => (
+                    <ul id="feature-list" className="list-disc list-inside mb-6 space-y-2 text-lg leading-7 text-base-content">
+                        {children}
+                    </ul>
+                ),
+                li: ({ children }) => (
+                    <li className="flex items-start gap-2">
+                        <iconify-icon icon="mdi:check-circle" className="text-success mt-1 flex-shrink-0"></iconify-icon>
+                        <span>{children}</span>
+                    </li>
+                ),
+                code: ({ children, className }) => {
+                    const isInline = !className;
+                    if (isInline) {
+                        return (
+                            <code className="bg-base-300 text-base-content px-2 py-1 rounded font-mono text-sm">
+                                {children}
+                            </code>
+                        );
+                    }
+                    // Code block
+                    return (
+                        <div id="code-block" className="my-6 border rounded-xl shadow-xl overflow-hidden">
+                            <div className="bg-base-300 px-4 py-2 flex items-center gap-2">
+                                <iconify-icon icon="mdi:code-tags" className="text-primary"></iconify-icon>
+                                <span className="text-base-content text-sm font-medium">Code Example</span>
+                            </div>
+                            <pre className="bg-base-200 text-base-content p-4 overflow-x-auto m-0">
+                                <code className="font-mono text-sm">{children}</code>
+                            </pre>
+                        </div>
+                    );
+                },
+                pre: ({ children }) => children, // Let code component handle styling
+                table: ({ children }) => (
+                    <div id="comparison-table" className="my-6 overflow-x-auto border rounded-xl shadow-xl overflow-hidden">
+                        <table className="table w-full bg-base-100">
+                            {children}
+                        </table>
+                    </div>
+                ),
+                thead: ({ children }) => (
+                    <thead className="bg-base-200">
+                        {children}
+                    </thead>
+                ),
+                tbody: ({ children }) => (
+                    <tbody className="divide-y divide-base-300">
+                        {children}
+                    </tbody>
+                ),
+                tr: ({ children }) => (
+                    <tr className="hover:bg-base-200 transition-colors">
+                        {children}
+                    </tr>
+                ),
+                th: ({ children }) => (
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-base-content border-b border-base-300">
+                        {children}
+                    </th>
+                ),
+                td: ({ children }) => (
+                    <td className="px-4 py-3 text-sm text-base-content">
+                        {children}
+                    </td>
+                ),
+                blockquote: ({ children }) => (
+                    <blockquote id="quote" className="border-l-4 border-primary pl-6 py-4 mb-6 bg-primary/10 italic text-lg flex gap-3">
+                        <iconify-icon icon="mdi:format-quote-open" className="text-primary text-2xl flex-shrink-0"></iconify-icon>
+                        <div className="text-base-content">{children}</div>
+                    </blockquote>
+                ),
+                hr: () => (
+                    <hr id="divider" className="border-base-300 my-8" />
+                ),
+                em: ({ children }) => (
+                    <em className="italic text-primary">{children}</em>
+                ),
+                strong: ({ children }) => (
+                    <strong className="font-bold text-base-content">{children}</strong>
+                )
+            };
+
+            // React Test Component
+            function ReactTest() {
+                const [count, setCount] = useState(0);
+                const [message, setMessage] = useState("React is working! 🎉");
+
+                return (
+                    <div className="space-y-4">
+                        <p className="text-lg text-success font-semibold flex items-center gap-2">
+                            <iconify-icon icon="mdi:react" className="text-info"></iconify-icon>
+                            {message}
+                        </p>
+                        <div className="flex items-center space-x-4 flex-wrap">
+                            <button
+                                onClick={() => setCount(count + 1)}
+                                className="btn btn-primary flex items-center gap-2"
+                            >
+                                <iconify-icon icon="mdi:plus" className="text-sm"></iconify-icon>
+                                Click me! ({count})
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setCount(0);
+                                    setMessage("Counter reset! React is definitely working! ✨");
+                                }}
+                                className="btn btn-secondary flex items-center gap-2"
+                            >
+                                <iconify-icon icon="mdi:refresh" className="text-sm"></iconify-icon>
+                                Reset
+                            </button>
+                        </div>
+                        <p className="text-sm text-base-content/70">
+                            If you can see this component and the buttons work, React is successfully loaded!
+                        </p>
+                    </div>
+                );
+            }
+
+
+
+            // Main App Component
+            function App() {
+                const [markdownContent, setMarkdownContent] = useState('');
+
+                useEffect(() => {
+                    // Apply body styles with DaisyUI classes
+                    document.body.className = "bg-base-100 text-base-content font-serif leading-relaxed m-0 p-0";
+
+                    // Fetch markdown content
+                    fetch('https://arfanc.neocities.org/25.6.15/mfing-site/mf-site-vv10.md')
+                        .then(response => response.text())
+                        .then(content => setMarkdownContent(content));
+                }, []);
+
+                return (
+                    <div id="container" className="max-w-2xl mx-auto px-6 py-8">
+                        {/* Render markdown content */}
+                        <article id="main-article">
+                                                    <ReactMarkdown 
+                            components={markdownComponents}
+                            remarkPlugins={[remarkGfm]}
+                        >
+                            {markdownContent}
+                        </ReactMarkdown>
+                        </article>
+                        
+
+                        
+                        {/* React Test Component */}
+                        <section id="react-demo" className="mt-8 p-6 bg-base-200 border border-base-300 rounded-lg">
+                            <h3 className="text-xl font-semibold text-base-content mb-4 flex items-center gap-2">
+                                <iconify-icon icon="mdi:react" className="text-info"></iconify-icon>
+                                React Test Component
+                            </h3>
+                            <ReactTest />
+                        </section>
+                    </div>
+                );
+            }
+
+            // Render the app
+            const root = ReactDOM.createRoot(document.getElementById("root"));
+            root.render(<App />);
+        </script>
+    </body>
+</html>

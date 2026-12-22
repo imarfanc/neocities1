@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Input Test</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@1,300&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playwrite+AU+SA:wght@100..400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
+      crossorigin="anonymous"
+    />
+    <style>
+      * {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: #1a1d24;
+        font-family: 'Merriweather', serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .container {
+        max-width: 300px;
+      }
+
+      h2 {
+        font-family: 'Playwrite AU SA', serif;
+        color: #4ecca3;
+        margin-bottom: 1.5rem;
+        font-size: 2.5rem;
+        font-weight: 500;
+      }
+
+      .card {
+        background: #232931;
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .input-group {
+        display: flex;
+        background: #2d333b;
+        min-height: 36px;
+      }
+
+      .input-group-text {
+        background-color: #4ecca3;
+        border: none;
+        padding: 6px 12px;
+        color: #232931;
+        font-weight: 500;
+        font-size: 1.1rem;
+        border-radius: 0;
+        display: flex;
+        align-items: center;
+        width: fit-content;
+        font-style: italic;
+      }
+
+      .form-control {
+        background-color: transparent;
+        border: none;
+        padding: 6px 12px;
+        flex: 1;
+        color: #4ecca3;
+        font-weight: 500;
+        font-size: 1.1rem;
+        text-align: center;
+      }
+
+      .form-control:focus {
+        box-shadow: none;
+        background-color: transparent;
+        color: #4ecca3;
+      }
+
+      .input-group:hover {
+        background-color: #343b44;
+      }
+
+      .merriweather-light-italic {
+        font-family: 'Merriweather', serif;
+        font-weight: 300;
+        font-style: italic;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>ruby</h2>
+
+      <!-- Card for Rolls of Pennies and Nickels -->
+      <div class="card mt-3 mb-3">
+        <div class="card-body p-0">
+          <form id="rollsForm">
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                rolls of Pennies
+              </span>
+              <input type="text" class="form-control" data-value="0.50" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                rolls of Nickels
+              </span>
+              <input type="text" class="form-control" data-value="2.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End of Card for Rolls of Pennies and Nickels -->
+
+      <!-- Card for Rolls of Dimes and Quarters -->
+      <div class="card mt-3 mb-3">
+        <div class="card-body p-0">
+          <form id="dimesQuartersForm">
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                rolls of Dimes
+              </span>
+              <input type="text" class="form-control" data-value="5.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                rolls of Quarters
+              </span>
+              <input type="text" class="form-control" data-value="10.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End of Card for Rolls of Dimes and Quarters -->
+
+      <!-- Card for Bundles of Currency -->
+      <div class="card mt-3 mb-3">
+        <div class="card-body p-0">
+          <form id="bundlesForm">
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                bundle of One's
+              </span>
+              <input type="text" class="form-control" data-value="20.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                bundle of Five's
+              </span>
+              <input type="text" class="form-control" data-value="100.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text" style="font-size: 0.9rem;">
+                bundle of $20's
+              </span>
+              <input type="text" class="form-control" data-value="100.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End of Card for Bundles of Currency -->
+
+      <!-- Card for Quarters, Dimes, and Nickels -->
+      <div class="card mt-3 mb-3">
+        <div class="card-body p-0">
+          <form id="inputForm">
+            <div class="input-group">
+              <span class="input-group-text">quarters</span>
+              <input type="text" class="form-control" data-value="0.25" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">dimes</span>
+              <input type="text" class="form-control" data-value="0.10" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">nickels</span>
+              <input type="text" class="form-control" data-value="0.05" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">pennies</span>
+              <input type="text" class="form-control" data-value="0.01" />
+              <span class="input-group-text">.00</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End of Card for Quarters, Dimes, and Nickels -->
+
+      <!-- Card for Denominations -->
+      <div class="card mt-3 mb-3">
+        <div class="card-body p-0">
+          <form id="denominationsForm">
+            <div class="input-group">
+              <span class="input-group-text">ones</span>
+              <input type="text" class="form-control" data-value="1.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">fives</span>
+              <input type="text" class="form-control" data-value="5.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">tens</span>
+              <input type="text" class="form-control" data-value="10.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">twenties</span>
+              <input type="text" class="form-control" data-value="20.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">fifties</span>
+              <input type="text" class="form-control" data-value="50.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text">hundreds</span>
+              <input type="text" class="form-control" data-value="100.00" />
+              <span class="input-group-text">.00</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End of Card for Denominations -->
+    </div>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      function updateCurrencyDisplay(input) {
+        const value = parseFloat(input.value) || 0
+        const multiplier = parseFloat(input.dataset.value)
+        const result = (value * multiplier).toFixed(2)
+        const span = input.parentElement.querySelector(
+          '.input-group-text:last-child',
+        )
+
+        const currencySymbol = result < 1 ? '¢' : '$'
+        span.textContent =
+          result === '0.00'
+            ? '0'
+            : `${
+                currencySymbol === '¢' ? result : `${currencySymbol}${result}`
+              }${currencySymbol === '¢' ? '¢' : ''}`
+      }
+
+      function setupInputListeners() {
+        const inputs = document.querySelectorAll('.form-control')
+        inputs.forEach((input) => {
+          input.addEventListener('input', function () {
+            updateCurrencyDisplay(this)
+          })
+        })
+      }
+
+      // Initialize input listeners when the DOM is fully loaded
+      document.addEventListener('DOMContentLoaded', setupInputListeners)
+    </script>
+  </body>
+</html>

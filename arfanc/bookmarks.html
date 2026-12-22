@@ -1,0 +1,685 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <base href="https://bookmark-manager-plus.websim.com" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stylish Bookmark Manager Plus</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    /* CSS Variables */
+    :root,
+    [data-theme="dark"],
+    [data-theme="summer"],
+    [data-theme="winter"],
+    [data-theme="autumn"],
+    [data-theme="spring"] {
+      --bg-gradient: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+      --card-bg: #ffffff;
+      --text-color: #2d3748;
+      --accent-color: #4299e1;
+      --hover-color: #3182ce;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --font-family: 'Poppins', sans-serif;
+      --border-radius: 8px;
+      --transition: all 0.3s ease;
+      --input-padding: 0.8rem;
+      --button-padding: 0.8rem 1.2rem;
+      --font-size-base: 16px;
+      --line-height-base: 1.6;
+    }
+
+    /* Dark Theme */
+    [data-theme="dark"] {
+      --bg-gradient: linear-gradient(135deg, #2c3e50 0%, #4a569d 100%);
+      --card-bg: #2d3748;
+      --text-color: #e2e8f0;
+      --accent-color: #81e6d9;
+      --hover-color: #4fd1c5;
+      --font-family: 'Roboto', sans-serif;
+      --shadow: 0 4px 6px rgba(255, 255, 255, 0.1);
+    }
+
+    /* Summer Theme */
+    [data-theme="summer"] {
+      --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+      --card-bg: #fff5f5;
+      --text-color: #2d3748;
+      --accent-color: #f6ad55;
+      --hover-color: #ed8936;
+      --font-family: 'Quicksand', sans-serif;
+    }
+
+    /* Winter Theme */
+    [data-theme="winter"] {
+      --bg-gradient: linear-gradient(135deg, #e6e9f0 0%, #eef1f5 100%);
+      --card-bg: #ffffff;
+      --text-color: #1a202c;
+      --accent-color: #63b3ed;
+      --hover-color: #4299e1;
+      --font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Autumn Theme */
+    [data-theme="autumn"] {
+      --bg-gradient: linear-gradient(135deg, #f6b93b 0%, #fad860 100%);
+      --card-bg: #fefcbf;
+      --text-color: #744210;
+      --accent-color: #dd6b20;
+      --hover-color: #c05621;
+      --font-family: 'Merriweather', serif;
+    }
+
+    /* Spring Theme */
+    [data-theme="spring"] {
+      --bg-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      --card-bg: #ffffff;
+      --text-color: #2d3748;
+      --accent-color: #48bb78;
+      --hover-color: #38a169;
+      --font-family: 'Lato', sans-serif;
+    }
+
+    /* Body Styles */
+    body {
+      font-family: var(--font-family);
+      font-size: var(--font-size-base);
+      line-height: var(--line-height-base);
+      background: var(--bg-gradient);
+      background-size: 400% 400%;
+      animation: gradientPulse 15s ease infinite;
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+
+    @keyframes gradientPulse {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* App Container */
+    #app {
+      width: 100%;
+      max-width: 1200px;
+      padding: 2rem;
+      box-sizing: border-box;
+    }
+
+    /* Sidebar Styles */
+    #sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 300px;
+      background-color: var(--card-bg);
+      box-shadow: var(--shadow);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease-in-out;
+      z-index: 1000;
+      border-radius: var(--border-radius);
+    }
+
+    #sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-content {
+      padding: 2rem;
+      overflow-y: auto;
+      height: 100%;
+    }
+
+    .toggle-sidebar {
+      position: absolute;
+      right: -40px;
+      top: 10px;
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+      padding: var(--button-padding);
+      font-size: 1.5rem;
+      cursor: pointer;
+      border-radius: 0 var(--border-radius) var(--border-radius) 0;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 0;
+      transition: margin-left 0.3s ease-in-out;
+    }
+
+    .main-content.sidebar-open {
+      margin-left: 300px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      color: var(--accent-color);
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    /* Bookmark List */
+    .bookmark-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .bookmark-card {
+      background-color: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.5s forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .bookmark-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .bookmark-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--accent-color);
+    }
+
+    .bookmark-category {
+      font-size: 0.9rem;
+      font-style: italic;
+      color: #718096;
+      margin-bottom: 0.5rem;
+    }
+
+    .bookmark-url {
+      font-size: 0.9rem;
+      color: var(--accent-color);
+      word-break: break-all;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .bookmark-url:hover {
+      color: var(--hover-color);
+    }
+
+    /* Sidebar Inputs and Buttons */
+    .sidebar-content input,
+    .sidebar-content button,
+    .sidebar-content select {
+      width: 100%;
+      margin-bottom: 1rem;
+      padding: var(--input-padding);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      box-sizing: border-box;
+    }
+
+    .sidebar-content input:focus,
+    .sidebar-content select:focus,
+    .sidebar-content textarea:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
+    }
+
+    .theme-selector {
+      margin-top: 2rem;
+    }
+
+    .import-export-button {
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none; /* Hidden by default */
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background-color: #ffffff;
+      padding: 2rem;
+      border-radius: var(--border-radius);
+      width: 90%;
+      max-width: 500px;
+      position: relative;
+      animation: fadeIn 0.3s ease;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--text-color);
+      cursor: pointer;
+    }
+
+    .modal-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-section h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: var(--accent-color);
+    }
+
+    .modal-section textarea {
+      width: 100%;
+      height: 100px;
+      padding: var(--input-padding);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      resize: vertical;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      box-sizing: border-box;
+    }
+
+    .modal-section textarea:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
+    }
+
+    .modal-section input[type="file"] {
+      display: none;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .modal-buttons button {
+      flex: 1;
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+      padding: var(--button-padding);
+      font-size: 1rem;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-buttons button:hover {
+      background-color: var(--hover-color);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 8px rgba(66, 153, 225, 0.4);
+    }
+
+    .copy-button {
+      background-color: #48bb78;
+    }
+
+    .copy-button:hover {
+      background-color: #38a169;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+      #app {
+        padding: 1.5rem;
+      }
+    }
+
+    @media (max-width: 800px) {
+      #sidebar {
+        width: 250px;
+      }
+
+      .bookmark-list {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      #sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        transform: translateY(-100%);
+      }
+
+      #sidebar.open {
+        transform: translateY(0);
+      }
+
+      .bookmark-list {
+        grid-template-columns: 1fr;
+      }
+
+      .toggle-sidebar {
+        position: static;
+        margin-bottom: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="sidebar" class="sidebar">
+      <button id="toggleSidebar" class="toggle-sidebar">≡</button>
+      <div class="sidebar-content">
+        <h2>Add Bookmark</h2>
+        <input type="text" id="bookmarkTitle" placeholder="Enter bookmark title">
+        <input type="url" id="bookmarkURL" placeholder="Enter bookmark URL">
+        <input type="text" id="bookmarkCategory" placeholder="Enter category">
+        <button id="addBookmarkButton">Add Bookmark</button>
+
+        <h2>Import/Export</h2>
+        <button id="importExportButton">Import/Export Bookmarks</button>
+
+        <div class="theme-selector">
+          <label for="theme-select">Theme:</label>
+          <select id="theme-select">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="summer">Summer</option>
+            <option value="winter">Winter</option>
+            <option value="autumn">Autumn</option>
+            <option value="spring">Spring</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <h1>Bookmarks+</h1>
+      <div class="bookmark-list" id="bookmarkList">
+        <!-- Bookmark Cards Will Be Injected Here -->
+      </div>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div id="modal" class="modal">
+      <div class="modal-content">
+        <span class="close" id="closeModal">&times;</span>
+
+        <div class="modal-section">
+          <h2>Export Bookmarks</h2>
+          <textarea id="exportData" readonly></textarea>
+          <div class="modal-buttons">
+            <button id="downloadButton">Download JSON</button>
+            <button class="copy-button" id="copyExport">Copy to Clipboard</button>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h2>Import Bookmarks</h2>
+          <input type="file" id="importFile" accept=".json">
+          <button id="uploadButton">Upload JSON File</button>
+          <p>OR</p>
+          <textarea id="importData" placeholder="Paste JSON here"></textarea>
+          <button id="pasteImportButton">Import from Text</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bookmarkList = document.getElementById('bookmarkList');
+    const addBookmarkButton = document.getElementById('addBookmarkButton');
+    const bookmarkTitle = document.getElementById('bookmarkTitle');
+    const bookmarkURL = document.getElementById('bookmarkURL');
+    const bookmarkCategory = document.getElementById('bookmarkCategory');
+    const importExportButton = document.getElementById('importExportButton');
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('closeModal');
+    const downloadButton = document.getElementById('downloadButton');
+    const copyExport = document.getElementById('copyExport');
+    const importFile = document.getElementById('importFile');
+    const uploadButton = document.getElementById('uploadButton');
+    const importData = document.getElementById('importData');
+    const pasteImportButton = document.getElementById('pasteImportButton');
+    const exportData = document.getElementById('exportData');
+    const themeSelect = document.getElementById('theme-select');
+    const sidebar = document.getElementById('sidebar');
+    const toggleSidebar = document.getElementById('toggleSidebar');
+    const mainContent = document.querySelector('.main-content');
+
+    let bookmarks = [
+      { id: 1, title: 'Vue.js', url: 'https://vuejs.org/', category: 'Frameworks' },
+      { id: 2, title: 'MDN Web Docs', url: 'https://developer.mozilla.org/', category: 'Documentation' },
+      { id: 3, title: 'GitHub', url: 'https://github.com/', category: 'Development' },
+      { id: 4, title: 'Stack Overflow', url: 'https://stackoverflow.com/', category: 'Community' },
+      { id: 5, title: 'CSS-Tricks', url: 'https://css-tricks.com/', category: 'Design' },
+    ];
+
+    // Load bookmarks from localStorage if available
+    if (localStorage.getItem('bookmarks')) {
+      try {
+        bookmarks = JSON.parse(localStorage.getItem('bookmarks'));
+      } catch (error) {
+        console.error('Error parsing bookmarks from localStorage:', error);
+      }
+    }
+
+    function renderBookmarks() {
+      bookmarkList.innerHTML = '';
+      bookmarks.forEach(bookmark => {
+        const card = document.createElement('div');
+        card.className = 'bookmark-card';
+        card.innerHTML = `
+          <div class="bookmark-title">${bookmark.title}</div>
+          <div class="bookmark-category">${bookmark.category}</div>
+          <a href="${bookmark.url}" target="_blank" class="bookmark-url">${bookmark.url}</a>
+        `;
+        bookmarkList.appendChild(card);
+      });
+    }
+
+    function addBookmark() {
+      const title = bookmarkTitle.value.trim();
+      const url = bookmarkURL.value.trim();
+      const category = bookmarkCategory.value.trim();
+
+      if (title && url && category) {
+        const newId = bookmarks.length ? Math.max(...bookmarks.map(b => b.id)) + 1 : 1;
+        const newBookmark = { id: newId, title, url, category };
+        bookmarks.push(newBookmark);
+        saveBookmarks();
+        renderBookmarks();
+        bookmarkTitle.value = '';
+        bookmarkURL.value = '';
+        bookmarkCategory.value = '';
+      } else {
+        alert('Please fill in all fields.');
+      }
+    }
+
+    function saveBookmarks() {
+      localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+    }
+
+    addBookmarkButton.addEventListener('click', addBookmark);
+
+    // Modal Functionality
+    importExportButton.addEventListener('click', () => {
+      openModal();
+      populateExportData();
+    });
+
+    closeModal.addEventListener('click', closeModalFunction);
+    window.addEventListener('click', (event) => {
+      if (event.target == modal) {
+        closeModalFunction();
+      }
+    });
+
+    function openModal() {
+      modal.style.display = 'flex';
+    }
+
+    function closeModalFunction() {
+      modal.style.display = 'none';
+      clearImportFields();
+    }
+
+    // Export Functionality
+    function populateExportData() {
+      exportData.value = JSON.stringify(bookmarks, null, 2);
+    }
+
+    downloadButton.addEventListener('click', () => {
+      const dataStr = JSON.stringify(bookmarks, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'bookmarks.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    copyExport.addEventListener('click', () => {
+      exportData.select();
+      exportData.setSelectionRange(0, 99999); // For mobile devices
+      document.execCommand('copy');
+      alert('Exported bookmarks copied to clipboard!');
+    });
+
+    // Import Functionality
+    uploadButton.addEventListener('click', () => {
+      importFile.click();
+    });
+
+    importFile.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file && file.type === 'application/json') {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const importedBookmarks = JSON.parse(e.target.result);
+            if (Array.isArray(importedBookmarks)) {
+              bookmarks = importedBookmarks;
+              saveBookmarks();
+              renderBookmarks();
+              alert('Bookmarks imported successfully!');
+              closeModalFunction();
+            } else {
+              throw new Error('Invalid format');
+            }
+          } catch (error) {
+            console.error('Error importing bookmarks:', error);
+            alert('Failed to import bookmarks. Please ensure the file is a valid JSON.');
+          }
+        };
+        reader.readAsText(file);
+      } else {
+        alert('Please select a valid JSON file.');
+      }
+    });
+
+    pasteImportButton.addEventListener('click', () => {
+      const data = importData.value.trim();
+      if (data) {
+        try {
+          const importedBookmarks = JSON.parse(data);
+          if (Array.isArray(importedBookmarks)) {
+            bookmarks = importedBookmarks;
+            saveBookmarks();
+            renderBookmarks();
+            alert('Bookmarks imported successfully!');
+            closeModalFunction();
+          } else {
+            throw new Error('Invalid format');
+          }
+        } catch (error) {
+          console.error('Error importing bookmarks:', error);
+          alert('Failed to import bookmarks. Please ensure the data is valid JSON.');
+        }
+      } else {
+        alert('Please paste JSON data to import.');
+      }
+    });
+
+    function clearImportFields() {
+      importData.value = '';
+      importFile.value = '';
+    }
+
+    // Theme Functionality
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    }
+
+    themeSelect.addEventListener('change', (e) => {
+      setTheme(e.target.value);
+    });
+
+    // Set initial theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+      setTheme(savedTheme);
+      themeSelect.value = savedTheme;
+    }
+
+    // Sidebar Functionality
+    function toggleSidebarFunction() {
+      sidebar.classList.toggle('open');
+      mainContent.classList.toggle('sidebar-open');
+    }
+
+    toggleSidebar.addEventListener('click', toggleSidebarFunction);
+
+    // Initial Render
+    renderBookmarks();
+  </script>
+</body>
+</html>

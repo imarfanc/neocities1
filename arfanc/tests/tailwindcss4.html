@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tailwind v4 Demo</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <link href="https://cdn.lineicons.com/5.0/lineicons.css" rel="stylesheet" />
+    <style type="text/tailwindcss">
+      @theme {
+        --color-brand: #7c3aed;
+        --color-secondary: oklch(0.84 0.18 117.33);
+        --spacing-4: 1.5rem;
+        --ease-bounce: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .sidebar {
+        width: var(--sidebar-width, 250px);
+        transition: transform 0.2s var(--ease-bounce);
+        z-index: 40;
+      }
+
+      .sidebar.closed {
+        transform: translateX(-100%);
+      }
+
+      #main-content {
+        margin-left: var(--sidebar-width, 250px);
+        transition: margin-left 0.2s var(--ease-bounce);
+        min-height: 100vh;
+      }
+
+      #main-content.full {
+        margin-left: 0;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 overflow-x-hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar fixed top-0 left-0 h-full bg-white shadow-lg" id="sidebar">
+      <div class="p-4">
+        <h2 class="text-lg font-semibold text-gray-800">Sidebar</h2>
+        <nav class="mt-4 space-y-2">
+          <a href="#" class="block p-2 hover:bg-gray-100 rounded">Menu Item 1</a>
+          <a href="#" class="block p-2 hover:bg-gray-100 rounded">Menu Item 2</a>
+          <a href="#" class="block p-2 hover:bg-gray-100 rounded">Menu Item 3</a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main-content" class="p-4" role="main">
+      <!-- Existing content remains the same -->
+      <h1 id="page-title" class="text-4xl gradient-text font-bold mb-4" aria-label="Page Title">
+        Next-Gen Styling
+      </h1>
+
+      <!-- Standard Card -->
+      <div id="standard-card" class="bg-white rounded-xl shadow-lg p-6 two-tone" aria-label="Standard Card">
+        <h2 class="text-xl font-semibold mb-4">Standard Card</h2>
+        <p class="text-gray-700">This is a standard card with two-tone design.</p>
+      </div>
+
+      <!-- Compact Card -->
+      <div id="compact-card" class="bg-white rounded-lg shadow p-3 flex items-center gap-3" aria-label="Compact Card">
+        <div class="h-8 w-8 rounded-full bg-brand flex items-center justify-center text-white">
+          <span>✦</span>
+        </div>
+        <p class="text-sm font-medium">Compact card with icon</p>
+      </div>
+
+      <!-- Full Width Table -->
+      <div id="full-table" class="overflow-x-auto" aria-label="Full Width Table">
+        <table class="w-full border-collapse bg-white rounded-lg shadow">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="p-4 text-left">Name</th>
+              <th class="p-4 text-left">Role</th>
+              <th class="p-4 text-left">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t">
+              <td class="p-4">John Doe</td>
+              <td class="p-4">Developer</td>
+              <td class="p-4"><span class="px-2 py-1 rounded-full bg-green-100 text-green-800 text-sm">Active</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Fixed Width Table -->
+      <div id="fixed-table" class="max-w-md mx-auto overflow-x-auto" aria-label="Fixed Width Table">
+        <table class="w-full border-collapse bg-white rounded-lg shadow">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="p-3 text-left">Item</th>
+              <th class="p-3 text-left">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t">
+              <td class="p-3">Sample</td>
+              <td class="p-3">$100</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Chips -->
+      <div id="chips-container" class="flex flex-wrap gap-2" aria-label="Chips Container">
+        <span class="px-3 py-1 rounded-full bg-brand text-white text-sm font-medium">Primary</span>
+        <span class="px-3 py-1 rounded-full bg-gray-200 text-gray-700 text-sm font-medium">Secondary</span>
+        <span class="px-3 py-1 rounded-full border border-brand text-brand text-sm font-medium">Outlined</span>
+      </div>
+
+      <!-- Popover -->
+      <div id="popover" class="relative inline-block" aria-label="Popover Example">
+        <button
+          id="popover-trigger"
+          class="bg-brand text-white px-4 py-2 rounded-lg"
+          aria-expanded="false"
+          aria-controls="popover-content"
+        >
+          Click for Popover
+        </button>
+        <div
+          id="popover-content"
+          class="absolute hidden mt-2 w-48 bg-white rounded-lg shadow-lg p-4 z-10"
+          role="tooltip"
+        >
+          <p class="text-sm">This is a popover content</p>
+        </div>
+      </div>
+
+      <!-- Hover Popover -->
+      <div
+        id="hover-popover"
+        class="relative inline-block group"
+        aria-label="Hover Popover"
+      >
+        <button class="bg-secondary text-white px-4 py-2 rounded-lg">
+          Hover Me
+        </button>
+        <div
+          class="absolute invisible group-hover:visible mt-2 w-48 bg-white rounded-lg shadow-lg p-4 z-10"
+        >
+          <p class="text-sm">Hover popover content</p>
+        </div>
+      </div>
+
+      <!-- File Selector -->
+      <div id="file-selector" class="relative" aria-label="File Selector">
+        <input
+          type="file"
+          class="hidden"
+          id="file-upload"
+          aria-label="File Upload Input"
+        />
+        <label
+          for="file-upload"
+          class="cursor-pointer flex items-center justify-center px-6 py-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-brand transition-colors"
+        >
+          <div class="text-center">
+            <svg
+              class="mx-auto h-12 w-12 text-gray-400"
+              stroke="currentColor"
+              fill="none"
+              viewBox="0 0 48 48"
+            >
+              <path
+                d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <p class="mt-2 text-sm text-gray-600">
+              Drop files here or click to upload
+            </p>
+          </div>
+        </label>
+      </div>
+
+      <!-- Input with Prefix and Suffix -->
+      <div id="enhanced-input" class="relative" aria-label="Enhanced Input Field">
+        <div
+          class="flex items-center border-2 border-gray-200 rounded-lg focus-within:border-brand transition-colors"
+        >
+          <span class="pl-3 text-gray-500">$</span>
+          <input
+            type="text"
+            class="w-full px-3 py-2 focus:outline-none"
+            placeholder="Enter amount"
+            aria-label="Amount Input"
+          />
+          <span class="pr-3 text-gray-500">.00</span>
+        </div>
+      </div>
+
+      <!-- Form Elements -->
+      <form id="demo-form" class="space-y-4" aria-label="Demo Form">
+        <input
+          type="text"
+          id="custom-input"
+          placeholder="Custom input"
+          class="w-full px-4 py-2 rounded-lg border-2 border-gray-200 focus:border-brand focus:outline-none transition-colors"
+          aria-label="Custom Text Input"
+        />
+
+        <label class="flex items-center gap-2 cursor-pointer" for="custom-checkbox">
+          <div class="relative">
+            <input
+              type="checkbox"
+              id="custom-checkbox"
+              class="peer sr-only"
+              aria-label="Custom Checkbox"
+            />
+            <div
+              class="h-6 w-6 rounded border-2 border-gray-300 peer-checked:bg-brand peer-checked:border-brand transition-colors"
+            ></div>
+            <div
+              class="absolute inset-0 flex items-center justify-center text-white scale-0 peer-checked:scale-100 transition-transform"
+            >
+              ✓
+            </div>
+          </div>
+          <span>Custom checkbox</span>
+        </label>
+      </form>
+      <!-- ... -->
+    </main>
+
+    <!-- Control Buttons -->
+    <div class="fixed bottom-4 left-4 flex gap-2 z-50">
+      <button id="toggle-sidebar" class="p-2 bg-white rounded-full shadow-lg text-2xl text-gray-700 hover:text-brand hover:shadow-md transition-all">
+        <i class="lni lni-menu"></i>
+      </button>
+      <button id="open-settings" class="p-2 bg-white rounded-full shadow-lg text-2xl text-gray-700 hover:text-brand hover:shadow-md transition-all">
+        <i class="lni lni-cog"></i>
+      </button>
+    </div>
+
+    <!-- Settings Overlay -->
+    <div id="settings-overlay" class="fixed inset-0 bg-black/50 hidden z-50">
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg w-96">
+        <h3 class="text-lg font-semibold mb-4">Settings</h3>
+        <div class="grid grid-cols-2 gap-4 items-center">
+          <label for="sidebar-width">Sidebar Width</label>
+          <input
+            type="range"
+            id="sidebar-width"
+            min="200"
+            max="400"
+            value="250"
+            class="w-full"
+          />
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.body.style.contain = 'content';
+
+      const sidebar = document.getElementById('sidebar');
+      const mainContent = document.getElementById('main-content');
+      const toggleBtn = document.getElementById('toggle-sidebar');
+      const settingsBtn = document.getElementById('open-settings');
+      const settingsOverlay = document.getElementById('settings-overlay');
+      const sidebarWidth = document.getElementById('sidebar-width');
+      const popoverTrigger = document.getElementById('popover-trigger');
+      const popoverContent = document.getElementById('popover-content');
+
+      // Toggle sidebar with icon change
+      toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('closed');
+        mainContent.classList.toggle('full');
+        const icon = toggleBtn.querySelector('i');
+        icon.classList.toggle('lni-menu');
+        icon.classList.toggle('lni-close');
+      });
+
+      // Settings overlay handling
+      settingsBtn.addEventListener('click', () => {
+        settingsOverlay.classList.remove('hidden');
+      });
+
+      settingsOverlay.addEventListener('click', (e) => {
+        if (e.target === settingsOverlay) {
+          settingsOverlay.classList.add('hidden');
+        }
+      });
+
+      // Dynamic sidebar width adjustment
+      sidebarWidth.addEventListener('input', (e) => {
+        document.documentElement.style.setProperty(
+          '--sidebar-width',
+          `${e.target.value}px`
+        );
+      });
+
+      // Popover handling
+      popoverTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        popoverContent.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!popoverTrigger.contains(e.target) && !popoverContent.contains(e.target)) {
+          popoverContent.classList.add('hidden');
+        }
+      });
+
+      // Initialize sidebar state
+      document.documentElement.style.setProperty('--sidebar-width', '250px');
+    </script>
+  </body>
+</html>

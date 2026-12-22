@@ -1,0 +1,2645 @@
+<!DOCTYPE html>
+<html data-theme="light">
+  <head>
+    <base href="/" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bookmark Manager</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Boxicons -->
+    <link
+      href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
+      rel="stylesheet"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://companieslogo.com/img/orig/6862.HK-343b2a76.png"
+    />
+
+    <style>
+      /* Light theme variables */
+      :root {
+        --primary-color: #1a237e;
+        --secondary-color: #283593;
+        --accent-color: #3949ab;
+        --background-color: #f5f5f5;
+        --text-color: #212121;
+        --card-bg: #ffffff;
+      }
+
+      /* Dark theme variables */
+      [data-theme='dark'] {
+        --primary-color: #0d0d0d;
+        --secondary-color: #1c1c1c;
+        --accent-color: #3949ab;
+        --background-color: #121212;
+        --text-color: #e0e0e0;
+        --card-bg: #1f1f1f;
+      }
+
+      /* Blue theme variables */
+      [data-theme='blue'] {
+        --primary-color: #0d47a1;
+        --secondary-color: #1976d2;
+        --accent-color: #2196f3;
+        --background-color: #e3f2fd;
+        --text-color: #0d47a1;
+        --card-bg: #ffffff;
+      }
+
+      /* Additional Themes */
+      [data-theme='colorfulDark'] {
+        --primary-color: #3f51b5; /* Purple-ish */
+        --secondary-color: #e91e63; /* Pink */
+        --accent-color: #9c27b0; /* Purple accent */
+        --background-color: #212121; /* Dark background */
+        --text-color: #ffffff;
+        --card-bg: #333333;
+      }
+
+      [data-theme='highContrastLight'] {
+        --primary-color: #000000;
+        --secondary-color: #000000;
+        --accent-color: #ff0000; /* Red accent for contrast */
+        --background-color: #ffffff;
+        --text-color: #000000;
+        --card-bg: #ffffff;
+      }
+
+      [data-theme='highContrastDark'] {
+        --primary-color: #ffffff;
+        --secondary-color: #ffffff;
+        --accent-color: #ff0000; /* Red accent for contrast */
+        --background-color: #000000;
+        --text-color: #ffffff;
+        --card-bg: #000000;
+      }
+
+      body {
+        font-family: 'Nunito', sans-serif;
+        background: var(--background-color);
+        color: var(--text-color);
+        margin-bottom: 100px; /* Just to give some space at the bottom */
+      }
+
+      .navbar {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--secondary-color)
+        );
+      }
+
+      .card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: none;
+        border-radius: 10px;
+        background: var(--card-bg);
+        cursor: pointer;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .tag {
+        background: var(--accent-color);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        margin: 2px;
+        display: inline-block;
+      }
+
+      .filter-btn {
+        border: none;
+        background: white;
+        padding: 6px 12px;
+        margin: 5px;
+        border-radius: 20px;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+
+      [data-theme='dark'] .filter-btn,
+      [data-theme='blue'] .filter-btn,
+      [data-theme='colorfulDark'] .filter-btn,
+      [data-theme='highContrastLight'] .filter-btn,
+      [data-theme='highContrastDark'] .filter-btn {
+        background: var(--card-bg);
+        color: var(--text-color);
+        border: 1px solid #3a3a3a;
+      }
+
+      .filter-btn.active {
+        background: var(--accent-color);
+        color: white;
+      }
+
+      .search-container {
+        position: relative;
+      }
+
+      .search-input {
+        border-radius: 20px;
+        padding: 6px 35px 6px 14px;
+        border: 2px solid #eee;
+        width: 100%;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+        background: var(--card-bg);
+        color: var(--text-color);
+        white-space: nowrap;
+      }
+
+      [data-theme='dark'] .search-input,
+      [data-theme='blue'] .search-input,
+      [data-theme='colorfulDark'] .search-input,
+      [data-theme='highContrastLight'] .search-input,
+      [data-theme='highContrastDark'] .search-input {
+        border-color: #333;
+      }
+
+      .search-input:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 0.2rem rgba(57, 73, 171, 0.25);
+      }
+
+      .search-icon-btn {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #666;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        height: 100%;
+        padding: 0 8px;
+      }
+
+      [data-theme='dark'] .search-icon-btn,
+      [data-theme='blue'] .search-icon-btn,
+      [data-theme='colorfulDark'] .search-icon-btn,
+      [data-theme='highContrastLight'] .search-icon-btn,
+      [data-theme='highContrastDark'] .search-icon-btn {
+        color: #bbb;
+      }
+
+      .sort-btn,
+      .view-btn,
+      .group-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        margin: 0 3px;
+        border-radius: 8px;
+        background: #fff;
+        transition: all 0.3s;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: var(--text-color);
+      }
+
+      [data-theme='dark'] .sort-btn,
+      [data-theme='dark'] .view-btn,
+      [data-theme='dark'] .group-btn,
+      [data-theme='blue'] .sort-btn,
+      [data-theme='blue'] .view-btn,
+      [data-theme='blue'] .group-btn,
+      [data-theme='colorfulDark'] .sort-btn,
+      [data-theme='colorfulDark'] .view-btn,
+      [data-theme='colorfulDark'] .group-btn,
+      [data-theme='highContrastLight'] .sort-btn,
+      [data-theme='highContrastLight'] .view-btn,
+      [data-theme='highContrastLight'] .group-btn,
+      [data-theme='highContrastDark'] .sort-btn,
+      [data-theme='highContrastDark'] .view-btn,
+      [data-theme='highContrastDark'] .group-btn {
+        background: var(--card-bg);
+        color: var(--text-color);
+        border: 1px solid #3a3a3a;
+      }
+
+      .sort-btn.active,
+      .view-btn.active,
+      .group-btn.active {
+        background: var(--accent-color) !important;
+        color: #fff !important;
+      }
+
+      .group-btn {
+        border: 2px solid var(--accent-color);
+        background: var(--card-bg);
+        color: var(--accent-color);
+        transition: all 0.3s;
+      }
+
+      .group-btn:hover {
+        background: var(--accent-color);
+        color: white;
+      }
+
+      .edit-overlay,
+      .settings-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        /* We'll make the content inside flex-column so bottom buttons are always accessible */
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      /* .edit-container and .settings-container will be a flex column with a scrollable middle. */
+      .edit-container,
+      .settings-container {
+        background: var(--card-bg);
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 900px;
+        max-height: 90vh;
+      }
+
+      .edit-content,
+      .settings-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+      }
+
+      .json-editor {
+        width: 100%;
+        height: 400px;
+        font-family: monospace;
+        font-size: 12px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        background: var(--background-color);
+        color: var(--text-color);
+      }
+
+      .bookmark-icon {
+        cursor: pointer;
+        transition: color 0.3s;
+      }
+
+      .bookmark-icon:hover {
+        color: var(--accent-color);
+      }
+
+      .bookmark-icon.active {
+        color: var(--accent-color);
+      }
+
+      .minimal-list {
+        list-style: none;
+        padding: 0;
+      }
+
+      .minimal-list li {
+        padding: 4px 0px;
+        cursor: pointer;
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        transition: all 0.2s ease;
+      }
+
+      .minimal-list li:hover {
+        transform: translateX(4px);
+        color: var(--accent-color);
+      }
+      .minimal-list img {
+        padding-top: 5px;
+        width: auto;
+        height: auto;
+        max-width: 20px;
+        max-height: 20px;
+      }
+
+      .small-card {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: flex-start;
+        background: var(--card-bg);
+        cursor: pointer;
+      }
+
+      .small-card img {
+        width: 16px;
+        height: 16px;
+        margin-right: 8px;
+      }
+
+      .small-card .title-section {
+        flex: 1;
+      }
+
+      .small-card .title-section h6 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .small-card .title-section p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: #666;
+      }
+
+      [data-theme='dark'] .small-card .title-section p,
+      [data-theme='blue'] .small-card .title-section p,
+      [data-theme='colorfulDark'] .small-card .title-section p,
+      [data-theme='highContrastLight'] .small-card .title-section p,
+      [data-theme='highContrastDark'] .small-card .title-section p {
+        color: #aaa;
+      }
+
+      .multi-column-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 0.5rem;
+      }
+
+      .category-group {
+        margin-bottom: 1rem;
+        break-inside: avoid;
+      }
+
+      .category-group-header {
+        background: var(--accent-color);
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 6px;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+        column-count: 3;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+
+      .form-row label {
+        text-align: right;
+        font-weight: 500;
+      }
+
+      .form-row textarea {
+        min-height: 100px;
+      }
+
+      @media (max-width: 768px) {
+        .form-row {
+          grid-template-columns: 1fr;
+          gap: 0.5rem;
+        }
+
+        .form-row label {
+          text-align: left;
+        }
+      }
+
+      #topControlsRow {
+        height: auto;
+        min-height: 60px;
+        padding: 1rem 0;
+        margin: 0;
+        background: var(--background-color);
+      }
+
+      .radio-group {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 10px;
+      }
+
+      .radio-group label {
+        cursor: pointer;
+      }
+
+      .radio-group input[type='radio'] {
+        margin-right: 5px;
+      }
+
+      .btn {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .navbar {
+        margin-bottom: 0 !important;
+        padding: 1rem;
+      }
+
+      .navbar .btn {
+        width: auto;
+        height: auto;
+        padding: 6px 12px;
+      }
+
+      #controlsRightSide {
+        gap: 0.5rem !important;
+        padding: 0 1rem;
+        flex-wrap: wrap;
+      }
+
+      @media (max-width: 768px) {
+        #topControlsRow {
+          padding: 0.5rem 0;
+        }
+
+        #searchContainer {
+          margin-bottom: 0.5rem;
+        }
+
+        #controlsRightSide {
+          justify-content: center !important;
+        }
+      }
+
+      #mainNavbar.sticky {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      #topControlsRow.sticky {
+        position: sticky;
+        z-index: 999;
+        margin-top: 0 !important;
+      }
+
+      #categoryFilters.sticky {
+        position: sticky;
+        z-index: 998;
+        background: var(--background-color);
+        padding: 0.5rem 0;
+        margin: 0;
+      }
+
+      [data-theme='dark'] .card-text,
+      [data-theme='dark'] .card-title,
+      [data-theme='dark'] .text-muted,
+      [data-theme='blue'] .card-text,
+      [data-theme='blue'] .card-title,
+      [data-theme='blue'] .text-muted,
+      [data-theme='colorfulDark'] .card-text,
+      [data-theme='colorfulDark'] .card-title,
+      [data-theme='colorfulDark'] .text-muted,
+      [data-theme='highContrastLight'] .card-text,
+      [data-theme='highContrastLight'] .card-title,
+      [data-theme='highContrastLight'] .text-muted,
+      [data-theme='highContrastDark'] .card-text,
+      [data-theme='highContrastDark'] .card-title,
+      [data-theme='highContrastDark'] .text-muted {
+        color: var(--text-color) !important;
+      }
+
+      .bottom-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 10px 20px;
+        border-top: 1px solid #ccc;
+      }
+
+      .alert-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        max-width: 300px;
+        background: var(--card-bg);
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        padding: 12px 16px;
+        display: none;
+        border-left: 4px solid;
+        animation: slideIn 0.3s ease-out;
+      }
+
+      .alert-container.success {
+        border-left-color: #28a745;
+      }
+
+      .alert-container.error {
+        border-left-color: #dc3545;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .settings-section {
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--accent-color);
+      }
+
+      .settings-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .font-size-control {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .font-size-control input[type='range'] {
+        flex: 1;
+      }
+
+      .font-size-control span {
+        min-width: 3em;
+        text-align: right;
+      }
+
+      .card-body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .card-body .d-flex.align-items-center {
+        align-items: flex-start !important;
+      }
+
+      .settings-form-row {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+
+      .settings-form-row label {
+        text-align: right;
+        font-weight: 500;
+      }
+
+      @media (max-width: 768px) {
+        .settings-form-row {
+          grid-template-columns: 1fr;
+          gap: 0.5rem;
+        }
+
+        .settings-form-row label {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body id="mainContainerBody">
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4" id="mainNavbar">
+      <div class="container" id="navbarContainer">
+        <!-- Show total # of links next to "Bookmarks" -->
+        <a class="navbar-brand" href="#" id="navbarBrand">
+          <i class="bx bx-link-alt"></i>
+          Bookmarks (
+          <span id="totalLinksCount"></span>
+          )
+        </a>
+        <div class="d-flex" id="navbarButtons">
+          <button
+            class="btn btn-light me-2"
+            onclick="showAddBookmarkModal()"
+            id="addBookmarkButton"
+          >
+            <i class="bx bx-plus"></i>
+            Add Bookmark
+          </button>
+          <button
+            class="btn btn-light me-2"
+            onclick="openJsonEditorOverlay()"
+            id="editJSONButton"
+          >
+            <i class="bx bx-edit"></i>
+            Edit JSON
+          </button>
+          <button
+            class="btn btn-light"
+            onclick="openSettingsOverlay()"
+            id="settingsButton"
+          >
+            <i class="bx bx-cog"></i>
+            Settings
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="container" id="mainContainer">
+      <div class="row mb-4 align-items-center" id="topControlsRow">
+        <div class="col-md-4" id="searchContainer">
+          <div class="search-container">
+            <input
+              type="text"
+              class="search-input"
+              placeholder="Search links or press Enter for web search..."
+              id="searchField"
+              list="searchSuggestions"
+            />
+            <datalist id="searchSuggestions"></datalist>
+            <button class="search-icon-btn" id="searchButton">
+              <i class="bx bx-search"></i>
+            </button>
+          </div>
+        </div>
+        <div
+          class="col-md-8 text-end d-flex justify-content-end align-items-center gap-2"
+          id="controlsRightSide"
+        >
+          <div class="d-flex align-items-center" id="sortButtonsContainer">
+            <button
+              class="sort-btn"
+              onclick="setSortOption('dateAdded')"
+              title="Sort by Date"
+              id="sortByDateButton"
+            >
+              <i class="bx bx-calendar"></i>
+            </button>
+            <button
+              class="sort-btn"
+              onclick="setSortOption('title')"
+              title="Sort by Title"
+              id="sortByTitleButton"
+            >
+              <i class="bx bx-font"></i>
+            </button>
+            <button
+              class="sort-btn"
+              onclick="setSortOption('category')"
+              title="Sort by Category"
+              id="sortByCategoryButton"
+            >
+              <i class="bx bx-folder"></i>
+            </button>
+            <button
+              class="sort-btn"
+              onclick="setSortOption('userRating')"
+              title="Sort by Rating"
+              id="sortByRatingButton"
+            >
+              <i class="bx bx-star"></i>
+            </button>
+          </div>
+
+          <div class="d-flex align-items-center" id="viewButtonsContainer">
+            <button
+              class="view-btn"
+              onclick="setViewStyle('card')"
+              title="Card View"
+              id="cardViewButton"
+            >
+              <i class="bx bx-grid-alt"></i>
+            </button>
+            <button
+              class="view-btn"
+              onclick="setViewStyle('small-card')"
+              title="Small Card View"
+              id="smallCardViewButton"
+            >
+              <i class="bx bx-grid-small"></i>
+            </button>
+            <button
+              class="view-btn"
+              onclick="setViewStyle('minimal')"
+              title="Minimal View"
+              id="minimalViewButton"
+            >
+              <i class="bx bx-list-ul"></i>
+            </button>
+          </div>
+
+          <div class="d-flex align-items-center">
+            <button
+              class="group-btn"
+              onclick="toggleCategoryGrouping()"
+              title="Group by Category"
+              id="groupByCategoryButton"
+            >
+              <i class="bx bx-group"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-container mb-4" id="categoryFilters"></div>
+      <div id="linksContainer"></div>
+    </div>
+
+    <!-- ADD BOOKMARK MODAL -->
+    <div class="modal fade" id="addBookmarkModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div
+          class="modal-content"
+          style="background: var(--card-bg); color: var(--text-color);"
+        >
+          <div class="modal-header">
+            <h5 class="modal-title">Add New Bookmark</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="addBookmarkForm">
+              <!-- Title with Paste button -->
+              <div class="form-row">
+                <label>Title</label>
+                <div class="input-group">
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="newBookmarkTitle"
+                    required
+                  />
+                  <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    onclick="pasteTitleFromClipboard('newBookmarkTitle')"
+                  >
+                    Paste
+                  </button>
+                </div>
+              </div>
+              <!-- URL with Paste button -->
+              <div class="form-row">
+                <label>URL</label>
+                <div class="input-group">
+                  <input
+                    type="url"
+                    class="form-control"
+                    id="newBookmarkUrl"
+                    required
+                  />
+                  <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    onclick="pasteIntoField('newBookmarkUrl')"
+                  >
+                    Paste
+                  </button>
+                </div>
+              </div>
+
+              <!-- Favicon URL with Paste button -->
+              <div class="form-row">
+                <label>Favicon URL</label>
+                <div class="input-group">
+                  <input
+                    type="url"
+                    class="form-control"
+                    id="newBookmarkFavicon"
+                    placeholder="Leave empty to auto-detect"
+                  />
+                  <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    onclick="pasteIntoField('newBookmarkFavicon')"
+                  >
+                    Paste
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label>Category</label>
+                <input
+                  list="categoryOptions"
+                  type="text"
+                  class="form-control"
+                  id="newBookmarkCategory"
+                  required
+                />
+                <datalist id="categoryOptions"></datalist>
+              </div>
+              <div class="form-row">
+                <label>Description</label>
+                <textarea
+                  class="form-control"
+                  id="newBookmarkDescription"
+                  rows="3"
+                ></textarea>
+              </div>
+              <div class="form-row">
+                <label>Tags (comma-separated)</label>
+                <input type="text" class="form-control" id="newBookmarkTags" />
+              </div>
+              <div class="form-row">
+                <label>Date Added</label>
+                <input type="date" class="form-control" id="newBookmarkDate" />
+              </div>
+              <div class="form-row">
+                <label>Rating (0-5)</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="newBookmarkRating"
+                  min="0"
+                  max="5"
+                  step="0.5"
+                  value="0"
+                />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              onclick="addNewBookmark()"
+            >
+              Add Bookmark
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT BOOKMARK MODAL -->
+    <div class="modal fade" id="editBookmarkModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div
+          class="modal-content"
+          style="background: var(--card-bg); color: var(--text-color);"
+        >
+          <div class="modal-header">
+            <h5 class="modal-title">Edit Bookmark</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="editBookmarkForm">
+              <!-- Title with Paste button -->
+              <div class="form-row">
+                <label>Title</label>
+                <div class="input-group">
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="editBookmarkTitle"
+                    required
+                  />
+                  <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    onclick="pasteTitleFromClipboard('editBookmarkTitle')"
+                  >
+                    Paste
+                  </button>
+                </div>
+              </div>
+              <!-- URL with Paste button -->
+              <div class="form-row">
+                <label>URL</label>
+                <div class="input-group">
+                  <input
+                    type="url"
+                    class="form-control"
+                    id="editBookmarkUrl"
+                    required
+                  />
+                  <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    onclick="pasteIntoField('editBookmarkUrl')"
+                  >
+                    Paste
+                  </button>
+                </div>
+              </div>
+              <!-- Favicon URL with Paste button -->
+              <div class="form-row">
+                <label>Favicon URL</label>
+                <div class="input-group">
+                  <input
+                    type="url"
+                    class="form-control"
+                    id="editBookmarkFavicon"
+                    placeholder="Leave empty to auto-detect"
+                  />
+                  <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    onclick="pasteIntoField('editBookmarkFavicon')"
+                  >
+                    Paste
+                  </button>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>Category</label>
+                <input
+                  list="editCategoryOptions"
+                  type="text"
+                  class="form-control"
+                  id="editBookmarkCategory"
+                  required
+                />
+                <datalist id="editCategoryOptions"></datalist>
+              </div>
+              <div class="form-row">
+                <label>Description</label>
+                <textarea
+                  class="form-control"
+                  id="editBookmarkDescription"
+                  rows="3"
+                ></textarea>
+              </div>
+              <div class="form-row">
+                <label>Tags (comma-separated)</label>
+                <input type="text" class="form-control" id="editBookmarkTags" />
+              </div>
+              <div class="form-row">
+                <label>Date Added</label>
+                <input type="date" class="form-control" id="editBookmarkDate" />
+              </div>
+              <div class="form-row">
+                <label>Rating (0-5)</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="editBookmarkRating"
+                  min="0"
+                  max="5"
+                  step="0.5"
+                />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger"
+              onclick="deleteCurrentBookmark()"
+            >
+              Delete Bookmark
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              onclick="saveBookmarkChanges()"
+            >
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JSON EDIT OVERLAY -->
+    <div class="edit-overlay" id="jsonEditOverlay">
+      <div class="edit-container">
+        <div class="edit-content">
+          <h3 class="mb-3">Edit Data</h3>
+          <!-- Tabs -->
+          <ul class="nav nav-tabs" id="jsonEditorTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button
+                class="nav-link active"
+                id="bookmarksTab"
+                data-bs-toggle="tab"
+                data-bs-target="#bookmarksJsonTab"
+                type="button"
+                role="tab"
+                aria-controls="bookmarksJsonTab"
+                aria-selected="true"
+              >
+                Bookmarks JSON
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button
+                class="nav-link"
+                id="searchesTab"
+                data-bs-toggle="tab"
+                data-bs-target="#searchesJsonTab"
+                type="button"
+                role="tab"
+                aria-controls="searchesJsonTab"
+                aria-selected="false"
+              >
+                Searches JSON
+              </button>
+            </li>
+          </ul>
+          <!-- Tab panes -->
+          <div class="tab-content" id="jsonEditorTabsContent">
+            <div
+              class="tab-pane fade show active"
+              id="bookmarksJsonTab"
+              role="tabpanel"
+              aria-labelledby="bookmarksTab"
+            >
+              <textarea class="json-editor" id="jsonEditorBookmarks"></textarea>
+            </div>
+            <div
+              class="tab-pane fade"
+              id="searchesJsonTab"
+              role="tabpanel"
+              aria-labelledby="searchesTab"
+            >
+              <textarea class="json-editor" id="jsonEditorSearches"></textarea>
+            </div>
+          </div>
+          <!-- Buttons: We'll show/hide these sets according to which tab is active -->
+          <div
+            class="d-flex justify-content-start gap-2 mb-3 flex-wrap"
+            id="bookmarkButtons"
+          >
+            <!-- Bookmarks buttons -->
+            <button
+              class="btn btn-light"
+              onclick="copyJSONToClipboardBookmarks()"
+            >
+              Copy JSON (Bookmarks)
+            </button>
+            <button
+              class="btn btn-light"
+              onclick="pasteJSONFromClipboardBookmarks()"
+            >
+              Paste JSON (Bookmarks)
+            </button>
+            <button class="btn btn-warning" onclick="exportJSONDataBookmarks()">
+              Export Bookmarks JSON
+            </button>
+            <button class="btn btn-info" onclick="importJSONDataBookmarks()">
+              Import Bookmarks JSON
+            </button>
+          </div>
+          <div
+            class="d-flex justify-content-start gap-2 mb-3 flex-wrap"
+            id="searchButtons"
+            style="display: none;"
+          >
+            <!-- Searches buttons -->
+            <button
+              class="btn btn-light"
+              onclick="copyJSONToClipboardSearches()"
+            >
+              Copy JSON (Searches)
+            </button>
+            <button
+              class="btn btn-light"
+              onclick="pasteJSONFromClipboardSearches()"
+            >
+              Paste JSON (Searches)
+            </button>
+            <button class="btn btn-warning" onclick="exportJSONDataSearches()">
+              Export Searches JSON
+            </button>
+            <button class="btn btn-info" onclick="importJSONDataSearches()">
+              Import Searches JSON
+            </button>
+          </div>
+        </div>
+        <!-- Bottom Buttons -->
+        <div class="bottom-buttons">
+          <button class="btn btn-secondary" onclick="closeJsonEditorOverlay()">
+            Cancel
+          </button>
+          <button class="btn btn-primary" onclick="applyJSONChangesBookmarks()">
+            Save Bookmarks
+          </button>
+          <button class="btn btn-primary" onclick="applyJSONChangesSearches()">
+            Save Searches
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERT CONTAINER -->
+    <div class="alert-container" id="alertContainer"></div>
+
+    <!-- SETTINGS OVERLAY -->
+    <div class="settings-overlay" id="settingsOverlay">
+      <div class="settings-container">
+        <div class="settings-content">
+          <h3 class="mb-4">Settings</h3>
+
+          <div class="settings-section">
+            <h5 class="mb-3">Link Opening</h5>
+            <div class="settings-form-row">
+              <label>Open Links In:</label>
+              <div class="radio-group">
+                <label>
+                  <input
+                    type="radio"
+                    name="linkOpenOption"
+                    value="_blank"
+                    id="linkOpenNewTab"
+                  />
+                  New Tab
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="linkOpenOption"
+                    value="_self"
+                    id="linkOpenSameTab"
+                  />
+                  Same Tab
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h5 class="mb-3">Theme</h5>
+            <div class="settings-form-row">
+              <label>Color Theme:</label>
+              <div class="radio-group">
+                <label>
+                  <input
+                    type="radio"
+                    name="themeOption"
+                    value="light"
+                    id="themeLight"
+                  />
+                  Light
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="themeOption"
+                    value="dark"
+                    id="themeDark"
+                  />
+                  Dark
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="themeOption"
+                    value="blue"
+                    id="themeBlue"
+                  />
+                  Blue
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="themeOption"
+                    value="colorfulDark"
+                    id="themeColorfulDark"
+                  />
+                  Colorful Dark
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="themeOption"
+                    value="highContrastLight"
+                    id="themeHighContrastLight"
+                  />
+                  High Contrast Light
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="themeOption"
+                    value="highContrastDark"
+                    id="themeHighContrastDark"
+                  />
+                  High Contrast Dark
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h5 class="mb-3">UI Elements</h5>
+            <div class="settings-form-row">
+              <label>Lock Options:</label>
+              <div>
+                <div class="form-check mb-2">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="lockNavbar"
+                  />
+                  <label class="form-check-label" for="lockNavbar">
+                    Lock Navigation Bar
+                  </label>
+                </div>
+                <div class="form-check mb-2">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="lockControls"
+                  />
+                  <label class="form-check-label" for="lockControls">
+                    Lock Control Bar
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="lockCategories"
+                  />
+                  <label class="form-check-label" for="lockCategories">
+                    Lock Category Filters
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h5 class="mb-3">Font Settings</h5>
+            <div class="settings-form-row">
+              <label>Font Family:</label>
+              <select class="form-select" id="fontFamily">
+                <option value="Nunito">Nunito (Default)</option>
+                <option value="Arial">Arial</option>
+                <option value="Helvetica">Helvetica</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Georgia">Georgia</option>
+                <option value="monospace">Monospace</option>
+                <option value="Courier New">Courier New</option>
+                <option value="Open Sans">Open Sans</option>
+                <option value="Roboto">Roboto</option>
+              </select>
+            </div>
+            <div class="settings-form-row">
+              <label>Font Size:</label>
+              <div class="font-size-control">
+                <input
+                  type="range"
+                  class="form-range"
+                  id="fontSize"
+                  min="12"
+                  max="20"
+                  step="1"
+                />
+                <span id="fontSizeValue">16px</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h5 class="mb-3">Search Engine</h5>
+            <div class="settings-form-row">
+              <label>Default Search URL:</label>
+              <div>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="defaultSearchEngine"
+                />
+                <small class="text-muted">
+                  Example 1: https://duckduckgo.com/?q=%s
+                  <br />
+                  Example 2: https://www.google.com/search?q=%s
+                  <br />
+                  Example 3: https://www.bing.com/search?q=%s
+                  <br />
+                  Example 4: https://www.perplexity.ai/search?q=%s
+                  <br />
+                  Example 5: https://www.wikipedia.org/search?q=%s
+                  <br />
+                  Example 6: https://chatgpt.com/?q=%s&hints=search
+                  <br />
+                  Example 7: https://www.youtube.com/results?search_query=%s
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h5 class="mb-3">Data Management</h5>
+            <div class="settings-form-row">
+              <label>Clear Data:</label>
+              <div>
+                <button class="btn btn-danger" onclick="clearAllData()">
+                  <i class="bx bx-trash"></i>
+                  Delete All Local Data
+                </button>
+                <small class="text-muted d-block mt-2">
+                  This will delete all bookmarks, search history, and settings.
+                  This action cannot be undone.
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-buttons">
+          <button class="btn btn-secondary" onclick="closeSettingsOverlay()">
+            Cancel
+          </button>
+          <button class="btn btn-primary" onclick="saveSettings()">
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      /* ---------------------------------------------
+         Global State Variables
+      --------------------------------------------- */
+      let bookmarksData = JSON.parse(localStorage.getItem('bookmarksData')) || {
+        links: [
+          {
+            title: 'MagicX Bot',
+            url: 'https://app.aimagicx.com/magicxbot',
+            favicon:
+              'https://external-content.duckduckgo.com/ip3/www.aimagicx.com.ico',
+            category: 'AI Tools',
+            dateAdded: '2023-05-15',
+            description: 'AI-powered assistant for various tasks',
+            tags: ['AI', 'automation', 'productivity'],
+            lastVisited: '2023-05-15T10:30:00Z',
+            isBookmarked: true,
+            userRating: 4.5,
+          },
+          {
+            title: 'anime-planet/all',
+            url: 'https://www.anime-planet.com/anime/all',
+            favicon: 'https://www.anime-planet.com/favicon.ico',
+            category: 'media',
+            dateAdded: '2025-01-02',
+            description: '',
+            tags: [],
+            lastVisited: '2025-01-02T14:57:41.300Z',
+            isBookmarked: true,
+            userRating: 0,
+          },
+          {
+            title: 'dropbox/cgshaq',
+            url:
+              'https://www.dropbox.com/scl/fo/s4elylca2eiqakkxt4lic/ACRa33t1pm5btj7aSZMvmPY?rlkey=d5xcxwkrjqvmhy63dadwz8s1x&st=rc0nrese&dl=0',
+            favicon:
+              'https://external-content.duckduckgo.com/ip3/www.dropbox.com.ico',
+            category: 'tools',
+            dateAdded: '2025-01-02',
+            description: '',
+            tags: [],
+            lastVisited: '2025-01-02T14:46:38.178Z',
+            isBookmarked: true,
+            userRating: 0,
+          },
+          {
+            title: 'val/ kanbantodolist',
+            url:
+              'https://arfan-kanbantodolist.web.val.run/',
+            favicon:
+              'https://external-content.duckduckgo.com/ip3/dc.fandom.com.ico',
+            category: 'tools',
+            dateAdded: '2025-01-02',
+            description: '',
+            tags: [],
+            lastVisited: '2025-01-02T14:46:38.178Z',
+            isBookmarked: true,
+            userRating: 0,
+          },
+        ],
+      }
+
+      // Search History
+      let searchHistory = JSON.parse(localStorage.getItem('searchHistory')) || {
+        searches: ['duckduckgo', 'google', 'perplexity', 'wikipedia'],
+      }
+
+      // Multi-category selection
+      let currentCategoryFilters = JSON.parse(
+        localStorage.getItem('currentCategoryFilters'),
+      ) || ['all']
+
+      let currentSortOption =
+        localStorage.getItem('currentSortOption') || 'dateAdded'
+      let currentViewStyle = localStorage.getItem('currentViewStyle') || 'card'
+      let currentSearchTerm = ''
+      let isGroupedByCategory =
+        JSON.parse(localStorage.getItem('isGroupedByCategory')) || false
+
+      let linkOpenTarget = localStorage.getItem('linkTarget') || '_blank'
+      let searchEngineURL =
+        localStorage.getItem('searchEngineURL') ||
+        'https://chatgpt.com/?q=%s&hints=search'
+      let themePreference = localStorage.getItem('themePreference') || 'light'
+
+      // UI Lock Settings
+      let uiLockSettings = JSON.parse(
+        localStorage.getItem('uiLockSettings'),
+      ) || {
+        navbar: false,
+        controls: false,
+        categories: false,
+      }
+
+      // Font Settings
+      let fontSettings = JSON.parse(localStorage.getItem('fontSettings')) || {
+        family: 'Nunito',
+        size: '16',
+      }
+
+      // Keep track of bookmark being edited
+      let currentlyEditingBookmarkUrl = null
+
+      document.documentElement.setAttribute('data-theme', themePreference)
+
+      /* ---------------------------------------------
+         Initialization
+      --------------------------------------------- */
+      document.addEventListener('DOMContentLoaded', () => {
+        initializeApplication()
+        applyUILocksAndFontSettings()
+
+        // Listen for tab changes in JSON Editor to toggle the relevant buttons
+        document
+          .getElementById('jsonEditorTabs')
+          .addEventListener('shown.bs.tab', function (event) {
+            const targetId = event.target.id
+            const bookmarkButtons = document.getElementById('bookmarkButtons')
+            const searchButtons = document.getElementById('searchButtons')
+
+            if (targetId === 'bookmarksTab') {
+              bookmarkButtons.style.display = 'flex'
+              searchButtons.style.display = 'none'
+            } else {
+              bookmarkButtons.style.display = 'none'
+              searchButtons.style.display = 'flex'
+            }
+          })
+
+        // By default, Bookmarks tab is active => show only bookmark buttons
+        document.getElementById('bookmarkButtons').style.display = 'flex'
+        document.getElementById('searchButtons').style.display = 'none'
+      })
+
+      function initializeApplication() {
+        const searchField = document.getElementById('searchField')
+        searchField.addEventListener('keydown', handleSearchFieldKeyDown)
+        searchField.addEventListener('input', handleSearchFieldInput)
+        // If user clicks the search icon, do the same as pressing Enter:
+        document
+          .getElementById('searchButton')
+          .addEventListener('click', handleSearchIconClick)
+
+        searchField.focus()
+
+        // Populate category list
+        populateCategoryDataList()
+
+        displayCategoryFilters()
+        displayBookmarks()
+
+        markActiveSortButton()
+        markActiveViewButton()
+      }
+
+      /* ---------------------------------------------
+         Event Handlers
+      --------------------------------------------- */
+
+      function handleSearchFieldKeyDown(event) {
+        if (event.key === 'Enter') {
+          triggerSearch(event.target.value.trim())
+        }
+      }
+
+      function handleSearchFieldInput(event) {
+        const query = event.target.value.trim()
+        updateSearchSuggestions(query)
+        currentSearchTerm = query
+        displayBookmarks()
+      }
+
+      // Same logic as pressing Enter
+      function handleSearchIconClick() {
+        const query = document.getElementById('searchField').value.trim()
+        triggerSearch(query)
+      }
+
+      // Function that handles searching or opening web search
+      function triggerSearch(query) {
+        if (query) {
+          recordWebSearch(query)
+          const searchUrl = searchEngineURL.replace(
+            '%s',
+            encodeURIComponent(query),
+          )
+          window.open(searchUrl, linkOpenTarget)
+        }
+      }
+
+      function updateSearchSuggestions(query) {
+        const suggestionsDatalist = document.getElementById('searchSuggestions')
+        suggestionsDatalist.innerHTML = ''
+        if (!query) return
+
+        const historyMatches = searchHistory.searches.filter((s) =>
+          s.toLowerCase().includes(query.toLowerCase()),
+        )
+
+        historyMatches.forEach((match) => {
+          const option = document.createElement('option')
+          option.value = match
+          suggestionsDatalist.appendChild(option)
+        })
+      }
+
+      function recordWebSearch(query) {
+        if (!searchHistory.searches.includes(query)) {
+          searchHistory.searches.unshift(query)
+        }
+        localStorage.setItem('searchHistory', JSON.stringify(searchHistory))
+      }
+
+      /* ---------------------------------------------
+         Bookmark Rendering
+      --------------------------------------------- */
+
+      function displayBookmarks() {
+        const container = document.getElementById('linksContainer')
+        container.innerHTML = ''
+
+        // Update total # of links in Navbar
+        document.getElementById('totalLinksCount').textContent =
+          bookmarksData.links.length
+
+        let filteredLinks = filterBookmarksBySearch(
+          bookmarksData.links,
+          currentSearchTerm,
+        )
+        filteredLinks = filterBookmarksByCategories(filteredLinks)
+        filteredLinks = sortBookmarks(filteredLinks, currentSortOption)
+
+        if (isGroupedByCategory) {
+          displayGroupedBookmarks(filteredLinks, container)
+        } else {
+          displayUngroupedBookmarks(filteredLinks, container)
+        }
+      }
+
+      function filterBookmarksByCategories(links) {
+        if (currentCategoryFilters.includes('all')) {
+          return links
+        }
+        return links.filter((link) =>
+          currentCategoryFilters.includes(link.category),
+        )
+      }
+
+      function filterBookmarksBySearch(links, searchTerm) {
+        if (!searchTerm) return links
+        const lowerSearch = searchTerm.toLowerCase()
+        return links.filter(
+          (link) =>
+            link.title.toLowerCase().includes(lowerSearch) ||
+            (link.description &&
+              link.description.toLowerCase().includes(lowerSearch)) ||
+            link.tags.some((tag) => tag.toLowerCase().includes(lowerSearch)),
+        )
+      }
+
+      function sortBookmarks(links, sortOption) {
+        return links.sort((a, b) => {
+          switch (sortOption) {
+            case 'title':
+              return a.title.localeCompare(b.title)
+            case 'category':
+              return a.category.localeCompare(b.category)
+            case 'userRating':
+              return b.userRating - a.userRating
+            default:
+              // dateAdded
+              return new Date(b.dateAdded) - new Date(a.dateAdded)
+          }
+        })
+      }
+
+      function displayGroupedBookmarks(links, container) {
+        const grouped = {}
+        links.forEach((link) => {
+          if (!grouped[link.category]) {
+            grouped[link.category] = []
+          }
+          grouped[link.category].push(link)
+        })
+
+        const categories = Object.keys(grouped).sort()
+
+        categories.forEach((cat) => {
+          const categoryGroup = document.createElement('div')
+          categoryGroup.className = 'category-group'
+
+          const header = document.createElement('h3')
+          header.className = 'category-group-header'
+          header.textContent = `${cat} (${grouped[cat].length})`
+          categoryGroup.appendChild(header)
+
+          const content = document.createElement('div')
+          if (currentViewStyle === 'card') {
+            content.className = 'row'
+          } else {
+            content.className = 'multi-column-container'
+            content.style.gridTemplateColumns =
+              currentViewStyle === 'minimal'
+                ? 'repeat(auto-fill, minmax(160px, 1fr))'
+                : 'repeat(auto-fill, minmax(300px, 1fr))'
+          }
+
+          addBookmarkElementsToContainer(grouped[cat], content)
+          categoryGroup.appendChild(content)
+          container.appendChild(categoryGroup)
+        })
+      }
+
+      function displayUngroupedBookmarks(links, container) {
+        if (currentViewStyle === 'card') {
+          const row = document.createElement('div')
+          row.className = 'row'
+          addBookmarkElementsToContainer(links, row)
+          container.appendChild(row)
+        } else {
+          const multiColumn = document.createElement('div')
+          multiColumn.className = 'multi-column-container'
+          multiColumn.style.gridTemplateColumns =
+            currentViewStyle === 'minimal'
+              ? 'repeat(auto-fill, minmax(160px, 1fr))'
+              : 'repeat(auto-fill, minmax(300px, 1fr))'
+          addBookmarkElementsToContainer(links, multiColumn)
+          container.appendChild(multiColumn)
+        }
+      }
+
+      function addBookmarkElementsToContainer(links, container) {
+        links.forEach((link) => {
+          let bookmarkElement
+          if (currentViewStyle === 'card') {
+            bookmarkElement = createCardViewElement(link)
+          } else if (currentViewStyle === 'small-card') {
+            bookmarkElement = createSmallCardViewElement(link)
+          } else {
+            bookmarkElement = createMinimalViewElement(link)
+          }
+          container.appendChild(bookmarkElement)
+        })
+      }
+
+      // Card View
+      function createCardViewElement(link) {
+        const col = document.createElement('div')
+        col.className = 'col-md-6 col-lg-4 mb-4'
+
+        const card = document.createElement('div')
+        card.className = 'card h-100'
+
+        // Left-click => open link
+        card.addEventListener('click', () => {
+          window.open(link.url, linkOpenTarget)
+        })
+        // Middle-click => always open in new tab
+        card.addEventListener('auxclick', (e) => {
+          if (e.button === 1) {
+            e.preventDefault()
+            window.open(link.url, '_blank')
+          }
+        })
+        // Right-click => open edit
+        card.addEventListener('contextmenu', (e) => {
+          e.preventDefault()
+          openEditBookmarkModal(link.url)
+        })
+
+        card.innerHTML = `
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <img src="${
+                link.favicon
+              }" alt="" style="width: 16px; height: 16px; margin-right: 8px;">
+              <h5 class="card-title mb-0">${link.title}</h5>
+              <div class="ms-auto d-flex align-items-center">
+                <!-- Extra edit icon (left-click) -->
+                <i class='bx bx-edit me-2' style="cursor: pointer" onclick="handleEditIconClick(event, '${
+                  link.url
+                }')"></i>
+                <i class='bx ${
+                  link.isBookmarked ? 'bxs-bookmark' : 'bx-bookmark'
+                } bookmark-icon ${
+          link.isBookmarked ? 'active' : ''
+        }' onclick="handleBookmarkIconClick(event, '${link.url}')"></i>
+              </div>
+            </div>
+            <p class="card-text">${link.description}</p>
+            <div class="mb-2">
+              ${link.tags
+                .map((tag) => `<span class="tag">${tag}</span>`)
+                .join('')}
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <small class="text-muted">${link.category}</small>
+            </div>
+          </div>
+        `
+        col.appendChild(card)
+        return col
+      }
+
+      // Small Card View
+      function createSmallCardViewElement(link) {
+        const div = document.createElement('div')
+        div.className = 'small-card'
+
+        div.addEventListener('click', () => {
+          window.open(link.url, linkOpenTarget)
+        })
+        div.addEventListener('auxclick', (e) => {
+          if (e.button === 1) {
+            e.preventDefault()
+            window.open(link.url, '_blank')
+          }
+        })
+        div.addEventListener('contextmenu', (e) => {
+          e.preventDefault()
+          openEditBookmarkModal(link.url)
+        })
+
+        div.innerHTML = `
+          <img src="${link.favicon}" alt="">
+          <div class="title-section">
+            <h6>${link.title}</h6>
+            <p>${link.category}</p>
+          </div>
+          <div class="ms-auto d-flex align-items-center">
+            <i class='bx bx-edit me-2' style="cursor: pointer" onclick="handleEditIconClick(event, '${
+              link.url
+            }')"></i>
+            <i class='bx ${
+              link.isBookmarked ? 'bxs-bookmark' : 'bx-bookmark'
+            } bookmark-icon ${link.isBookmarked ? 'active' : ''}'
+                style="cursor:pointer" onclick="handleBookmarkIconClick(event, '${
+                  link.url
+                }')"></i>
+          </div>
+        `
+        return div
+      }
+
+      // Minimal View
+      function createMinimalViewElement(link) {
+        const list = document.createElement('ul')
+        list.className = 'minimal-list'
+        const li = document.createElement('li')
+
+        li.addEventListener('click', () => {
+          window.open(link.url, linkOpenTarget)
+        })
+        li.addEventListener('auxclick', (e) => {
+          if (e.button === 1) {
+            e.preventDefault()
+            window.open(link.url, '_blank')
+          }
+        })
+        li.addEventListener('contextmenu', (e) => {
+          e.preventDefault()
+          openEditBookmarkModal(link.url)
+        })
+
+        li.innerHTML = `
+          <img src="${link.favicon}" alt="">
+          <span>${link.title}</span>
+        `
+        list.appendChild(li)
+        return list
+      }
+
+      /* ---------------------------------------------
+         Category Filters (Multi-select)
+      --------------------------------------------- */
+      function displayCategoryFilters() {
+        const categoryFiltersContainer = document.getElementById(
+          'categoryFilters',
+        )
+        const categories = [
+          'all',
+          ...new Set(bookmarksData.links.map((link) => link.category).sort()),
+        ]
+
+        categoryFiltersContainer.innerHTML = categories
+          .map((cat) => {
+            const isActive = currentCategoryFilters.includes(cat)
+              ? 'active'
+              : ''
+            return `<button class="filter-btn ${isActive}" onclick="toggleCategoryFilter('${cat}')">${cat}</button>`
+          })
+          .join('')
+      }
+
+      function toggleCategoryFilter(category) {
+        if (category === 'all') {
+          currentCategoryFilters = ['all']
+        } else {
+          // Remove 'all' if it's currently selected
+          const idxAll = currentCategoryFilters.indexOf('all')
+          if (idxAll !== -1) {
+            currentCategoryFilters.splice(idxAll, 1)
+          }
+          const idxCat = currentCategoryFilters.indexOf(category)
+          if (idxCat !== -1) {
+            currentCategoryFilters.splice(idxCat, 1)
+            // If user removed all categories, revert to 'all'
+            if (currentCategoryFilters.length === 0) {
+              currentCategoryFilters = ['all']
+            }
+          } else {
+            currentCategoryFilters.push(category)
+          }
+        }
+
+        localStorage.setItem(
+          'currentCategoryFilters',
+          JSON.stringify(currentCategoryFilters),
+        )
+        displayCategoryFilters()
+        displayBookmarks()
+      }
+
+      /* ---------------------------------------------
+         Sorting and View
+      --------------------------------------------- */
+      function setSortOption(option) {
+        currentSortOption = option
+        localStorage.setItem('currentSortOption', currentSortOption)
+        displayBookmarks()
+        markActiveSortButton()
+      }
+
+      function setViewStyle(style) {
+        currentViewStyle = style
+        localStorage.setItem('currentViewStyle', currentViewStyle)
+        displayBookmarks()
+        markActiveViewButton()
+      }
+
+      function toggleCategoryGrouping() {
+        isGroupedByCategory = !isGroupedByCategory
+        localStorage.setItem('isGroupedByCategory', isGroupedByCategory)
+        const groupBtn = document.getElementById('groupByCategoryButton')
+        groupBtn.classList.toggle('active', isGroupedByCategory)
+        displayBookmarks()
+      }
+
+      function markActiveSortButton() {
+        const sortButtons = document.querySelectorAll(
+          '#sortButtonsContainer .sort-btn',
+        )
+        sortButtons.forEach((btn) => btn.classList.remove('active'))
+
+        let iconClass
+        switch (currentSortOption) {
+          case 'title':
+            iconClass = 'bx-font'
+            break
+          case 'category':
+            iconClass = 'bx-folder'
+            break
+          case 'userRating':
+            iconClass = 'bx-star'
+            break
+          default:
+            iconClass = 'bx-calendar'
+        }
+
+        const activeButton = document.querySelector(
+          `#sortButtonsContainer .sort-btn i.${iconClass}`,
+        )
+        if (activeButton && activeButton.parentElement) {
+          activeButton.parentElement.classList.add('active')
+        }
+      }
+
+      function markActiveViewButton() {
+        const viewButtons = document.querySelectorAll(
+          '#viewButtonsContainer .view-btn',
+        )
+        viewButtons.forEach((btn) => btn.classList.remove('active'))
+
+        let iconClass
+        switch (currentViewStyle) {
+          case 'small-card':
+            iconClass = 'bx-grid-small'
+            break
+          case 'minimal':
+            iconClass = 'bx-list-ul'
+            break
+          default:
+            iconClass = 'bx-grid-alt'
+        }
+
+        const activeButton = document.querySelector(
+          `#viewButtonsContainer .view-btn i.${iconClass}`,
+        )
+        if (activeButton && activeButton.parentElement) {
+          activeButton.parentElement.classList.add('active')
+        }
+      }
+
+      /* ---------------------------------------------
+         Bookmark Actions (Edit, Bookmark toggle)
+      --------------------------------------------- */
+      function handleEditIconClick(event, url) {
+        event.stopPropagation()
+        openEditBookmarkModal(url)
+      }
+
+      function handleBookmarkIconClick(event, url) {
+        event.stopPropagation()
+        toggleBookmark(url)
+      }
+
+      function toggleBookmark(url) {
+        const link = bookmarksData.links.find((l) => l.url === url)
+        if (link) {
+          link.isBookmarked = !link.isBookmarked
+          saveBookmarksData()
+          displayBookmarks()
+        }
+      }
+
+      /* ---------------------------------------------
+         Add Bookmark Modal
+      --------------------------------------------- */
+      function showAddBookmarkModal() {
+        document.getElementById('addBookmarkForm').reset()
+        const today = new Date().toISOString().split('T')[0]
+        document.getElementById('newBookmarkDate').value = today
+
+        const addBookmarkModal = new bootstrap.Modal(
+          document.getElementById('addBookmarkModal'),
+        )
+        addBookmarkModal.show()
+      }
+
+      function addNewBookmark() {
+        let title = document.getElementById('newBookmarkTitle').value
+        const url = document.getElementById('newBookmarkUrl').value
+        const category = document.getElementById('newBookmarkCategory').value
+        const description = document.getElementById('newBookmarkDescription')
+          .value
+        const tagsInput = document.getElementById('newBookmarkTags').value
+        const tags = tagsInput
+          ? tagsInput
+              .split(',')
+              .map((t) => t.trim())
+              .filter(Boolean)
+          : []
+        const faviconInput = document.getElementById('newBookmarkFavicon').value
+        const favicon = faviconInput || `${new URL(url).origin}/favicon.ico`
+        const dateAdded =
+          document.getElementById('newBookmarkDate').value ||
+          new Date().toISOString().split('T')[0]
+        const userRating =
+          parseFloat(document.getElementById('newBookmarkRating').value) || 0
+
+        // If user leaves the title blank, remove "https://www." + ".com"
+        if (!title.trim()) {
+          title = url
+            .replace(/^https?:\/\/(www\.)?/i, '')
+            .replace(/\.com$/i, '')
+            .trim()
+        }
+
+        const newBookmark = {
+          title,
+          url,
+          favicon,
+          category,
+          dateAdded,
+          description,
+          tags,
+          lastVisited: new Date().toISOString(),
+          isBookmarked: true,
+          userRating,
+        }
+
+        bookmarksData.links.unshift(newBookmark)
+        saveBookmarksData()
+
+        populateCategoryDataList()
+        displayCategoryFilters()
+        displayBookmarks()
+
+        const addBookmarkModal = bootstrap.Modal.getInstance(
+          document.getElementById('addBookmarkModal'),
+        )
+        addBookmarkModal.hide()
+      }
+
+      /* ---------------------------------------------
+         Edit Bookmark Modal
+      --------------------------------------------- */
+      function openEditBookmarkModal(url) {
+        currentlyEditingBookmarkUrl = url
+        const bookmark = bookmarksData.links.find((link) => link.url === url)
+        if (!bookmark) return
+
+        document.getElementById('editBookmarkTitle').value = bookmark.title
+        document.getElementById('editBookmarkUrl').value = bookmark.url
+        document.getElementById('editBookmarkFavicon').value = bookmark.favicon
+        document.getElementById('editBookmarkCategory').value =
+          bookmark.category
+        document.getElementById('editBookmarkDescription').value =
+          bookmark.description
+        document.getElementById('editBookmarkTags').value = bookmark.tags.join(
+          ', ',
+        )
+        document.getElementById('editBookmarkDate').value = bookmark.dateAdded
+        document.getElementById('editBookmarkRating').value =
+          bookmark.userRating
+
+        const editBookmarkModal = new bootstrap.Modal(
+          document.getElementById('editBookmarkModal'),
+        )
+        editBookmarkModal.show()
+      }
+
+      function saveBookmarkChanges() {
+        const bookmark = bookmarksData.links.find(
+          (link) => link.url === currentlyEditingBookmarkUrl,
+        )
+        if (!bookmark) return
+
+        let updatedTitle = document.getElementById('editBookmarkTitle').value
+        const updatedUrl = document.getElementById('editBookmarkUrl').value
+        const updatedFavicon = document.getElementById('editBookmarkFavicon')
+          .value
+        const updatedCategory = document.getElementById('editBookmarkCategory')
+          .value
+        const updatedDescription = document.getElementById(
+          'editBookmarkDescription',
+        ).value
+
+        const tagsInput = document.getElementById('editBookmarkTags').value
+        const updatedTags = tagsInput
+          ? tagsInput
+              .split(',')
+              .map((t) => t.trim())
+              .filter(Boolean)
+          : []
+
+        const updatedDate =
+          document.getElementById('editBookmarkDate').value || ''
+        const updatedRating =
+          parseFloat(document.getElementById('editBookmarkRating').value) || 0
+
+        // If user leaves the title blank, remove "https://www." + ".com"
+        if (!updatedTitle.trim()) {
+          updatedTitle = updatedUrl
+            .replace(/^https?:\/\/(www\.)?/i, '')
+            .replace(/\.com$/i, '')
+            .trim()
+        }
+
+        bookmark.title = updatedTitle
+        bookmark.url = updatedUrl
+        bookmark.favicon = updatedFavicon
+          ? updatedFavicon
+          : `${new URL(updatedUrl).origin}/favicon.ico`
+        bookmark.category = updatedCategory
+        bookmark.description = updatedDescription
+        bookmark.tags = updatedTags
+        bookmark.dateAdded = updatedDate
+        bookmark.userRating = updatedRating
+
+        saveBookmarksData()
+
+        populateCategoryDataList()
+        displayCategoryFilters()
+        displayBookmarks()
+
+        const editBookmarkModal = bootstrap.Modal.getInstance(
+          document.getElementById('editBookmarkModal'),
+        )
+        editBookmarkModal.hide()
+      }
+
+      function deleteCurrentBookmark() {
+        if (!currentlyEditingBookmarkUrl) return
+        bookmarksData.links = bookmarksData.links.filter(
+          (link) => link.url !== currentlyEditingBookmarkUrl,
+        )
+        saveBookmarksData()
+        displayCategoryFilters()
+        displayBookmarks()
+
+        const editBookmarkModal = bootstrap.Modal.getInstance(
+          document.getElementById('editBookmarkModal'),
+        )
+        editBookmarkModal.hide()
+      }
+
+      /* ---------------------------------------------
+         JSON Editor Overlay - Bookmarks & Searches
+      --------------------------------------------- */
+      function openJsonEditorOverlay() {
+        const overlay = document.getElementById('jsonEditOverlay')
+        const bookmarksEditor = document.getElementById('jsonEditorBookmarks')
+        const searchesEditor = document.getElementById('jsonEditorSearches')
+
+        // Sort links by date before displaying
+        const sortedData = {
+          ...bookmarksData,
+          links: [...bookmarksData.links].sort(
+            (a, b) => new Date(b.dateAdded) - new Date(a.dateAdded),
+          ),
+        }
+
+        bookmarksEditor.value = JSON.stringify(sortedData, null, 2)
+        searchesEditor.value = JSON.stringify(searchHistory, null, 2)
+
+        overlay.style.display = 'flex'
+        // Optional: click outside to close
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            closeJsonEditorOverlay()
+          }
+        })
+      }
+
+      function closeJsonEditorOverlay() {
+        document.getElementById('jsonEditOverlay').style.display = 'none'
+      }
+
+      function applyJSONChangesBookmarks() {
+        try {
+          const editor = document.getElementById('jsonEditorBookmarks')
+          const newData = JSON.parse(editor.value)
+          newData.links.sort(
+            (a, b) => new Date(b.dateAdded) - new Date(a.dateAdded),
+          )
+
+          bookmarksData = newData
+          saveBookmarksData()
+          displayCategoryFilters()
+          displayBookmarks()
+          showAlert('Bookmarks saved successfully')
+        } catch (error) {
+          showAlert('Invalid JSON format for bookmarks.', 'error')
+        }
+      }
+
+      function applyJSONChangesSearches() {
+        try {
+          const editor = document.getElementById('jsonEditorSearches')
+          const newSearchData = JSON.parse(editor.value)
+
+          searchHistory = newSearchData
+          localStorage.setItem('searchHistory', JSON.stringify(searchHistory))
+
+          showAlert('Searches saved successfully')
+        } catch (error) {
+          showAlert('Invalid JSON format for searches.', 'error')
+        }
+      }
+
+      // Copy/Paste/Import/Export for Bookmarks
+      function copyJSONToClipboardBookmarks() {
+        const editor = document.getElementById('jsonEditorBookmarks')
+        editor.select()
+        editor.setSelectionRange(0, 99999)
+        document.execCommand('copy')
+        showAlert('Bookmarks JSON copied to clipboard')
+      }
+
+      function pasteJSONFromClipboardBookmarks() {
+        navigator.clipboard
+          .readText()
+          .then((text) => {
+            const editor = document.getElementById('jsonEditorBookmarks')
+            editor.value = text
+            showAlert('Bookmarks JSON pasted')
+          })
+          .catch(() => {
+            showAlert('Failed to paste from clipboard', 'error')
+          })
+      }
+
+      function importJSONDataBookmarks() {
+        const input = document.createElement('input')
+        input.type = 'file'
+        input.accept = '.json'
+        input.onchange = (e) => {
+          const file = e.target.files[0]
+          if (file) {
+            const reader = new FileReader()
+            reader.onload = (event) => {
+              const editor = document.getElementById('jsonEditorBookmarks')
+              editor.value = event.target.result
+              showAlert('Imported Bookmarks JSON')
+            }
+            reader.readAsText(file)
+          }
+        }
+        input.click()
+      }
+
+      function exportJSONDataBookmarks() {
+        try {
+          const date = new Date()
+          const year = date.getFullYear().toString().slice(-2)
+          const month = date.getMonth() + 1
+          const day = date.getDate()
+          const dateString = `-${year}.${month}.${day}`
+          const totalLinks = bookmarksData.links.length
+          const fileName = `neo_bookmarks_${totalLinks}${dateString}.json`
+
+          const dataStr =
+            'data:text/json;charset=utf-8,' +
+            encodeURIComponent(JSON.stringify(bookmarksData, null, 2))
+          const dlAnchor = document.createElement('a')
+          dlAnchor.setAttribute('href', dataStr)
+          dlAnchor.setAttribute('download', fileName)
+          dlAnchor.click()
+          showAlert('Bookmarks JSON exported')
+        } catch {
+          showAlert('Failed to export Bookmarks JSON', 'error')
+        }
+      }
+
+      // Copy/Paste/Import/Export for Searches
+      function copyJSONToClipboardSearches() {
+        const editor = document.getElementById('jsonEditorSearches')
+        editor.select()
+        editor.setSelectionRange(0, 99999)
+        document.execCommand('copy')
+        showAlert('Searches JSON copied to clipboard')
+      }
+
+      function pasteJSONFromClipboardSearches() {
+        navigator.clipboard
+          .readText()
+          .then((text) => {
+            const editor = document.getElementById('jsonEditorSearches')
+            editor.value = text
+            showAlert('Searches JSON pasted')
+          })
+          .catch(() => {
+            showAlert('Failed to paste from clipboard', 'error')
+          })
+      }
+
+      function importJSONDataSearches() {
+        const input = document.createElement('input')
+        input.type = 'file'
+        input.accept = '.json'
+        input.onchange = (e) => {
+          const file = e.target.files[0]
+          if (file) {
+            const reader = new FileReader()
+            reader.onload = (event) => {
+              const editor = document.getElementById('jsonEditorSearches')
+              editor.value = event.target.result
+              showAlert('Imported Searches JSON')
+            }
+            reader.readAsText(file)
+          }
+        }
+        input.click()
+      }
+
+      function exportJSONDataSearches() {
+        try {
+          const date = new Date()
+          const year = date.getFullYear().toString().slice(-2)
+          const month = date.getMonth() + 1
+          const day = date.getDate()
+          const dateString = `-${year}.${month}.${day}`
+          const fileName = `neo_searches${dateString}.json`
+
+          const dataStr =
+            'data:text/json;charset=utf-8,' +
+            encodeURIComponent(JSON.stringify(searchHistory, null, 2))
+          const dlAnchor = document.createElement('a')
+          dlAnchor.setAttribute('href', dataStr)
+          dlAnchor.setAttribute('download', fileName)
+          dlAnchor.click()
+          showAlert('Searches JSON exported')
+        } catch {
+          showAlert('Failed to export Searches JSON', 'error')
+        }
+      }
+
+      /* ---------------------------------------------
+         Settings Overlay
+      --------------------------------------------- */
+
+      function openSettingsOverlay() {
+        const overlay = document.getElementById('settingsOverlay')
+
+        document.querySelector(
+          `input[name="linkOpenOption"][value="${linkOpenTarget}"]`,
+        ).checked = true
+        document.querySelector(
+          `input[name="themeOption"][value="${themePreference}"]`,
+        ).checked = true
+        document.getElementById('defaultSearchEngine').value = searchEngineURL
+
+        document.getElementById('lockNavbar').checked = uiLockSettings.navbar
+        document.getElementById('lockControls').checked =
+          uiLockSettings.controls
+        document.getElementById('lockCategories').checked =
+          uiLockSettings.categories
+
+        document.getElementById('fontFamily').value = fontSettings.family
+        document.getElementById('fontSize').value = fontSettings.size
+        document.getElementById(
+          'fontSizeValue',
+        ).textContent = `${fontSettings.size}px`
+
+        overlay.style.display = 'flex'
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            closeSettingsOverlay()
+          }
+        })
+      }
+
+      function closeSettingsOverlay() {
+        document.getElementById('settingsOverlay').style.display = 'none'
+      }
+
+      function saveSettings() {
+        const chosenLinkOption = document.querySelector(
+          'input[name="linkOpenOption"]:checked',
+        ).value
+        const chosenTheme = document.querySelector(
+          'input[name="themeOption"]:checked',
+        ).value
+
+        linkOpenTarget = chosenLinkOption
+        themePreference = chosenTheme
+        searchEngineURL =
+          document.getElementById('defaultSearchEngine').value ||
+          'https://duckduckgo.com/?q=%s'
+
+        uiLockSettings = {
+          navbar: document.getElementById('lockNavbar').checked,
+          controls: document.getElementById('lockControls').checked,
+          categories: document.getElementById('lockCategories').checked,
+        }
+
+        fontSettings = {
+          family: document.getElementById('fontFamily').value,
+          size: document.getElementById('fontSize').value,
+        }
+
+        applyUILocksAndFontSettings()
+
+        localStorage.setItem('linkTarget', linkOpenTarget)
+        localStorage.setItem('themePreference', themePreference)
+        localStorage.setItem('searchEngineURL', searchEngineURL)
+        localStorage.setItem('uiLockSettings', JSON.stringify(uiLockSettings))
+        localStorage.setItem('fontSettings', JSON.stringify(fontSettings))
+
+        document.documentElement.setAttribute('data-theme', themePreference)
+
+        closeSettingsOverlay()
+        displayBookmarks()
+      }
+
+      function applyUILocksAndFontSettings() {
+        // Font
+        document.body.style.fontFamily = fontSettings.family
+        document.body.style.fontSize = `${fontSettings.size}px`
+
+        // UI Lock
+        const navbar = document.getElementById('mainNavbar')
+        const controls = document.getElementById('topControlsRow')
+        const categories = document.getElementById('categoryFilters')
+
+        navbar.classList.toggle('sticky', uiLockSettings.navbar)
+        controls.classList.toggle('sticky', uiLockSettings.controls)
+        categories.classList.toggle('sticky', uiLockSettings.categories)
+
+        // If controls are sticky, offset below a sticky navbar
+        if (uiLockSettings.controls) {
+          controls.style.top = uiLockSettings.navbar ? '76px' : '0'
+        } else {
+          controls.style.top = ''
+        }
+
+        // If categories are sticky, offset below navbar & controls
+        if (uiLockSettings.categories) {
+          let top = 0
+          if (uiLockSettings.navbar) top += 76
+          if (uiLockSettings.controls) top += 60
+          categories.style.top = top ? `${top}px` : '0'
+        } else {
+          categories.style.top = ''
+        }
+      }
+
+      function clearAllData() {
+        if (
+          confirm(
+            'Are you sure you want to delete all local data? This action cannot be undone.',
+          )
+        ) {
+          localStorage.removeItem('bookmarksData')
+          localStorage.removeItem('searchHistory')
+          localStorage.removeItem('currentSortOption')
+          localStorage.removeItem('currentViewStyle')
+          localStorage.removeItem('isGroupedByCategory')
+          localStorage.removeItem('linkTarget')
+          localStorage.removeItem('searchEngineURL')
+          localStorage.removeItem('themePreference')
+          localStorage.removeItem('uiLockSettings')
+          localStorage.removeItem('fontSettings')
+          localStorage.removeItem('currentCategoryFilters')
+
+          bookmarksData = { links: [] }
+          searchHistory = { searches: [] }
+          currentSortOption = 'dateAdded'
+          currentViewStyle = 'card'
+          isGroupedByCategory = false
+          linkOpenTarget = '_blank'
+          searchEngineURL = 'https://duckduckgo.com/?q=%s'
+          themePreference = 'light'
+          uiLockSettings = {
+            navbar: false,
+            controls: false,
+            categories: false,
+          }
+          fontSettings = {
+            family: 'Nunito',
+            size: '16',
+          }
+          currentCategoryFilters = ['all']
+
+          document.documentElement.setAttribute('data-theme', 'light')
+          applyUILocksAndFontSettings()
+
+          displayCategoryFilters()
+          displayBookmarks()
+
+          closeSettingsOverlay()
+          showAlert('All data has been cleared successfully')
+        }
+      }
+
+      /* ---------------------------------------------
+         Data Persistence
+      --------------------------------------------- */
+      function saveBookmarksData() {
+        localStorage.setItem('bookmarksData', JSON.stringify(bookmarksData))
+      }
+
+      function showAlert(message, type = 'success') {
+        const alertContainer = document.getElementById('alertContainer')
+        alertContainer.textContent = message
+        alertContainer.className = `alert-container ${type}`
+        alertContainer.style.display = 'block'
+
+        setTimeout(() => {
+          alertContainer.style.display = 'none'
+        }, 3000)
+      }
+
+      function populateCategoryDataList() {
+        const dataLists = ['categoryOptions', 'editCategoryOptions']
+        const categories = [
+          ...new Set(bookmarksData.links.map((link) => link.category)),
+        ].sort()
+
+        dataLists.forEach((listId) => {
+          const dataList = document.getElementById(listId)
+          if (!dataList) return
+          dataList.innerHTML = ''
+          categories.forEach((cat) => {
+            const option = document.createElement('option')
+            option.value = cat
+            dataList.appendChild(option)
+          })
+        })
+      }
+
+      /* Update fontSize label as user moves the slider */
+      document.addEventListener('DOMContentLoaded', () => {
+        const fontSizeInput = document.getElementById('fontSize')
+        const fontSizeValue = document.getElementById('fontSizeValue')
+        if (fontSizeInput && fontSizeValue) {
+          fontSizeInput.addEventListener('input', (e) => {
+            fontSizeValue.textContent = `${e.target.value}px`
+          })
+        }
+      })
+
+      /* Paste Helpers */
+      function pasteIntoField(fieldId) {
+        navigator.clipboard
+          .readText()
+          .then((text) => {
+            const input = document.getElementById(fieldId)
+            if (input) {
+              input.value = text.trim()
+            }
+          })
+          .catch((err) => {
+            console.error('Failed to paste from clipboard:', err)
+            showAlert('Failed to paste from clipboard', 'error')
+          })
+      }
+
+      function pasteTitleFromClipboard(fieldId) {
+        navigator.clipboard
+          .readText()
+          .then((text) => {
+            const input = document.getElementById(fieldId)
+            if (input) {
+              const sanitizedText = text
+                .replace(/^https?:\/\/(www\.)?/i, '')
+                .replace(/\.com$/i, '')
+              input.value = sanitizedText.trim()
+            }
+          })
+          .catch((err) => {
+            console.error('Failed to paste from clipboard:', err)
+            showAlert('Failed to paste from clipboard', 'error')
+          })
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vanilla App Store Info Fetcher</title>
+  <!-- Toast notifications CSS (CDN) -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.css"
+  />
+  <style>
+  /* ------------------------ DARK MODE STYLES ------------------------ */
+  :root {
+    --bg-color: #121212;
+    --container-bg: #1e1e1e;
+    --text-color: #ffffff;
+    --primary-color: #3399ff;
+    --danger-color: #ff4444;
+    --border-color: #666666;
+    --link-color: #3399ff;
+
+    --border-radius: 4px;
+    --padding: 0.5rem;
+    --margin: 1rem auto;
+    --max-width: 600px;
+    --font-family: system-ui, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-family);
+  }
+
+  .container {
+    max-width: var(--max-width);
+    margin: var(--margin);
+    background-color: var(--container-bg);
+    padding: var(--padding);
+    border-radius: var(--border-radius);
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.5rem;
+    margin: 0 0 1rem;
+  }
+
+  .input-container {
+    display: flex;
+    margin-bottom: 1rem;
+    gap: 0.25rem;
+  }
+
+  .url-input {
+    flex: 1;
+    padding: var(--padding);
+    font-size: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background-color: #2a2a2a;
+    color: #fff;
+  }
+
+  .url-input::placeholder {
+    color: #888;
+  }
+
+  .fetch-button {
+    padding: var(--padding) 1rem;
+    font-size: 1rem;
+    color: #fff;
+    background-color: var(--primary-color);
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+  }
+  .fetch-button:disabled {
+    background-color: #555;
+  }
+
+  .error {
+    color: var(--danger-color);
+    margin-bottom: 1rem;
+  }
+
+  .app-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .app-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: #2a2a2a;
+    padding: var(--padding);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+  }
+
+  /* Remove border/padding from icon, make clickable */
+  .app-icon {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border: none;
+    padding: 0;
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .app-details {
+    flex: 1;
+    cursor: pointer; /* so user sees it can be clicked (to copy name+category) */
+  }
+  .app-details h2 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1rem;
+    color: #fff;
+  }
+  .app-details p {
+    margin: 0;
+    color: #bbb;
+    font-size: 0.875rem;
+  }
+
+  .delete-button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--danger-color);
+    font-size: 1.25rem;
+    line-height: 1;
+    padding: 0;
+  }
+  .delete-button:hover {
+    opacity: 0.7;
+  }
+
+  .actions-container {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  button.import-button,
+  button.export-button {
+    padding: var(--padding) 1rem;
+    font-size: 1rem;
+    color: #fff;
+    background-color: var(--primary-color);
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+  }
+
+  button.export-button {
+    background-color: #28a745;
+  }
+
+  .source-link {
+    display: block;
+    text-align: center;
+    margin-top: 1rem;
+    color: var(--link-color);
+    text-decoration: none;
+    font-size: 0.875rem;
+  }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>App Store Info Fetcher</h1>
+    <div class="actions-container">
+      <button class="export-button" id="exportBtn">Export</button>
+      <label style="cursor: pointer;">
+        <input
+          type="file"
+          accept=".json"
+          id="importFile"
+          style="display: none;"
+        />
+        <span
+          class="import-button"
+          style="
+            padding: 0.5rem 1rem;
+            background-color: #3399ff;
+            color: #fff;
+            border-radius: 4px;
+          "
+        >
+          Import
+        </span>
+      </label>
+    </div>
+
+    <div class="input-container">
+      <input
+        type="text"
+        id="urlInput"
+        placeholder="Enter App Store URL"
+        class="url-input"
+      />
+      <button id="fetchBtn" class="fetch-button">Fetch</button>
+    </div>
+
+    <p id="errorMsg" class="error" style="display:none;"></p>
+
+    <div id="appList" class="app-list"></div>
+
+    <a
+      href="#"
+      class="source-link"
+      id="sourceLink"
+    >
+      View Source
+    </a>
+  </div>
+
+  <!-- Toast notifications script -->
+  <script src="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.js"></script>
+
+  <script>
+  /***************************************************************************
+   *  VANILLA JS APP
+   ***************************************************************************/
+
+  const urlInput = document.getElementById('urlInput');
+  const fetchBtn = document.getElementById('fetchBtn');
+  const errorMsg = document.getElementById('errorMsg');
+  const appList = document.getElementById('appList');
+  const importFile = document.getElementById('importFile');
+  const exportBtn = document.getElementById('exportBtn');
+  const sourceLink = document.getElementById('sourceLink');
+
+  // For demonstration, link "View Source" to # (or your GitHub page):
+  sourceLink.href = "https://github.com/.../index.html"; // change as needed
+
+  // We'll keep our fetched apps in local memory and also store them in localStorage.
+  let apps = [];
+
+  // On page load, try to load from localStorage
+  document.addEventListener('DOMContentLoaded', () => {
+    loadHistory();
+  });
+
+  // Wire up fetch button
+  fetchBtn.addEventListener('click', () => {
+    fetchAppInfo(urlInput.value.trim());
+  });
+
+  // Import from file
+  importFile.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const text = evt.target.result;
+        const jsonData = JSON.parse(text);
+        if (Array.isArray(jsonData)) {
+          apps = jsonData;
+          saveHistory();
+          renderAppList();
+        }
+      } catch (err) {
+        showError("Failed to import JSON: " + err);
+      }
+    };
+    reader.readAsText(file);
+    // Reset the file input so user can re-upload same file if needed
+    e.target.value = null;
+  });
+
+  // Export to file
+  exportBtn.addEventListener('click', () => {
+    try {
+      const dataStr = JSON.stringify(apps, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = "history.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      showError("Failed to export JSON: " + err);
+    }
+  });
+
+  /***************************************************************************
+   *  FETCH APP INFO
+   ***************************************************************************/
+  async function fetchAppInfo(storeUrl) {
+    if (!storeUrl) {
+      showError("Please enter an App Store URL.");
+      return;
+    }
+    clearError();
+    disableFetch(true);
+
+    try {
+      // NOTE: direct fetch to Apple’s store page will likely fail with CORS errors
+      // unless you run this on a server or behind a proxy:
+      const response = await fetch(storeUrl, { mode: "cors" }); 
+      const html = await response.text();
+
+      // Extract iconUrl from og:image meta
+      const iconUrlMatch = html.match(/<meta property="og:image" content="([^"]+)"/i);
+      const iconUrl = iconUrlMatch ? iconUrlMatch[1] : null;
+
+      // Extract name (try product-header__title, fallback <h1>)
+      let name = null;
+      const nameMatch = html.match(/<h1[^>]*class="[^"]*product-header__title[^"]*"[^>]*>([\s\S]*?)<\/h1>/i);
+      if (nameMatch) {
+        name = nameMatch[1];
+      } else {
+        const fallbackNameMatch = html.match(/<h1[^>]*>([^<]+)<\/h1>/i);
+        name = fallbackNameMatch ? fallbackNameMatch[1] : null;
+      }
+      if (name) {
+        // remove any leftover HTML tags, Apple placeholders, and trailing "12+", "4+" etc
+        name = name
+          .replace(/<!---->/g, "")
+          .replace(/<[^>]+>/g, "")
+          .trim()
+          .replace(/\s*\d+\+$/, ""); 
+      }
+
+      // Extract category from an anchor with class=app-header__category
+      let category = null;
+      const categoryMatch = html.match(/<a[^>]*class="[^"]*app-header__category[^"]*"[^>]*>([^<]+)<\/a>/i);
+      if (categoryMatch) {
+        category = categoryMatch[1];
+      } else {
+        // fallback #1: from info list
+        const fallbackCatMatch = html.match(/<li class="information-list__item[^"]*">\s*<span[^>]*>Category:<\/span>\s*<span[^>]*>([^<]+)<\/span>/i);
+        if (fallbackCatMatch) {
+          category = fallbackCatMatch[1];
+        }
+      }
+      if (category) {
+        category = category
+          .replace(/<!---->/g, "")
+          .replace(/<[^>]+>/g, "")
+          .trim();
+      }
+
+      // Another fallback: find something like "#1 in Productivity"
+      if (!category) {
+        const inProductivity = html.match(/#\d+\s+in\s+([^<]+)/i);
+        if (inProductivity) {
+          category = inProductivity[1].trim();
+        }
+      }
+
+      // If we have no icon/name/category, show error
+      if (!iconUrl && !name && !category) {
+        showError("Failed to extract any information from the page.");
+        return;
+      }
+
+      // Build final object
+      const newApp = {
+        iconUrl: iconUrl || "",
+        name: name || "Unknown Name",
+        category: category || "Unknown Category",
+        link: storeUrl
+      };
+
+      // Add to list and re-render
+      apps.push(newApp);
+      renderAppList();
+      saveHistory();
+      urlInput.value = "";
+
+    } catch (err) {
+      showError("Error fetching/parsing: " + err);
+      console.error(err);
+    } finally {
+      disableFetch(false);
+    }
+  }
+
+  /***************************************************************************
+   *  DOM UPDATERS
+   ***************************************************************************/
+  function renderAppList() {
+    appList.innerHTML = ""; // clear
+    apps.forEach((app, index) => {
+      const item = document.createElement('div');
+      item.className = 'app-item';
+
+      // Icon
+      if (app.iconUrl) {
+        const img = document.createElement('img');
+        img.src = app.iconUrl;
+        img.alt = app.name;
+        img.className = 'app-icon';
+        img.addEventListener('click', () => {
+          copyToClipboard(app.iconUrl);
+        });
+        item.appendChild(img);
+      } else {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'app-icon';
+        placeholder.style.backgroundColor = '#555';
+        placeholder.addEventListener('click', () => {
+          copyToClipboard("No icon available");
+        });
+        item.appendChild(placeholder);
+      }
+
+      // Details
+      const details = document.createElement('div');
+      details.className = 'app-details';
+      details.addEventListener('click', () => {
+        copyToClipboard(`${app.name} - ${app.category}`);
+      });
+
+      const h2 = document.createElement('h2');
+      h2.textContent = app.name || "Unknown Name";
+      details.appendChild(h2);
+
+      const pCat = document.createElement('p');
+      pCat.textContent = `Category: ${app.category || "Unknown Category"}`;
+      details.appendChild(pCat);
+
+      if (app.link) {
+        const pLink = document.createElement('p');
+        pLink.style.marginTop = '0.25rem';
+        const aLink = document.createElement('a');
+        aLink.href = app.link;
+        aLink.target = "_blank";
+        aLink.style.color = "#66aaff";
+        aLink.textContent = app.link;
+        pLink.appendChild(aLink);
+        details.appendChild(pLink);
+      }
+      item.appendChild(details);
+
+      // Delete button
+      const delBtn = document.createElement('button');
+      delBtn.className = 'delete-button';
+      delBtn.setAttribute('aria-label', 'Delete app');
+      delBtn.textContent = '🗑️';
+      delBtn.addEventListener('click', () => {
+        deleteApp(index);
+      });
+      item.appendChild(delBtn);
+
+      appList.appendChild(item);
+    });
+  }
+
+  function deleteApp(idx) {
+    apps.splice(idx, 1);
+    renderAppList();
+    saveHistory();
+  }
+
+  /***************************************************************************
+   *  LOCAL STORAGE for history
+   ***************************************************************************/
+  function loadHistory() {
+    try {
+      const stored = localStorage.getItem("app_history");
+      if (stored) {
+        apps = JSON.parse(stored);
+        if (!Array.isArray(apps)) apps = [];
+      }
+    } catch {}
+    renderAppList();
+  }
+
+  function saveHistory() {
+    localStorage.setItem("app_history", JSON.stringify(apps));
+  }
+
+  /***************************************************************************
+   *  MISC. HELPERS
+   ***************************************************************************/
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.style.display = 'block';
+  }
+  function clearError() {
+    errorMsg.textContent = '';
+    errorMsg.style.display = 'none';
+  }
+
+  function disableFetch(disabled) {
+    fetchBtn.disabled = disabled;
+  }
+
+  function copyToClipboard(text) {
+    if (!navigator.clipboard) {
+      // fallback
+      alert("Clipboard API not supported in this browser.");
+      return;
+    }
+    navigator.clipboard.writeText(text)
+      .then(() => {
+        toastr.options.positionClass = "toast-bottom-right";
+        toastr.success("Copied to clipboard!");
+      })
+      .catch(err => console.error("Failed to copy:", err));
+  }
+  </script>
+</body>
+</html>

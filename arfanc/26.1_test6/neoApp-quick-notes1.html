@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick Notes 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="neoApp-quick-notes1.css">
+</head>
+<body>
+  <div class="container">
+    <a href="index.html" class="back-link">← back to dashboard</a>
+    <a href="api-config.html" class="config-link">configure api key</a>
+    
+    <header>
+      <h1>Quick Notes</h1>
+      <p class="subtitle">your thoughts, beautifully captured</p>
+    </header>
+
+    <div id="notifications"></div>
+
+    <div class="create-card">
+      <textarea id="noteContent" placeholder="What's on your mind today?"></textarea>
+      <div class="create-actions">
+        <button id="createBtn" class="primary">Save Note</button>
+      </div>
+    </div>
+
+    <div id="notesContainer">
+      <div class="loading">Loading your notes</div>
+    </div>
+    
+    <div style="text-align: center; padding: 2rem; color: var(--text-secondary); font-size: 0.75rem;">
+      Data file: quick-notes-data.json
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script src="neoApp-quick-notes1.js"></script>
+</body>
+</html>

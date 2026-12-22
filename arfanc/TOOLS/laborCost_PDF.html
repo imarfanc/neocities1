@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>PDF to JPG Converter with OCR</title>
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0/css/bootstrap.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* Theme Variables */
+      :root {
+        --background-color: #ffffff;
+        --text-color: #000000;
+        --accent-color: #000000;
+      }
+
+      /* Themes */
+      .theme-light {
+        --background-color: #ffffff;
+        --text-color: #000000;
+        --accent-color: #000000;
+      }
+
+      .theme-dark {
+        --background-color: #000000;
+        --text-color: #ffffff;
+        --accent-color: #ffffff;
+      }
+
+      .theme-summer {
+        --background-color: #fffae3;
+        --text-color: #ff5733;
+        --accent-color: #ffbd69;
+      }
+
+      .theme-winter {
+        --background-color: #e0f7fa;
+        --text-color: #004d40;
+        --accent-color: #006064;
+      }
+
+      .theme-autumn {
+        --background-color: #fff3e0;
+        --text-color: #bf360c;
+        --accent-color: #e64a19;
+      }
+
+      .theme-spring {
+        --background-color: #f1f8e9;
+        --text-color: #33691e;
+        --accent-color: #558b2f;
+      }
+
+      /* Apply theme variables to styles */
+      body {
+        padding: 0;
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        font-family: 'Oswald', sans-serif;
+        background-color: var(--background-color);
+        color: var(--text-color);
+      }
+
+      #sidebarContainer,
+      #controlsContainer {
+        width: 300px;
+        min-width: 300px; /* Ensures the sidebar width doesn't change */
+        background-color: var(--background-color);
+        color: var(--text-color);
+        padding: 20px;
+        overflow-y: auto;
+        box-sizing: border-box;
+      }
+
+      #sidebarContainer {
+        border-right: 5px solid var(--accent-color);
+      }
+
+      #controlsContainer {
+        border-left: 5px solid var(--accent-color);
+      }
+
+      #mainContentContainer {
+        flex-grow: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background-color: var(--background-color);
+        color: var(--text-color);
+      }
+
+      h2,
+      h4 {
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+
+      p {
+        font-size: 1.2em;
+        margin-bottom: 10px;
+      }
+
+      #pdfDropArea {
+        border: 5px solid var(--accent-color);
+        border-radius: 0;
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 1.2em;
+        background-color: var(--background-color);
+        color: var(--text-color);
+      }
+
+      #pdfDropArea.hover {
+        background-color: #e2e6ea;
+      }
+
+      .form-group label {
+        font-size: 1.2em;
+        font-weight: 700;
+      }
+
+      .form-control {
+        border: 3px solid var(--accent-color);
+        border-radius: 0;
+        font-size: 1.2em;
+        padding: 10px;
+        background-color: var(--background-color);
+        color: var(--text-color);
+      }
+
+      .week-input-container {
+        position: relative;
+        max-width: 200px;
+      }
+
+      #weekNumberInput {
+        padding-right: 60px; /* Make room for arrows */
+      }
+
+      .custom-arrows {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .custom-arrows button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .custom-arrows button svg {
+        width: 20px;
+        height: 20px;
+        fill: var(--accent-color);
+      }
+
+      .custom-arrows button:hover svg {
+        fill: var(--text-color);
+      }
+
+      .btn {
+        border: 3px solid var(--accent-color);
+        border-radius: 0;
+        background-color: var(--background-color);
+        color: var(--text-color);
+        font-weight: 700;
+        font-size: 1.2em;
+        padding: 15px 20px;
+        width: 100%;
+        margin-bottom: 10px;
+      }
+
+      .btn:hover {
+        background-color: var(--accent-color);
+        color: var(--background-color);
+      }
+
+      .form-check-label {
+        font-size: 1.1em;
+        margin-left: 5px;
+      }
+
+      #imageButtonsContainer {
+        margin-top: 20px;
+      }
+
+      #imageButtonsContainer .btn {
+        width: 48%;
+        display: inline-block;
+        margin-right: 4%;
+      }
+
+      #imageButtonsContainer .btn:last-child {
+        margin-right: 0;
+      }
+
+      .singleImageContainer {
+        margin-bottom: 20px;
+        text-align: center;
+        display: inline-block;
+        width: 150px;
+        vertical-align: top;
+      }
+
+      .singleImageContainer img {
+        max-width: 100%;
+        height: auto;
+        border: 3px solid var(--accent-color);
+        padding: 5px;
+        background-color: var(--background-color);
+      }
+
+      .singleImageButtons {
+        margin-top: 10px;
+      }
+
+      .singleImageButtons button {
+        margin: 5px;
+        font-size: 0.9em;
+        padding: 5px 10px;
+      }
+
+      #pdfLoadingSpinner {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        z-index: 9999;
+        background-color: rgba(255, 255, 255, 0.8);
+        padding: 20px;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Sidebar -->
+    <div id="sidebarContainer">
+      <h2 class="mb-4">PDF to JPG Converter</h2>
+
+      <!-- Current date/time and week info -->
+      <div id="currentDateTimeContainer" class="mb-3">
+        <p>
+          Today's Date and Time:
+          <span id="currentDateTimeText"></span>
+        </p>
+        <p>
+          This Year's Week Number:
+          <span id="currentWeekNumberText"></span>
+        </p>
+        <!-- Added Week's Start Date -->
+        <p>
+          Week's Start Date:
+          <span id="weekStartDateText"></span>
+        </p>
+        <div class="form-group week-input-container">
+          <label for="weekNumberInput">Select Week Number:</label>
+          <input
+            type="number"
+            class="form-control"
+            id="weekNumberInput"
+            min="1"
+            max="53"
+            style="appearance: none; -moz-appearance: textfield;"
+          />
+          <div class="custom-arrows">
+            <button
+              type="button"
+              onclick="increaseOrDecreaseWeek(1)"
+              aria-label="Increase week"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onclick="increaseOrDecreaseWeek(-1)"
+              aria-label="Decrease week"
+            >
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PDF Drop or Select Area -->
+      <div id="pdfDropArea">
+        <p>Drag & Drop PDF File Here</p>
+        <p>or</p>
+        <input
+          type="file"
+          id="pdfFileInput"
+          accept=".pdf"
+          class="form-control-file"
+          onchange="handleSelectedPdfFile(this.files)"
+        />
+      </div>
+
+      <!-- Theme Selector -->
+      <div id="themeSelectorContainer" class="form-group">
+        <label for="themeSelectorDropdown">Select Theme:</label>
+        <select class="form-control" id="themeSelectorDropdown">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="summer">Summer</option>
+          <option value="winter">Winter</option>
+          <option value="autumn">Autumn</option>
+          <option value="spring">Spring</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Controls on the right -->
+    <div id="controlsContainer">
+      <div id="pdfImageControls" style="display: none;">
+        <h4>Image Controls:</h4>
+        <button
+          class="btn btn-success mt-2"
+          id="downloadZipButton"
+          onclick="downloadAllPdfImagesAsZip()"
+        >
+          Download All Images as ZIP
+        </button>
+
+        <!-- Image Buttons -->
+        <div id="imageButtonsContainer">
+          <button class="btn btn-info" onclick="copyAllPdfImagesToClipboard()">
+            Copy All Images to Clipboard
+          </button>
+          <button class="btn btn-warning" onclick="downloadAllPdfImagesAsZip()">
+            Download All Images
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="mainContentContainer">
+      <div id="pdfImagesContainer">
+        <!-- Images will be inserted here -->
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="pdfLoadingSpinner" style="display: none;">
+      <div class="spinner-border text-primary" role="status">
+        <span class="sr-only">Processing...</span>
+      </div>
+      <p>Processing...</p>
+    </div>
+
+    <!-- JS libraries -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0/js/bootstrap.min.js"></script>
+
+    <!-- pdf.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.6.172/pdf.min.js"></script>
+    <!-- pdf.js worker script -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.6.172/pdf.worker.min.js"></script>
+
+    <!-- Tesseract.js for OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4.0.3/dist/tesseract.min.js"></script>
+
+    <!-- JSZip library for zipping images -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <!-- FileSaver.js for saving the zip file -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <script>
+      // Configure pdf.js worker
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.6.172/pdf.worker.min.js'
+
+      /*********************************************************************/
+      /* 1) Initialize Date/Time and Week Info                             */
+      /*********************************************************************/
+      function initializeDateTimeAndWeekInfo() {
+        const currentDate = new Date()
+        document.getElementById(
+          'currentDateTimeText',
+        ).textContent = currentDate.toLocaleString()
+
+        const currentWeekNumber = getWeekNumberFromDate(currentDate)
+        document.getElementById(
+          'currentWeekNumberText',
+        ).textContent = currentWeekNumber
+
+        // Set the week input field
+        document.getElementById('weekNumberInput').value = currentWeekNumber
+
+        updateWeekStartDateDisplay(currentDate)
+      }
+
+      // Return ISO week number (1-53) for a given date
+      function getWeekNumberFromDate(dateObject) {
+        const tempDate = new Date(
+          Date.UTC(
+            dateObject.getFullYear(),
+            dateObject.getMonth(),
+            dateObject.getDate(),
+          ),
+        )
+        const dayNumber = tempDate.getUTCDay() || 7
+        tempDate.setUTCDate(tempDate.getUTCDate() + 4 - dayNumber)
+        const yearStart = new Date(Date.UTC(tempDate.getUTCFullYear(), 0, 1))
+        const currentWeekNumber = Math.ceil(
+          ((tempDate - yearStart) / 86400000 + 1) / 7,
+        )
+        return currentWeekNumber
+      }
+
+      // Given a year and week number, return the starting date of that ISO week
+      function getStartDateOfISOWeek(year, weekNumber) {
+        const firstDayOfYear = new Date(year, 0, 1 + (weekNumber - 1) * 7)
+        const dayOfWeek = firstDayOfYear.getDay()
+        const isoWeekStart = new Date(firstDayOfYear)
+        if (dayOfWeek <= 4) {
+          isoWeekStart.setDate(firstDayOfYear.getDate() - dayOfWeek + 1)
+        } else {
+          isoWeekStart.setDate(firstDayOfYear.getDate() + 8 - dayOfWeek)
+        }
+        return isoWeekStart
+      }
+
+      // Update the displayed "Week's Start Date"
+      function updateWeekStartDateDisplay(dateObject) {
+        const year = dateObject.getFullYear()
+        const currentWeekNumber = getWeekNumberFromDate(dateObject)
+        const startDate = getStartDateOfISOWeek(year, currentWeekNumber)
+        const dateOptions = {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        }
+        document.getElementById(
+          'weekStartDateText',
+        ).textContent = startDate.toLocaleDateString(undefined, dateOptions)
+      }
+
+      // When the user changes the week input manually
+      document
+        .getElementById('weekNumberInput')
+        .addEventListener('input', function () {
+          const newWeekNumber = parseInt(this.value, 10)
+          if (newWeekNumber >= 1 && newWeekNumber <= 53) {
+            document.getElementById(
+              'currentWeekNumberText',
+            ).textContent = newWeekNumber
+
+            const currentDate = new Date()
+            const currentYear = currentDate.getFullYear()
+            const newStartDate = getStartDateOfISOWeek(
+              currentYear,
+              newWeekNumber,
+            )
+            const dateOptions = {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            }
+            document.getElementById(
+              'weekStartDateText',
+            ).textContent = newStartDate.toLocaleDateString(
+              undefined,
+              dateOptions,
+            )
+          }
+        })
+
+      // Increase or decrease week with arrow buttons
+      function increaseOrDecreaseWeek(amount) {
+        const weekNumberInputField = document.getElementById('weekNumberInput')
+        let updatedWeekValue = parseInt(weekNumberInputField.value, 10) + amount
+        if (updatedWeekValue >= 1 && updatedWeekValue <= 53) {
+          weekNumberInputField.value = updatedWeekValue
+          document.getElementById(
+            'currentWeekNumberText',
+          ).textContent = updatedWeekValue
+
+          const currentDate = new Date()
+          const currentYear = currentDate.getFullYear()
+          const newStartDate = getStartDateOfISOWeek(
+            currentYear,
+            updatedWeekValue,
+          )
+          const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' }
+          document.getElementById(
+            'weekStartDateText',
+          ).textContent = newStartDate.toLocaleDateString(
+            undefined,
+            dateOptions,
+          )
+        }
+      }
+
+      /*********************************************************************/
+      /* 2) PDF Drag-and-Drop Handling                                     */
+      /*********************************************************************/
+      const pdfDropArea = document.getElementById('pdfDropArea')
+      ;['dragenter', 'dragover'].forEach((eventType) => {
+        pdfDropArea.addEventListener(eventType, preventDefaults, false)
+        pdfDropArea.addEventListener(eventType, highlightPdfDropArea, false)
+      })
+      ;['dragleave', 'drop'].forEach((eventType) => {
+        pdfDropArea.addEventListener(eventType, preventDefaults, false)
+        pdfDropArea.addEventListener(eventType, unhighlightPdfDropArea, false)
+      })
+
+      pdfDropArea.addEventListener('drop', handlePdfDrop, false)
+
+      function preventDefaults(event) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+
+      function highlightPdfDropArea() {
+        pdfDropArea.classList.add('hover')
+      }
+
+      function unhighlightPdfDropArea() {
+        pdfDropArea.classList.remove('hover')
+      }
+
+      function handlePdfDrop(event) {
+        const dataTransfer = event.dataTransfer
+        const droppedFiles = dataTransfer.files
+        handleSelectedPdfFile(droppedFiles)
+      }
+
+      /*********************************************************************/
+      /* 3) Handle Selected or Dropped PDF                                 */
+      /*********************************************************************/
+      async function handleSelectedPdfFile(files) {
+        if (!files || files.length === 0) return
+
+        const selectedFile = files[0]
+        if (selectedFile.type !== 'application/pdf') {
+          alert('Please upload a valid PDF file.')
+          return
+        }
+
+        // Create a temporary local URL for the PDF
+        const fileURL = URL.createObjectURL(selectedFile)
+
+        // Start loading the PDF with pdf.js
+        const loadingTask = pdfjsLib.getDocument(fileURL)
+
+        // Show the loading spinner
+        document.getElementById('pdfLoadingSpinner').style.display = 'block'
+
+        try {
+          const loadedPdf = await loadingTask.promise
+          const totalPages = loadedPdf.numPages
+
+          // Clear any previously displayed images
+          const pdfImagesContainer = document.getElementById(
+            'pdfImagesContainer',
+          )
+          pdfImagesContainer.innerHTML = ''
+
+          // Retrieve the current or selected week number
+          const weekNumberField = document.getElementById('weekNumberInput')
+          let finalWeekNumber =
+            weekNumberField.value ||
+            document.getElementById('currentWeekNumberText').textContent
+
+          // Iterate over each page in the PDF
+          for (let pageIndex = 1; pageIndex <= totalPages; pageIndex++) {
+            // Update spinner text
+            document.getElementById(
+              'pdfLoadingSpinner',
+            ).innerHTML = `<div class="spinner-border text-primary" role="status">
+                              <span class="sr-only">Processing...</span>
+                           </div>
+                           <p>Processing Page ${pageIndex} of ${totalPages}...</p>`
+
+            // Render the page to a canvas
+            const currentPage = await loadedPdf.getPage(pageIndex)
+            const scalingViewport = currentPage.getViewport({ scale: 2 })
+            const tempCanvas = document.createElement('canvas')
+            const tempContext = tempCanvas.getContext('2d')
+
+            tempCanvas.height = scalingViewport.height
+            tempCanvas.width = scalingViewport.width
+
+            await currentPage.render({
+              canvasContext: tempContext,
+              viewport: scalingViewport,
+            }).promise
+
+            // Convert the canvas to a JPG data URL
+            const jpgDataUrl = tempCanvas.toDataURL('image/jpeg', 1.0)
+
+            // Perform OCR on the image using Tesseract.js
+            const ocrResult = await Tesseract.recognize(tempCanvas, 'eng', {
+              logger: (message) => console.log(message),
+            })
+
+            const recognizedText = ocrResult.data.text
+            const extractedPersonName = extractNameFromOcrText(recognizedText)
+            const extractedPayAmount = extractPayAmountFromOcrText(
+              recognizedText,
+            )
+
+            console.log(
+              `Extracted Name for Page ${pageIndex}: ${extractedPersonName}`,
+            )
+            console.log(
+              `Extracted Pay Amount for Page ${pageIndex}: ${extractedPayAmount}`,
+            )
+
+            // Build the image container
+            const singleImageContainer = document.createElement('div')
+            singleImageContainer.className = 'singleImageContainer'
+
+            // Add the rendered image
+            const renderedImg = document.createElement('img')
+            renderedImg.src = jpgDataUrl
+            renderedImg.alt = `Page ${pageIndex}`
+
+            // Create a container for the image buttons
+            const singleImageButtonsDiv = document.createElement('div')
+            singleImageButtonsDiv.className = 'singleImageButtons'
+
+            // Copy Image Button
+            const copyImageButton = document.createElement('button')
+            copyImageButton.className = 'btn btn-info'
+            copyImageButton.textContent = 'Copy'
+            copyImageButton.onclick = () =>
+              copySingleImageToClipboard(renderedImg)
+
+            // Download Image Button
+            const downloadImageButton = document.createElement('button')
+            downloadImageButton.className = 'btn btn-warning'
+            downloadImageButton.textContent = 'Download'
+            // Construct filename based on name (if found) or page number
+            let fileNameToUse = `week_${finalWeekNumber}-page_${pageIndex}.jpg`
+            if (extractedPersonName) {
+              fileNameToUse = `week_${finalWeekNumber}-${extractedPersonName}.jpg`
+            }
+            downloadImageButton.setAttribute('data-filename', fileNameToUse)
+            downloadImageButton.onclick = () =>
+              downloadSingleImage(jpgDataUrl, fileNameToUse)
+
+            singleImageButtonsDiv.appendChild(copyImageButton)
+            singleImageButtonsDiv.appendChild(downloadImageButton)
+
+            // Optional button: Copy Pay Amount
+            if (extractedPayAmount) {
+              const copyPayAmountButton = document.createElement('button')
+              copyPayAmountButton.className = 'btn btn-secondary'
+              copyPayAmountButton.textContent = 'Copy Pay Amount'
+              copyPayAmountButton.onclick = () =>
+                copyTextToClipboard(extractedPayAmount)
+              singleImageButtonsDiv.appendChild(copyPayAmountButton)
+            }
+
+            // Append everything to the container
+            singleImageContainer.appendChild(renderedImg)
+            singleImageContainer.appendChild(singleImageButtonsDiv)
+            pdfImagesContainer.appendChild(singleImageContainer)
+          }
+
+          // Show image controls
+          document.getElementById('pdfImageControls').style.display = 'block'
+        } catch (error) {
+          console.error('Error loading PDF:', error)
+          alert('Failed to load PDF file.')
+        } finally {
+          // Hide loading spinner
+          document.getElementById('pdfLoadingSpinner').style.display = 'none'
+        }
+      }
+
+      /*********************************************************************/
+      /* 4) OCR Helper Functions                                           */
+      /*********************************************************************/
+      function extractNameFromOcrText(ocrText) {
+        // Lowercase the text for easy matching
+        const textToCheck = ocrText.toLowerCase()
+        const possibleNames = [
+          'dorian',
+          'kim',
+          'kimberly',
+          'rebecka',
+          'jennifer',
+          'arfan',
+        ]
+        let matchedName = null
+        for (let name of possibleNames) {
+          if (textToCheck.includes(name)) {
+            // Capitalize the first letter
+            matchedName = name.charAt(0).toUpperCase() + name.slice(1)
+            break
+          }
+        }
+        return matchedName
+      }
+
+      function extractPayAmountFromOcrText(ocrText) {
+        // Looking for something like $1234.56
+        const payRegex = /\$?\d{1,3}(?:,\d{3})*(?:\.\d{2})?/g
+        const matches = ocrText.match(payRegex)
+        if (matches && matches.length > 0) {
+          // Return the first match
+          return matches[0]
+        }
+        return null
+      }
+
+      /*********************************************************************/
+      /* 5) Clipboard and Download Functions                               */
+      /*********************************************************************/
+      function copyTextToClipboard(textToCopy) {
+        navigator.clipboard.writeText(textToCopy).then(
+          () => {
+            alert(`Copied: ${textToCopy}`)
+          },
+          (err) => {
+            alert('Could not copy text: ' + err)
+          },
+        )
+      }
+
+      function copySingleImageToClipboard(imageElement) {
+        fetch(imageElement.src)
+          .then((response) => response.blob())
+          .then((blob) => {
+            const clipboardItem = new ClipboardItem({ [blob.type]: blob })
+            navigator.clipboard.write([clipboardItem]).then(
+              () => {
+                alert('Image copied to clipboard!')
+              },
+              (error) => {
+                alert('Failed to copy image: ' + error)
+              },
+            )
+          })
+      }
+
+      function downloadSingleImage(dataUrl, fileName) {
+        const hiddenLink = document.createElement('a')
+        hiddenLink.href = dataUrl
+        hiddenLink.download = fileName
+        document.body.appendChild(hiddenLink)
+        hiddenLink.click()
+        document.body.removeChild(hiddenLink)
+      }
+
+      async function copyAllPdfImagesToClipboard() {
+        const allImages = document.querySelectorAll('#pdfImagesContainer img')
+        if (allImages.length === 0) {
+          alert('No images to copy.')
+          return
+        }
+
+        try {
+          for (let imageElem of allImages) {
+            const imageResponse = await fetch(imageElem.src)
+            const imageBlob = await imageResponse.blob()
+            const clipboardItem = new ClipboardItem({
+              [imageBlob.type]: imageBlob,
+            })
+            await navigator.clipboard.write([clipboardItem])
+          }
+          alert('All images copied to clipboard!')
+        } catch (error) {
+          console.error('Error copying images:', error)
+          alert(
+            'Failed to copy all images. Your browser may not support this feature.',
+          )
+        }
+      }
+
+      async function downloadAllPdfImagesAsZip() {
+        const allImages = document.querySelectorAll('#pdfImagesContainer img')
+        if (allImages.length === 0) {
+          alert('No images to download.')
+          return
+        }
+
+        const zipArchive = new JSZip()
+        const currentWeekNumberInput = document.getElementById(
+          'weekNumberInput',
+        )
+        const finalWeekNumber =
+          currentWeekNumberInput.value ||
+          document.getElementById('currentWeekNumberText').textContent
+
+        for (let [index, imgElement] of allImages.entries()) {
+          const imageResponse = await fetch(imgElement.src)
+          const imageBlob = await imageResponse.blob()
+          const imageBuffer = await imageBlob.arrayBuffer()
+
+          // Retrieve the filename from the corresponding download button
+          const downloadButton = imgElement.parentElement.querySelector(
+            '.btn-warning',
+          )
+          const fileName =
+            downloadButton?.getAttribute('data-filename') ||
+            `week-${finalWeekNumber}-page_${index + 1}.jpg`
+
+          zipArchive.file(fileName, imageBuffer)
+        }
+
+        zipArchive.generateAsync({ type: 'blob' }).then((zipFileBlob) => {
+          saveAs(zipFileBlob, `week-${finalWeekNumber}-images.zip`)
+        })
+      }
+
+      /*********************************************************************/
+      /* 6) Theme Handling                                                 */
+      /*********************************************************************/
+      function applyThemeByName(themeName) {
+        document.body.classList.remove(
+          'theme-light',
+          'theme-dark',
+          'theme-summer',
+          'theme-winter',
+          'theme-autumn',
+          'theme-spring',
+        )
+        document.body.classList.add('theme-' + themeName)
+      }
+
+      // On page load, apply the saved theme from localStorage
+      document.addEventListener('DOMContentLoaded', function () {
+        const savedThemeName = localStorage.getItem('selectedTheme') || 'light'
+        applyThemeByName(savedThemeName)
+        document.getElementById('themeSelectorDropdown').value = savedThemeName
+
+        // Initialize date/time and week info
+        initializeDateTimeAndWeekInfo()
+      })
+
+      // Change theme and store the selection
+      document
+        .getElementById('themeSelectorDropdown')
+        .addEventListener('change', function () {
+          const newThemeName = this.value
+          applyThemeByName(newThemeName)
+          localStorage.setItem('selectedTheme', newThemeName)
+        })
+    </script>
+  </body>
+</html>

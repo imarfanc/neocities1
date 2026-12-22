@@ -1,0 +1,388 @@
+<html><head><base href="https://websim.creationengine.ai/windows-shortcuts-extended-v3/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Windows 11 Keyboard Shortcuts Cheat Sheet</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0078D4, #28A8EA, #50E6FF);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+  }
+  .glass-container {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    max-width: 1200px;
+    width: 100%;
+  }
+  .shortcut-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .shortcut-table th, .shortcut-table td {
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .shortcut-table th {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .filter-options {
+    margin-bottom: 20px;
+  }
+  .sidebar {
+    position: fixed;
+    left: -250px;
+    top: 0;
+    width: 250px;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    transition: 0.3s;
+    padding: 20px;
+    z-index: 1000;
+  }
+  .sidebar.open {
+    left: 0;
+  }
+  .sidebar-toggle {
+    position: fixed;
+    left: 10px;
+    top: 10px;
+    background-color: transparent;
+    border: none;
+    color: white;
+    z-index: 1001;
+  }
+  .sidebar-toggle:hover, .sidebar-toggle:focus {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+  }
+  .shortcut-key {
+    font-weight: bold;
+    color: #00397A;
+  }
+  h1 {
+    color: #ffffff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  }
+  .shortcut-table th {
+    cursor: pointer;
+    user-select: none;
+  }
+  .shortcut-table th.asc::after {
+    content: " ▲";
+  }
+  .shortcut-table th.desc::after {
+    content: " ▼";
+  }
+  kbd {
+    background-color: #eee;
+    border-radius: 3px;
+    border: 1px solid #b4b4b4;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, .2), 0 2px 0 0 rgba(255, 255, 255, .7) inset;
+    color: #333;
+    display: inline-block;
+    font-size: .85em;
+    font-weight: 700;
+    line-height: 1;
+    padding: 2px 4px;
+    white-space: nowrap;
+  }
+  .aligned-modifiers {
+    display: flex;
+    align-items: center;
+  }
+  .aligned-modifiers .modifier {
+    width: 40px;
+    text-align: center;
+    margin-right: 5px;
+    font-weight: bold;
+  }
+  .aligned-modifiers .other-keys {
+    margin-left: 5px;
+  }
+  .aligned-modifiers .win:not(:empty) { color: #0078D4; }
+  .aligned-modifiers .ctrl:not(:empty) { color: #107C10; }
+  .aligned-modifiers .shift:not(:empty) { color: #5C2D91; }
+  .aligned-modifiers .alt:not(:empty) { color: #D83B01; }
+  .aligned-modifiers .separator {
+    margin: 0 2px;
+  }
+</style>
+</head>
+<body>
+<button class="sidebar-toggle btn btn-outline-light" onclick="toggleSidebar()">
+  <i class="fas fa-bars"></i>
+</button>
+<div class="sidebar">
+  <h3>Import/Export</h3>
+  <button class="btn btn-export mb-2" onclick="exportShortcuts()"><i class="fas fa-file-export"></i> Export Shortcuts</button>
+  <input type="file" id="importInput" accept=".json" onchange="importShortcuts(event)" style="display: none;">
+  <button class="btn btn-import" onclick="document.getElementById('importInput').click()"><i class="fas fa-file-import"></i> Import Shortcuts</button>
+</div>
+<div class="container glass-container">
+  <h1 class="text-center mb-5">Ultimate Windows 11 Keyboard Shortcuts Cheat Sheet</h1>
+  
+  <div class="filter-options">
+    <h4>Filter by keys:</h4>
+    <label><input type="checkbox" id="filterWin"> Windows</label>
+    <label><input type="checkbox" id="filterCtrl"> Ctrl</label>
+    <label><input type="checkbox" id="filterShift"> Shift</label>
+    <label><input type="checkbox" id="filterAlt"> Alt</label>
+    <label><input type="checkbox" id="alignedModifiers"> Aligned Modifier Keys</label>
+  </div>
+
+  <div class="mb-3">
+    <span id="shortcutCount"></span> shortcuts displayed
+  </div>
+  
+  <table class="shortcut-table">
+    <thead>
+      <tr>
+        <th data-sort="category">Category</th>
+        <th data-sort="shortcut">Shortcut</th>
+        <th data-sort="description">Description</th>
+      </tr>
+    </thead>
+    <tbody id="shortcutsTableBody">
+      <!-- Shortcuts will be dynamically inserted here -->
+    </tbody>
+  </table>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let shortcuts = [
+    {
+      category: "Dictation & Voice",
+      items: [
+        { key: "Win + H", description: "Start dictation/voice typing", icon: "fas fa-microphone", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + Alt + H", description: "Focus on voice typing area", icon: "fas fa-bullseye", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: true }
+      ]
+    },
+    {
+      category: "Uncommon General Shortcuts",
+      items: [
+        { key: "Win + C", description: "Open Copilot AI chatbot", icon: "fas fa-robot", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + Z", description: "Open Snap Layout menu", icon: "fas fa-th-large", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + N", description: "Open Notifications Panel", icon: "fas fa-bell", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + V", description: "Open Clipboard History", icon: "fas fa-clipboard", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + K", description: "Open 'Connect' for casting", icon: "fas fa-cast", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + O", description: "Lock device orientation", icon: "fas fa-lock", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false }
+      ]
+    },
+    {
+      category: "Microsoft 365 Shortcuts",
+      items: [
+        { key: "Ctrl + Alt + Shift + Win + L", description: "Open LinkedIn", icon: "fab fa-linkedin", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: true, usesAltKey: true },
+        { key: "Ctrl + Alt + Shift + Win + N", description: "Open OneNote", icon: "fas fa-sticky-note", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: true, usesAltKey: true },
+        { key: "Ctrl + Alt + Shift + Win + Y", description: "Open Yammer", icon: "fab fa-yammer", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: true, usesAltKey: true },
+        { key: "Ctrl + Alt + Shift + Win + D", description: "Open OneDrive", icon: "fas fa-cloud", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: true, usesAltKey: true },
+        { key: "Ctrl + Alt + Shift + Win + T", description: "Open Teams", icon: "fas fa-comments", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: true, usesAltKey: true },
+        { key: "Ctrl + Alt + Shift + Win + W", description: "New Word doc", icon: "fas fa-file-word", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: true, usesAltKey: true },
+        { key: "Ctrl + Alt + Shift + Win + X", description: "New Excel sheet", icon: "fas fa-file-excel", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: true, usesAltKey: true }
+      ]
+    },
+    {
+      category: "File Explorer Shortcuts",
+      items: [
+        { key: "Alt + D", description: "Navigate to address bar", icon: "fas fa-location-arrow", usesWindowsKey: false, usesCtrlKey: false, usesShiftKey: false, usesAltKey: true },
+        { key: "Ctrl + E or Ctrl + F", description: "Open search bar", icon: "fas fa-search", usesWindowsKey: false, usesCtrlKey: true, usesShiftKey: false, usesAltKey: false },
+        { key: "Ctrl + Shift + N", description: "Create new folder", icon: "fas fa-folder-plus", usesWindowsKey: false, usesCtrlKey: true, usesShiftKey: true, usesAltKey: false },
+        { key: "Alt + P", description: "Toggle preview pane", icon: "fas fa-eye", usesWindowsKey: false, usesCtrlKey: false, usesShiftKey: false, usesAltKey: true },
+        { key: "Alt + Enter", description: "View properties of selected item", icon: "fas fa-info-circle", usesWindowsKey: false, usesCtrlKey: false, usesShiftKey: false, usesAltKey: true }
+      ]
+    },
+    {
+      category: "System & Navigation",
+      items: [
+        { key: "Win + Ctrl + D", description: "Add virtual desktop", icon: "fas fa-desktop", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + Ctrl + Left/Right", description: "Switch virtual desktop", icon: "fas fa-arrow-left", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + Ctrl + Left/Right arrow", description: "Move window between monitors", icon: "fas fa-exchange-alt", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + Tab", description: "Open Task View", icon: "fas fa-tasks", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + ,", description: "Peek at desktop", icon: "fas fa-eye", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false }
+      ]
+    },
+    {
+      category: "Advanced Features",
+      items: [
+        { key: "Win + Shift + S", description: "Take screenshot of selected region", icon: "fas fa-camera", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: true, usesAltKey: false },
+        { key: "Ctrl + Win + Shift + B", description: "Restart graphics driver", icon: "fas fa-sync", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: true, usesAltKey: false },
+        { key: "Win + X", description: "Quick Access Menu", icon: "fas fa-terminal", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false },
+        { key: "Ctrl + Shift + Esc", description: "Task Manager", icon: "fas fa-project-diagram", usesWindowsKey: false, usesCtrlKey: true, usesShiftKey: true, usesAltKey: false },
+        { key: "Win + U", description: "Open Accessibility Settings", icon: "fas fa-universal-access", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + .", description: "Open emoji panel", icon: "far fa-smile", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false }
+      ]
+    },
+    {
+      category: "Productivity Enhancements",
+      items: [
+        { key: "Win + Shift + C", description: "Open color picker", icon: "fas fa-palette", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: true, usesAltKey: false },
+        { key: "Win + W", description: "Open Windows Ink Workspace", icon: "fas fa-pen", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: false },
+        { key: "Win + Alt + R", description: "Screen recording (in supported apps)", icon: "fas fa-video", usesWindowsKey: true, usesCtrlKey: false, usesShiftKey: false, usesAltKey: true },
+        { key: "Win + Ctrl + F", description: "Search for PCs (if in a network)", icon: "fas fa-search-plus", usesWindowsKey: true, usesCtrlKey: true, usesShiftKey: false, usesAltKey: false }
+      ]
+    }
+  ];
+
+  function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+  }
+
+  function renderShortcuts() {
+    const tableBody = document.getElementById('shortcutsTableBody');
+    const alignedModifiers = document.getElementById('alignedModifiers').checked;
+    tableBody.innerHTML = '';
+
+    shortcuts.forEach(category => {
+      category.items.forEach(item => {
+        const row = document.createElement('tr');
+        if (alignedModifiers) {
+          row.innerHTML = `
+            <td>${category.category}</td>
+            <td>
+              <span class="shortcut-key aligned-modifiers">
+                <span class="modifier win">${item.usesWindowsKey ? 'Win' : ''}</span>
+                <span class="separator">${item.usesWindowsKey ? '+' : ''}</span>
+                <span class="modifier ctrl">${item.usesCtrlKey ? 'Ctrl' : ''}</span>
+                <span class="separator">${item.usesCtrlKey ? '+' : ''}</span>
+                <span class="modifier shift">${item.usesShiftKey ? 'Shift' : ''}</span>
+                <span class="separator">${item.usesShiftKey ? '+' : ''}</span>
+                <span class="modifier alt">${item.usesAltKey ? 'Alt' : ''}</span>
+                <span class="separator">${item.usesAltKey ? '+' : ''}</span>
+                <span class="other-keys">${item.key.split('+').filter(k => !['Win', 'Ctrl', 'Shift', 'Alt'].includes(k.trim())).join(' + ')}</span>
+              </span>
+            </td>
+            <td>
+              ${item.description} <i class="${item.icon}"></i>
+            </td>
+          `;
+        } else {
+          row.innerHTML = `
+            <td>${category.category}</td>
+            <td>
+              <span class="shortcut-key">
+                ${item.key.split('+').map(key => `<kbd>${key.trim()}</kbd>`).join(' + ')}
+              </span>
+            </td>
+            <td>
+              ${item.description} <i class="${item.icon}"></i>
+            </td>
+          `;
+        }
+        tableBody.appendChild(row);
+      });
+    });
+    updateShortcutCount();
+  }
+
+  function updateShortcutCount() {
+    const visibleShortcuts = document.querySelectorAll('#shortcutsTableBody tr:not([style*="display: none"])').length;
+    document.getElementById('shortcutCount').textContent = visibleShortcuts;
+  }
+
+  function exportShortcuts() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(shortcuts, null, 2));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", "windows_shortcuts.json");
+    document.body.appendChild(downloadAnchorNode);
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+  }
+
+  function importShortcuts(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const importedShortcuts = JSON.parse(e.target.result);
+          if (Array.isArray(importedShortcuts) && importedShortcuts.every(cat => cat.category && Array.isArray(cat.items))) {
+            shortcuts = importedShortcuts;
+            renderShortcuts();
+          } else {
+            alert("Invalid file format. Please use a valid shortcuts JSON file.");
+          }
+        } catch (error) {
+          alert("Error parsing the file. Please make sure it's a valid JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+  }
+
+  function filterShortcuts() {
+    const filterWin = document.getElementById('filterWin').checked;
+    const filterCtrl = document.getElementById('filterCtrl').checked;
+    const filterShift = document.getElementById('filterShift').checked;
+    const filterAlt = document.getElementById('filterAlt').checked;
+    const alignedModifiers = document.getElementById('alignedModifiers').checked;
+
+    const rows = document.querySelectorAll('#shortcutsTableBody tr');
+    rows.forEach(row => {
+      const shortcut = shortcuts
+        .flatMap(category => category.items)
+        .find(item => item.key === row.querySelector('.shortcut-key').textContent.trim());
+
+      const showRow = 
+        (!filterWin || shortcut.usesWindowsKey) &&
+        (!filterCtrl || shortcut.usesCtrlKey) &&
+        (!filterShift || shortcut.usesShiftKey) &&
+        (!filterAlt || shortcut.usesAltKey);
+
+      row.style.display = showRow ? '' : 'none';
+    });
+    updateShortcutCount();
+    renderShortcuts(); // Re-render to apply the aligned modifiers view
+  }
+
+  document.querySelectorAll('.filter-options input[type="checkbox"]').forEach(checkbox => {
+    checkbox.addEventListener('change', filterShortcuts);
+  });
+
+  document.getElementById('alignedModifiers').addEventListener('change', renderShortcuts);
+
+  const table = document.querySelector('.shortcut-table');
+  new Sortable(table.querySelector('tbody'), {
+    animation: 150,
+    handle: 'td',
+    onSort: function () {
+      updateShortcutCount();
+    }
+  });
+
+  const headers = table.querySelectorAll('th');
+  headers.forEach(header => {
+    header.addEventListener('click', () => {
+      const sortBy = header.getAttribute('data-sort');
+      const isAscending = header.classList.contains('asc');
+      
+      headers.forEach(h => h.classList.remove('asc', 'desc'));
+      header.classList.add(isAscending ? 'desc' : 'asc');
+
+      const tbody = table.querySelector('tbody');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      
+      rows.sort((a, b) => {
+        const aValue = a.querySelector(`td:nth-child(${Array.from(headers).indexOf(header) + 1})`).textContent;
+        const bValue = b.querySelector(`td:nth-child(${Array.from(headers).indexOf(header) + 1})`).textContent;
+        return isAscending ? bValue.localeCompare(aValue) : aValue.localeCompare(bValue);
+      });
+
+      tbody.append(...rows);
+    });
+  });
+
+  renderShortcuts();
+</script>
+</body>
+</html>

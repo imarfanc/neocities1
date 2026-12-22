@@ -1,0 +1,829 @@
+<!doctype html>
+<html>
+    <head>
+        <base href="" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Bookmark Manager</title>
+        <link
+            rel="icon"
+            href="https://cdn4.iconfinder.com/data/icons/logos-and-brands/512/227_Netflix_logo-128.png"
+        />
+
+        <style>
+            :root {
+                --main-color: #4a90e2;
+                --background-color: #f5f5f5;
+                --text-color: #333;
+                --border-color: #ddd;
+                --shadow-color: rgba(0, 0, 0, 0.1);
+                --base-font-size: 16px;
+                --sidebar-width: 250px;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: -apple-system, system-ui, BlinkMacSystemFont,
+                    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+                color: var(--text-color);
+                line-height: 1.6;
+                display: flex;
+                min-height: 100vh;
+                font-size: var(--base-font-size);
+            }
+
+            button {
+                padding: 8px 16px;
+                border: none;
+                border-radius: 4px;
+                background: var(--main-color);
+                color: white;
+                cursor: pointer;
+                transition: opacity 0.2s;
+                margin: 4px;
+            }
+
+            button:hover {
+                opacity: 0.9;
+            }
+
+            /* Remove backgrounds for the toggle and settings buttons */
+            #toggleSidebarButton,
+            #openSettingsButton {
+                background: none;
+                border: none;
+                color: inherit;
+                padding: 0;
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
+                line-height: 48px;
+                text-align: center;
+                border-radius: 50%;
+                cursor: pointer;
+            }
+
+            #toggleSidebarButton,
+            #openSettingsButton {
+                position: fixed;
+                bottom: 10px;
+                z-index: 100;
+            }
+
+            #toggleSidebarButton {
+                left: 10px;
+            }
+
+            #openSettingsButton {
+                left: 70px;
+            }
+
+            #sidebar {
+                width: var(--sidebar-width);
+                background: var(--background-color);
+                padding: 20px;
+                border-right: 1px solid var(--border-color);
+                height: 100vh;
+                position: fixed;
+                overflow-y: auto;
+            }
+
+            #dropArea {
+                border: 1px dashed var(--main-color);
+                padding: 20px;
+                text-align: center;
+                margin: 20px 0;
+                border-radius: 8px;
+                background: white;
+            }
+
+            #dropArea.dragover {
+                background: var(--background-color);
+                border-style: solid;
+            }
+
+            #mainContent {
+                flex: 1;
+                padding: 20px;
+                margin-left: var(--sidebar-width);
+            }
+
+            .bookmarkItem {
+                display: flex;
+                align-items: center;
+                padding: 12px;
+                margin: 8px 0;
+                background: white;
+                border-radius: 6px;
+                box-shadow: 0 2px 4px var(--shadow-color);
+                cursor: pointer;
+            }
+
+            .bookmarkItem a {
+                flex: 1;
+                color: var(--text-color);
+                text-decoration: none;
+                margin-right: 12px;
+            }
+
+            .bookmarkItem a:hover {
+                color: var(--main-color);
+            }
+
+            .categoryHeader {
+                margin: 24px 0 12px;
+            }
+
+            .viewModesContainer {
+                display: flex;
+                gap: 8px;
+                margin: 16px 0;
+                flex-wrap: wrap;
+            }
+
+            .viewModeButton {
+                background: white;
+                color: var(--text-color);
+                border: 1px solid var(--border-color);
+            }
+
+            .viewModeButton.active {
+                background: var(--main-color);
+                color: white;
+            }
+
+            /* Modal (overlay) styles */
+            .overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 999;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.3s;
+            }
+
+            .overlay.show {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .modalBox {
+                background: #fff;
+                padding: 20px;
+                border-radius: 8px;
+                width: 500px;
+                max-width: 80%;
+            }
+
+            .modalBox h3 {
+                margin-bottom: 16px;
+            }
+
+            .modalBox label {
+                display: block;
+                margin-bottom: 8px;
+            }
+
+            .modalBox input,
+            .modalBox select {
+                width: 100%;
+                padding: 8px;
+                margin-bottom: 12px;
+                border: 1px solid var(--border-color);
+                border-radius: 4px;
+            }
+
+            .modalButtons {
+                display: flex;
+                justify-content: flex-end;
+                gap: 8px;
+            }
+
+            /* Settings overlay */
+            #settingsOverlay .modalBox {
+                width: 500px;
+            }
+        </style>
+        <!-- Using Font Awesome for icons -->
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        />
+    </head>
+    <body>
+        <!-- Sidebar toggle: changed to a more understandable emoji (📑 was chosen previously) -->
+        <button id="toggleSidebarButton" title="Toggle Sidebar">📑</button>
+        <button id="openSettingsButton" title="Open Settings">⚙️</button>
+
+        <div id="sidebar">
+            <h1>Bookmark Manager</h1>
+            <p>Drop a URL here to add a bookmark:</p>
+            <div id="dropArea">Drop URL Here</div>
+            <div>
+                <button id="exportBookmarksButton">Export Bookmarks</button>
+                <button id="importBookmarksButton">Import Bookmarks</button>
+                <input
+                    type="file"
+                    id="importFileInput"
+                    accept=".json"
+                    style="display: none"
+                />
+            </div>
+
+            <div class="viewModesContainer">
+                <button class="viewModeButton" data-mode="default">
+                    Default
+                </button>
+                <button class="viewModeButton" data-mode="recent">
+                    Recent
+                </button>
+                <button class="viewModeButton" data-mode="date">By Date</button>
+                <button class="viewModeButton" data-mode="name">By Name</button>
+                <button class="viewModeButton" data-mode="categories">
+                    Categories
+                </button>
+            </div>
+
+            <div>
+                <p>Drag URLs into the drop area to add bookmarks.</p>
+            </div>
+        </div>
+
+        <div id="mainContent">
+            <h2>Saved Bookmarks</h2>
+            <p style="margin-bottom: 20px; color: #666">
+                Tip: Middle-click (mouse wheel click) on a bookmark to edit it.
+            </p>
+            <div id="bookmarkList"></div>
+        </div>
+
+        <!-- Edit Bookmark Overlay -->
+        <div id="editBookmarkOverlay" class="overlay">
+            <div class="modalBox">
+                <h3>Edit Bookmark</h3>
+                <label for="editTitleInput">Title</label>
+                <input type="text" id="editTitleInput" />
+                <label for="editCategoryInput">Category</label>
+                <input type="text" id="editCategoryInput" />
+                <label for="editFaviconInput"
+                    >Favicon URL (leave empty to use an icon)</label
+                >
+                <input type="text" id="editFaviconInput" />
+                <label for="editIconSelector"
+                    >Fallback Icon (if no favicon):</label
+                >
+                <select id="editIconSelector">
+                    <option value="">(No icon selected)</option>
+                    <option value="fa-solid fa-bookmark">Bookmark</option>
+                    <option value="fa-solid fa-globe">Globe</option>
+                    <option value="fa-solid fa-link">Link</option>
+                    <option value="fa-solid fa-star">Star</option>
+                </select>
+                <div class="modalButtons">
+                    <button id="deleteBookmarkButton">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <button id="cancelEditButton">Cancel</button>
+                    <button id="saveEditButton">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Overlay -->
+        <div id="settingsOverlay" class="overlay">
+            <div class="modalBox">
+                <h3>Settings</h3>
+                <label for="fontSizeInput">Font Size (px)</label>
+                <input
+                    type="number"
+                    id="fontSizeInput"
+                    min="10"
+                    max="32"
+                    step="1"
+                />
+                <label for="sidebarWidthInput">Sidebar Width (px)</label>
+                <input
+                    type="number"
+                    id="sidebarWidthInput"
+                    min="100"
+                    max="600"
+                    step="10"
+                />
+                <div class="modalButtons">
+                    <button id="cancelSettingsButton">Cancel</button>
+                    <button id="saveSettingsButton">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // This code manages bookmarks and the user interface
+            let bookmarkData = []; // Array to store all bookmarks
+            let isSidebarVisible = true;
+            let sortByDateAscending = true;
+            let sortByNameAscending = true;
+            let currentViewMode = "default";
+            let currentlyEditingBookmark = null;
+
+            // Get references to all key elements
+            const elements = {
+                toggleSidebarButton: document.getElementById(
+                    "toggleSidebarButton",
+                ),
+                openSettingsButton:
+                    document.getElementById("openSettingsButton"),
+                sidebar: document.getElementById("sidebar"),
+                dropArea: document.getElementById("dropArea"),
+                bookmarkList: document.getElementById("bookmarkList"),
+                exportBookmarksButton: document.getElementById(
+                    "exportBookmarksButton",
+                ),
+                importBookmarksButton: document.getElementById(
+                    "importBookmarksButton",
+                ),
+                importFileInput: document.getElementById("importFileInput"),
+                viewModeButtons: document.querySelectorAll(".viewModeButton"),
+                mainContent: document.getElementById("mainContent"),
+                editBookmarkOverlay: document.getElementById(
+                    "editBookmarkOverlay",
+                ),
+                editTitleInput: document.getElementById("editTitleInput"),
+                editCategoryInput: document.getElementById("editCategoryInput"),
+                editFaviconInput: document.getElementById("editFaviconInput"),
+                editIconSelector: document.getElementById("editIconSelector"),
+                cancelEditButton: document.getElementById("cancelEditButton"),
+                saveEditButton: document.getElementById("saveEditButton"),
+                deleteBookmarkButton: document.getElementById(
+                    "deleteBookmarkButton",
+                ),
+                settingsOverlay: document.getElementById("settingsOverlay"),
+                fontSizeInput: document.getElementById("fontSizeInput"),
+                sidebarWidthInput: document.getElementById("sidebarWidthInput"),
+                cancelSettingsButton: document.getElementById(
+                    "cancelSettingsButton",
+                ),
+                saveSettingsButton:
+                    document.getElementById("saveSettingsButton"),
+            };
+
+            // Load bookmarks from local storage
+            function loadBookmarksFromStorage() {
+                const storedData = localStorage.getItem("bookmarks");
+                if (storedData) {
+                    try {
+                        bookmarkData = JSON.parse(storedData);
+                    } catch (e) {
+                        bookmarkData = [];
+                    }
+                }
+            }
+
+            // Save bookmarks to local storage
+            function saveBookmarksToStorage() {
+                localStorage.setItem("bookmarks", JSON.stringify(bookmarkData));
+            }
+
+            loadBookmarksFromStorage();
+
+            // Load saved view mode
+            const storedViewMode = localStorage.getItem("viewMode");
+            if (storedViewMode) {
+                currentViewMode = storedViewMode;
+            }
+
+            // Load font size
+            const storedFontSize = localStorage.getItem("fontSize");
+            if (storedFontSize) {
+                document.documentElement.style.setProperty(
+                    "--base-font-size",
+                    storedFontSize + "px",
+                );
+            }
+
+            // Load sidebar width
+            const storedSidebarWidth = localStorage.getItem("sidebarWidth");
+            if (storedSidebarWidth) {
+                document.documentElement.style.setProperty(
+                    "--sidebar-width",
+                    storedSidebarWidth + "px",
+                );
+            }
+
+            // Highlight the current view mode button
+            function updateViewModeButtons() {
+                elements.viewModeButtons.forEach((btn) => {
+                    btn.classList.toggle(
+                        "active",
+                        btn.dataset.mode === currentViewMode,
+                    );
+                });
+            }
+            updateViewModeButtons();
+
+            // When a view mode button is clicked, change the current view mode
+            elements.viewModeButtons.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    currentViewMode = btn.dataset.mode;
+                    if (currentViewMode === "date") {
+                        sortByDateAscending = !sortByDateAscending;
+                    } else if (currentViewMode === "name") {
+                        sortByNameAscending = !sortByNameAscending;
+                    }
+                    localStorage.setItem("viewMode", currentViewMode);
+                    updateViewModeButtons();
+                    displayBookmarks();
+                });
+            });
+
+            // Toggle sidebar visibility
+            elements.toggleSidebarButton.addEventListener("click", () => {
+                isSidebarVisible = !isSidebarVisible;
+                elements.sidebar.style.display = isSidebarVisible
+                    ? "block"
+                    : "none";
+                elements.mainContent.style.marginLeft = isSidebarVisible
+                    ? getComputedStyle(
+                          document.documentElement,
+                      ).getPropertyValue("--sidebar-width")
+                    : "0";
+                localStorage.setItem(
+                    "sidebarVisible",
+                    JSON.stringify(isSidebarVisible),
+                );
+            });
+
+            // Open settings overlay
+            elements.openSettingsButton.addEventListener("click", () => {
+                elements.settingsOverlay.classList.add("show");
+                elements.fontSizeInput.value =
+                    parseInt(
+                        getComputedStyle(
+                            document.documentElement,
+                        ).getPropertyValue("--base-font-size"),
+                    ) || 16;
+
+                elements.sidebarWidthInput.value =
+                    parseInt(
+                        getComputedStyle(
+                            document.documentElement,
+                        ).getPropertyValue("--sidebar-width"),
+                    ) || 250;
+            });
+
+            // Cancel settings changes
+            elements.cancelSettingsButton.addEventListener("click", () => {
+                elements.settingsOverlay.classList.remove("show");
+            });
+
+            // Save settings changes
+            elements.saveSettingsButton.addEventListener("click", () => {
+                const newFontSize = elements.fontSizeInput.value;
+                if (newFontSize >= 10 && newFontSize <= 32) {
+                    document.documentElement.style.setProperty(
+                        "--base-font-size",
+                        newFontSize + "px",
+                    );
+                    localStorage.setItem("fontSize", newFontSize);
+                }
+
+                const newSidebarWidth = elements.sidebarWidthInput.value;
+                if (newSidebarWidth >= 100 && newSidebarWidth <= 600) {
+                    document.documentElement.style.setProperty(
+                        "--sidebar-width",
+                        newSidebarWidth + "px",
+                    );
+                    localStorage.setItem("sidebarWidth", newSidebarWidth);
+                    if (isSidebarVisible) {
+                        elements.mainContent.style.marginLeft =
+                            newSidebarWidth + "px";
+                    }
+                }
+
+                elements.settingsOverlay.classList.remove("show");
+            });
+
+            // Handle drag and drop for adding bookmarks
+            elements.dropArea.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                elements.dropArea.classList.add("dragover");
+            });
+
+            elements.dropArea.addEventListener("dragleave", () => {
+                elements.dropArea.classList.remove("dragover");
+            });
+
+            elements.dropArea.addEventListener("drop", async (e) => {
+                e.preventDefault();
+                elements.dropArea.classList.remove("dragover");
+                const droppedData =
+                    e.dataTransfer.getData("text/uri-list") ||
+                    e.dataTransfer.getData("text/plain");
+                const url = droppedData.trim();
+
+                if (!url.startsWith("http")) {
+                    alert("Invalid URL dropped.");
+                    return;
+                }
+
+                const { title, favicon } = await fetchBookmarkMetadata(url);
+                bookmarkData.push({
+                    url: url,
+                    title: title,
+                    favicon: favicon,
+                    category: "",
+                    dateAdded: Date.now(),
+                    lastClicked: null,
+                    icon: "",
+                });
+                saveBookmarksToStorage();
+                displayBookmarks();
+            });
+
+            // Fetch metadata like title and favicon from the dropped URL
+            async function fetchBookmarkMetadata(url) {
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) {
+                        throw new Error(
+                            `HTTP error! status: ${response.status}`,
+                        );
+                    }
+                    const html = await response.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, "text/html");
+
+                    const titleElement = doc.querySelector("title");
+                    const faviconElement =
+                        doc.querySelector('link[rel="icon"]') ||
+                        doc.querySelector('link[rel="shortcut icon"]');
+
+                    let pageTitle = titleElement
+                        ? titleElement.innerText.trim()
+                        : url;
+                    let pageFavicon = faviconElement ? faviconElement.href : "";
+
+                    if (pageFavicon && pageFavicon.startsWith("/")) {
+                        try {
+                            const urlObj = new URL(url);
+                            pageFavicon = urlObj.origin + pageFavicon;
+                        } catch {
+                            pageFavicon = "";
+                        }
+                    }
+
+                    return { title: pageTitle, favicon: pageFavicon };
+                } catch (err) {
+                    console.error("Error fetching metadata:", err);
+                    return { title: url, favicon: "" };
+                }
+            }
+
+            // Export bookmarks as pretty-printed JSON
+            elements.exportBookmarksButton.addEventListener("click", () => {
+                const formattedJson = JSON.stringify(bookmarkData, null, 2);
+                const dataStr =
+                    "data:text/json;charset=utf-8," +
+                    encodeURIComponent(formattedJson);
+                const downloadLink = document.createElement("a");
+                downloadLink.setAttribute("href", dataStr);
+                downloadLink.setAttribute("download", "bookmarks.json");
+                downloadLink.click();
+            });
+
+            // Import bookmarks from a JSON file
+            elements.importBookmarksButton.addEventListener("click", () => {
+                elements.importFileInput.click();
+            });
+
+            elements.importFileInput.addEventListener("change", () => {
+                const file = elements.importFileInput.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    try {
+                        const importedData = JSON.parse(evt.target.result);
+                        if (!Array.isArray(importedData)) {
+                            alert("Invalid file format.");
+                            return;
+                        }
+                        bookmarkData = bookmarkData.concat(importedData);
+                        saveBookmarksToStorage();
+                        displayBookmarks();
+                    } catch {
+                        alert("Invalid file format.");
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            // Track when a bookmark is clicked, to sort by recent later
+            function onBookmarkClick(bookmark) {
+                bookmark.lastClicked = Date.now();
+                saveBookmarksToStorage();
+            }
+
+            // Delete a bookmark from the list
+            function deleteBookmark(bookmark) {
+                const index = bookmarkData.indexOf(bookmark);
+                if (index > -1) {
+                    bookmarkData.splice(index, 1);
+                    saveBookmarksToStorage();
+                    displayBookmarks();
+                }
+            }
+
+            // Edit a bookmark (show the edit overlay)
+            function editBookmark(bookmark) {
+                currentlyEditingBookmark = bookmark;
+                elements.editTitleInput.value = bookmark.title || "";
+                elements.editCategoryInput.value = bookmark.category || "";
+                elements.editFaviconInput.value = bookmark.favicon || "";
+                elements.editIconSelector.value = bookmark.icon || "";
+                elements.editBookmarkOverlay.classList.add("show");
+            }
+
+            elements.cancelEditButton.addEventListener("click", () => {
+                elements.editBookmarkOverlay.classList.remove("show");
+                currentlyEditingBookmark = null;
+            });
+
+            elements.deleteBookmarkButton.addEventListener("click", () => {
+                if (currentlyEditingBookmark) {
+                    deleteBookmark(currentlyEditingBookmark);
+                }
+                elements.editBookmarkOverlay.classList.remove("show");
+                currentlyEditingBookmark = null;
+            });
+
+            elements.saveEditButton.addEventListener("click", () => {
+                if (currentlyEditingBookmark) {
+                    currentlyEditingBookmark.title =
+                        elements.editTitleInput.value;
+                    currentlyEditingBookmark.category =
+                        elements.editCategoryInput.value;
+                    currentlyEditingBookmark.favicon =
+                        elements.editFaviconInput.value;
+                    currentlyEditingBookmark.icon =
+                        elements.editIconSelector.value;
+                    saveBookmarksToStorage();
+                    displayBookmarks();
+                }
+                elements.editBookmarkOverlay.classList.remove("show");
+                currentlyEditingBookmark = null;
+            });
+
+            // Determine which bookmarks to show, depending on the current view mode
+            function getDisplayedBookmarks() {
+                let bookmarksToShow = [...bookmarkData];
+
+                if (currentViewMode === "recent") {
+                    bookmarksToShow.sort(
+                        (a, b) => (b.lastClicked || 0) - (a.lastClicked || 0),
+                    );
+                } else if (currentViewMode === "date") {
+                    bookmarksToShow.sort((a, b) =>
+                        sortByDateAscending
+                            ? a.dateAdded - b.dateAdded
+                            : b.dateAdded - a.dateAdded,
+                    );
+                } else if (currentViewMode === "name") {
+                    bookmarksToShow.sort((a, b) => {
+                        const comparison = a.title.localeCompare(
+                            b.title,
+                            undefined,
+                            {
+                                sensitivity: "base",
+                            },
+                        );
+                        return sortByNameAscending ? comparison : -comparison;
+                    });
+                }
+                // "default" mode or "categories" don't change the order here
+
+                return bookmarksToShow;
+            }
+
+            // Create a single bookmark DOM element
+            function createBookmarkElement(bookmark) {
+                const container = document.createElement("div");
+                container.className = "bookmarkItem";
+
+                // Middle-click opens the edit overlay
+                container.addEventListener("auxclick", (e) => {
+                    if (e.button === 1) {
+                        e.preventDefault();
+                        editBookmark(bookmark);
+                    }
+                });
+
+                // Show favicon if present, else show fallback icon if chosen
+                if (bookmark.favicon) {
+                    const img = document.createElement("img");
+                    img.src = bookmark.favicon;
+                    img.width = 16;
+                    img.height = 16;
+                    img.style.marginRight = "8px";
+                    container.appendChild(img);
+                } else if (bookmark.icon) {
+                    const iconElement = document.createElement("i");
+                    iconElement.className = bookmark.icon;
+                    iconElement.style.marginRight = "8px";
+                    container.appendChild(iconElement);
+                }
+
+                const link = document.createElement("a");
+                link.href = bookmark.url;
+                link.target = "_blank";
+                link.textContent = bookmark.title || bookmark.url;
+                link.addEventListener("click", () => onBookmarkClick(bookmark));
+                container.appendChild(link);
+
+                if (bookmark.category) {
+                    const categorySpan = document.createElement("span");
+                    categorySpan.textContent = ` [${bookmark.category}]`;
+                    categorySpan.style.color = "#666";
+                    container.appendChild(categorySpan);
+                }
+
+                // No delete icon here, deletion is handled in the edit overlay
+
+                return container;
+            }
+
+            // Display all bookmarks on the page
+            function displayBookmarks() {
+                elements.bookmarkList.innerHTML = "";
+                const displayedBookmarks = getDisplayedBookmarks();
+
+                if (displayedBookmarks.length === 0) {
+                    elements.bookmarkList.textContent =
+                        "No bookmarks saved yet.";
+                    return;
+                }
+
+                if (currentViewMode === "categories") {
+                    // Group by category
+                    const categoryGroups = {};
+                    for (let bm of displayedBookmarks) {
+                        const cat = bm.category || "Uncategorized";
+                        if (!categoryGroups[cat]) categoryGroups[cat] = [];
+                        categoryGroups[cat].push(bm);
+                    }
+
+                    const sortedCategories = Object.keys(categoryGroups).sort();
+                    sortedCategories.forEach((cat) => {
+                        const categoryHeading = document.createElement("h3");
+                        categoryHeading.className = "categoryHeader";
+                        categoryHeading.textContent = cat;
+                        elements.bookmarkList.appendChild(categoryHeading);
+
+                        categoryGroups[cat].forEach((bm) => {
+                            elements.bookmarkList.appendChild(
+                                createBookmarkElement(bm),
+                            );
+                        });
+                    });
+                } else {
+                    // Just list them all
+                    displayedBookmarks.forEach((bm) => {
+                        elements.bookmarkList.appendChild(
+                            createBookmarkElement(bm),
+                        );
+                    });
+                }
+            }
+
+            // Initialize view
+            displayBookmarks();
+
+            // Restore sidebar visibility
+            const storedSidebarVisible = localStorage.getItem("sidebarVisible");
+            if (storedSidebarVisible !== null) {
+                isSidebarVisible = JSON.parse(storedSidebarVisible);
+                elements.sidebar.style.display = isSidebarVisible
+                    ? "block"
+                    : "none";
+                elements.mainContent.style.marginLeft = isSidebarVisible
+                    ? getComputedStyle(
+                          document.documentElement,
+                      ).getPropertyValue("--sidebar-width")
+                    : "0";
+            }
+        </script>
+    </body>
+</html>

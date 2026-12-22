@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Perp Position Planner</title>
+  <!-- twind CDN for utility classes -->
+  <script src="https://cdn.twind.style" crossorigin></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans p-6">
+  <h1 class="text-xl mb-6 font-bold">Perp Position Planner</h1>
+
+  <!-- row wrapper -->
+  <div class="flex flex-wrap gap-6">
+    <!-- Settings & Actions (other-inputs-card) -->
+    <div id="other-inputs-card" class="bg-white shadow rounded p-4 border flex-1 min-w-[300px]">
+      <h2 class="text-lg font-semibold mb-4">Settings & Actions</h2>
+      <label class="block mb-2 text-sm font-medium">Asset Symbol
+        <input id="symbol" class="w-full border rounded p-2 mt-1" value="Asset"/>
+      </label>
+      <div class="flex gap-2 mb-4">
+        <label class="flex-1 text-sm font-medium">Fee % (notional)
+          <input id="feeRate" type="number" step="0.0001" value="0.0008" class="w-full border rounded p-2 mt-1"/>
+        </label>
+        <label class="flex-1 text-sm font-medium">Maint. k
+          <input id="mmConst" type="number" step="0.0001" value="0.9" class="w-full border rounded p-2 mt-1"/>
+        </label>
+      </div>
+      <button onclick="applyCSV()" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded px-4 py-2 mr-2 text-sm">Add / Update Ledger</button>
+      <button onclick="resetAll()" class="bg-red-500 hover:bg-red-600 text-white rounded px-4 py-2 text-sm">Reset Table</button>
+    </div>
+
+    <!-- CSV input (csv-card) -->
+    <div id="csv-card" class="bg-white shadow rounded p-4 border flex-1 min-w-[300px]">
+      <h2 class="text-lg font-semibold mb-4">CSV Lines</h2>
+      <textarea id="csvLines" class="w-full border rounded p-2 font-mono h-60 leading-5" spellcheck="false">entry price, collateral, leverage
+104000     , 100 , 80
+103000     , 100 , 2
+102000     , 100 , 2
+101000     , 100 , 2
+100000     , 100 , 2
+99000      , 100 , 2</textarea>
+    </div>
+
+    <!-- Cumulative Stats -->
+    <div id="cumulative-card" class="bg-white shadow rounded p-4 border flex-1 min-w-[300px]">
+      <h2 class="text-lg font-semibold mb-2">Cumulative Stats</h2>
+      <div id="cumulativeContent" class="text-sm text-slate-700">Click a 📊 icon in the ledger to see details here.</div>
+    </div>
+
+    <!-- Entry Breakdown (last) -->
+    <div id="entry-breakdown-card" class="bg-white shadow rounded p-4 border flex-1 min-w-[300px]">
+      <h2 class="text-lg font-semibold mb-2">Entry Breakdown</h2>
+      <div id="breakdownContent" class="text-sm text-slate-700">Click a 📊 icon in the ledger to see details here.</div>
+    </div>
+  </div>
+
+  <!-- Ledger Card -->
+  <div id="ledger-card" class="bg-white shadow rounded p-4 border mt-6">
+    <h2 class="text-lg font-semibold mb-4">Ledger</h2>
+    <div class="overflow-x-auto">
+      <table id="ledger" class="min-w-full text-sm">
+        <thead class="bg-slate-100 text-center font-medium">
+          <tr>
+            <th class="px-2 py-1">#</th>
+            <th class="px-2 py-1">Qty</th>
+            <th class="px-2 py-1">Entry Px</th>
+            <th class="px-2 py-1">Notional</th>
+            <th class="px-2 py-1">Net Collat</th>
+            <th class="px-2 py-1">Cum Notional</th>
+            <th class="px-2 py-1">Cum Coll</th>
+            <th class="px-2 py-1">Eff Lvg</th>
+            <th class="px-2 py-1">Avg Entry</th>
+            <th class="px-2 py-1">Liq Px</th>
+            <th class="px-2 py-1">🔍</th>
+          </tr>
+        </thead>
+        <tbody class="text-right" id="ledgerBody"></tbody>
+      </table>
+    </div>
+    <p id="hint" class="text-center text-slate-500 mt-2">📋 No positions yet.</p>
+    <div id="totals" class="hidden flex-wrap gap-4 text-sm mt-4 bg-slate-50 p-3 rounded border">
+      <div>Total Collateral: <span id="totColl"></span></div>
+      <div>Position Size: <span id="totQty"></span> <span id="sym"></span> / <span id="totNotional"></span></div>
+      <div>Effective Leverage: <span id="totLev"></span></div>
+      <div>Current Liq Px: <span id="totLiq"></span></div>
+    </div>
+  </div>
+
+<script>
+const pos=[];
+const q = sel => document.querySelector(sel);
+const val = id => document.getElementById(id).value;
+
+function parseCSV(text){
+  return text.trim().split(/\n+/).filter(l=>l.replace(/,/g,'').trim()).map(l=>{
+    if(l.toLowerCase().includes('price')) return null;
+    const [p,c,lvg]=l.split(/\s*,\s*/).map(Number);
+    return (p&&c&&lvg)?{price:p,collateral:c,leverage:lvg}:null;
+  }).filter(Boolean);
+}
+
+function applyCSV(){
+  const rows=parseCSV(val('csvLines'));
+  if(!rows.length){alert('CSV invalid');return;}
+  resetAll(false);
+  rows.forEach(addPosition);
+}
+
+function addPosition({price,collateral:C,leverage:L}){
+  const fee=parseFloat(val('feeRate'))||0;
+  const symbol=val('symbol')||'Asset';
+  const netColl=C/(1+L*fee);
+  const notional=netColl*L;
+  const qty=notional/price;
+  pos.push({price,C,L,netColl,notional,qty,symbol});
+  render();
+}
+
+function resetAll(rerender=true){pos.length=0;if(rerender) render();}
+
+function render(){
+  const k=parseFloat(val('mmConst'))||0.9;
+  const body=q('#ledgerBody');body.innerHTML='';
+  if(!pos.length){
+    q('#hint').classList.remove('hidden');
+    q('#totals').classList.add('hidden');
+    q('#breakdownContent').innerHTML = 'Click a 📊 icon in the ledger to see details here.';
+    q('#cumulativeContent').innerHTML = 'Click a 📊 icon in the ledger to see details here.';
+    return;
+  }
+  q('#hint').classList.add('hidden');
+  let cumNot=0,cumColl=0,totQty=0,avg=0,liq=0,sym='';
+  pos.forEach((p,i)=>{
+    cumNot+=p.notional;cumColl+=p.netColl;totQty+=p.qty;sym=p.symbol;
+    avg=(avg*(totQty-p.qty)+p.price*p.qty)/totQty;
+    const lev=cumNot/cumColl;
+    liq=avg*(1-(k/lev));
+
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class='px-2'>${i+1}</td><td class='px-2'>${p.qty.toFixed(4)}</td><td class='px-2'>${p.price.toFixed(2)}</td><td class='px-2'>$${p.notional.toFixed(2)}</td><td class='px-2'>${p.netColl.toFixed(2)}</td><td class='px-2'>$${cumNot.toFixed(2)}</td><td class='px-2'>${cumColl.toFixed(2)}</td><td class='px-2'>${lev.toFixed(1)}×</td><td class='px-2'>${avg.toFixed(2)}</td><td class='px-2'>${liq.toFixed(2)}</td><td class='px-2 text-center cursor-pointer select-none'>📊</td>`;
+    // click handler for breakdown
+    tr.lastElementChild.onclick=()=>showBreakdown(i,cumNot,cumColl,lev,avg,liq);
+    body.appendChild(tr);
+  });
+  // totals
+  q('#totals').classList.remove('hidden');
+  q('#totColl').textContent=cumColl.toFixed(2)+' USDC';
+  q('#totQty').textContent=totQty.toFixed(4);
+  q('#sym').textContent=sym;
+  q('#totNotional').textContent='$'+cumNot.toFixed(2);
+  q('#totLev').textContent=(cumNot/cumColl).toFixed(1)+'×';
+  q('#totLiq').textContent=liq.toFixed(2);
+}
+
+function showBreakdown(idx,cNot,cColl,lev,avg,liq){
+  const p=pos[idx];
+  const fee=parseFloat(val('feeRate'))||0;
+  const k=parseFloat(val('mmConst'))||0.9;
+  q('#breakdownContent').innerHTML=`<div class='space-y-1'>
+    <div><strong>Row #${idx+1}</strong></div>
+    <div>Entry Price: $${p.price}</div>
+    <div>Collateral: ${p.C}</div>
+    <div>Slider Leverage: ${p.L}×</div>
+    <hr class='my-1'>
+    <div><strong>Notional Size Calculation</strong></div>
+    <div>Net Collateral = Collateral / (1 + Leverage × Fee)</div>
+    <div>&nbsp;&nbsp;= ${p.C} / (1 + ${p.L} × ${fee}) = ${p.netColl.toFixed(4)}</div>
+    <div>Notional Size = Net Collateral × Leverage</div>
+    <div>&nbsp;&nbsp;= ${p.netColl.toFixed(4)} × ${p.L} = <strong>$${p.notional.toFixed(2)}</strong></div>
+    <div>Quantity = Notional Size / Entry Price</div>
+    <div>&nbsp;&nbsp;= ${p.notional.toFixed(2)} / ${p.price} = ${p.qty.toFixed(4)}</div>
+  </div>`;
+
+  q('#cumulativeContent').innerHTML = `<div class='space-y-1'>
+    <div><em>Cumulative after row #${idx + 1}</em></div>
+    <div>Cum Notional: <strong class="text-teal-600 italic">$${cNot.toFixed(2)}</strong></div>
+    <div>Cum Collateral: <strong class="text-purple-600 italic">${cColl.toFixed(2)}</strong></div>
+    <div>Avg Entry Price: <strong class="text-amber-600 italic">$${avg.toFixed(2)}</strong></div>
+    <div>Maintenance k: ${k}</div>
+    <hr class='my-1'>
+    <div><strong>Effective Leverage Calculation</strong></div>
+    <div>Effective Lvg = Cum Notional / Cum Collateral</div>
+    <div>&nbsp;&nbsp;= <strong class="text-teal-600 italic">$${cNot.toFixed(2)}</strong> / <strong class="text-purple-600 italic">${cColl.toFixed(2)}</strong> = <strong>${lev.toFixed(1)}×</strong></div>
+    <hr class='my-1'>
+    <div><strong>Liquidation Price Calculation</strong></div>
+    <div>Liq Price = Avg Entry × (1 - Maintenance k / Effective Lvg)</div>
+    <div>&nbsp;&nbsp;= <strong class="text-amber-600 italic">${avg.toFixed(2)}</strong> × (1 - ${k} / ${lev.toFixed(1)}) = <strong>$${liq.toFixed(2)}</strong></div>
+  </div>`;
+}
+
+// auto load default csv
+applyCSV();
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Better Motherfucking Website</title>
+        
+        <!-- 1. Define import map before any modules -->
+        <script type="importmap">
+            {
+                "imports": {
+                    "react": "https://esm.sh/react@19",
+                    "react-dom/client": "https://esm.sh/react-dom@19/client",
+                    "react-markdown": "https://esm.sh/react-markdown@9"
+                }
+            }
+        </script>
+
+        <!-- 2. Shim to make bare imports work -->
+        <script src="https://unpkg.com/es-module-shims@1.8.1/dist/es-module-shims.js"></script>
+
+        <!-- 3. Babel standalone for in-browser JSX + ESM compilation -->
+        <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+        <script src="https://cdn.twind.style" crossorigin></script>
+    </head>
+    <body>
+        <div id="root"></div>
+
+        <script type="text/babel" data-type="module" data-presets="react">
+            import React, { useState, useEffect } from "react";
+            import ReactDOM from "react-dom/client";
+            import ReactMarkdown from "react-markdown";
+
+            // Twind class definitions
+            const twClasses = {
+                body: "bg-gray-50 text-gray-800 font-serif leading-relaxed m-0 p-0",
+                container: "max-w-2xl mx-auto px-6 py-8",
+                reactSection: "mt-8 p-6 bg-blue-50 border border-blue-200 rounded-lg",
+                reactContainer: "space-y-4",
+                reactMessage: "text-lg text-green-600 font-semibold",
+                buttonContainer: "flex items-center space-x-4 flex-wrap",
+                btn: "px-4 py-2 rounded font-medium transition-colors cursor-pointer border-none",
+                btnPrimary: "bg-blue-500 hover:bg-blue-600 text-white",
+                btnSecondary: "bg-gray-500 hover:bg-gray-600 text-white",
+                helpText: "text-sm text-gray-600"
+            };
+
+            // Markdown content
+            const markdownContent = `# This is *still* an amazing website.
+
+And it's much more perfect than the last guy's.
+
+## Seriously, it takes minimal effort to improve this content.
+
+**7 declarations.**
+
+That's how much CSS it took to turn that [grotesque pile of content](http://motherwebsite.com/) into this easy-to-read masterpiece. It's so very simple and it *still* has all the glory of the original perfect website:
+
+- It's *still* lightweight and loads fast
+- *Still* fits on all your small screens
+- *Still* looks the same in all your different browsers
+- The website's *still* accessible to every user that visits your site
+- It's *still* legible and gets your point across
+
+### And guess what, friend:
+
+You never knew it, but it's easy to improve readability on your site. Here's how.
+
+## Let it breathe
+
+Look at lines 1 and 2 of some poorly designed website you're building. Assuming they're not married they probably shouldn't be humping. The defaults are trash -- pick a minimum \`line-height: 1.4\` for body copy. Headings should be tighter. If you can't see that...you might disagree.
+
+If your text hits the side of the browser, please reconsider. You ever see a book like that? Yes? What a poorly designed book.
+
+## A little less contrast
+
+Black on white? How often do you see that kind of contrast in real life? Tone it down a bit, friend. I would've even made this site's background a nice \`#EEEEEE\` if I wasn't so focused on keeping declarations to a lean 7 lines.
+
+## Size Matters
+
+I know your partner says otherwise, but it's true. Bump that body copy to render close to 16px or more. Smaller type works well for print, not the screen.
+
+## Line-width, friend
+
+Looking at an LCD screen is strainful enough. Don't make me read a line of text that's 200 characters long. Keep it to a nice 60-80 and users might actually read more than one sentence of your content.
+
+### Yes, this is *also* a bit of satire, my friend
+
+I love what the creator of [this site's inspiration](http://motherwebsite.com/) did. What I'm saying is that it's so, so simple to make sites easier to read. Websites are often designed poorly by default, they are functional, high-performing, and accessible, but they're also very unattractive. You and all the other web designers out there need to make them better.
+
+> "You're uninformed if you use default browser styles."
+> 
+> — Eleanor Roosevelt
+
+---
+
+## Epilogue
+
+Inspired by the geniuses behind [motherfuckingwebsite.com](http://motherwebsite.com/) and [txti](http://txti.es).
+
+This page—that isn't a total eyesore—was created by [me](https://twitter.com/drew_mc) with help from [him](https://twitter.com/gabehammersmith).`;
+
+            // Custom markdown components with Twind styling
+            const markdownComponents = {
+                h1: ({ children }) => (
+                    <h1 className="text-4xl font-bold text-gray-900 mb-2 leading-tight">
+                        {children}
+                    </h1>
+                ),
+                h2: ({ children }) => (
+                    <h2 className="text-2xl font-semibold text-gray-900 mb-4 mt-8">
+                        {children}
+                    </h2>
+                ),
+                h3: ({ children }) => (
+                    <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                        {children}
+                    </h3>
+                ),
+                p: ({ children }) => (
+                    <p className="mb-4 text-lg leading-7">
+                        {children}
+                    </p>
+                ),
+                a: ({ href, children }) => (
+                    <a href={href} className="text-blue-600 hover:text-blue-800 underline transition-colors">
+                        {children}
+                    </a>
+                ),
+                ul: ({ children }) => (
+                    <ul className="list-disc list-inside mb-6 space-y-2 text-lg leading-7">
+                        {children}
+                    </ul>
+                ),
+                li: ({ children }) => (
+                    <li>{children}</li>
+                ),
+                code: ({ children }) => (
+                    <code className="bg-gray-200 px-2 py-1 rounded font-mono text-sm">
+                        {children}
+                    </code>
+                ),
+                blockquote: ({ children }) => (
+                    <blockquote className="border-l-4 border-blue-500 pl-6 py-4 mb-6 bg-blue-50 italic text-lg">
+                        {children}
+                    </blockquote>
+                ),
+                hr: () => (
+                    <hr className="border-gray-300 my-8" />
+                ),
+                em: ({ children }) => (
+                    <em className="italic text-blue-600">{children}</em>
+                ),
+                strong: ({ children }) => (
+                    <strong className="font-bold">{children}</strong>
+                )
+            };
+
+            // React Test Component
+            function ReactTest() {
+                const [count, setCount] = useState(0);
+                const [message, setMessage] = useState("React is working! 🎉");
+
+                return (
+                    <div className={twClasses.reactContainer}>
+                        <p className={twClasses.reactMessage}>{message}</p>
+                        <div className={twClasses.buttonContainer}>
+                            <button
+                                onClick={() => setCount(count + 1)}
+                                className={`${twClasses.btn} ${twClasses.btnPrimary}`}
+                            >
+                                Click me! ({count})
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setCount(0);
+                                    setMessage("Counter reset! React is definitely working! ✨");
+                                }}
+                                className={`${twClasses.btn} ${twClasses.btnSecondary}`}
+                            >
+                                Reset
+                            </button>
+                        </div>
+                        <p className={twClasses.helpText}>
+                            If you can see this component and the buttons work, React is successfully loaded!
+                        </p>
+                    </div>
+                );
+            }
+
+            // Main App Component
+            function App() {
+                useEffect(() => {
+                    // Apply body classes using Twind
+                    document.body.className = twClasses.body;
+                }, []);
+
+                return (
+                    <div className={twClasses.container}>
+                        {/* Render markdown content */}
+                        <ReactMarkdown components={markdownComponents}>
+                            {markdownContent}
+                        </ReactMarkdown>
+                        
+                        {/* React Test Component */}
+                        <div className={twClasses.reactSection}>
+                            <h3 className="text-xl font-semibold text-gray-900 mb-4">React Test Component</h3>
+                            <ReactTest />
+                        </div>
+                    </div>
+                );
+            }
+
+            // Render the app
+            const root = ReactDOM.createRoot(document.getElementById("root"));
+            root.render(<App />);
+        </script>
+    </body>
+</html>

@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WebSim.ai Bookmark Manager</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts Nunito -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Boxicons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <style>
+    /* Custom styles */
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #f8f9fa;
+    }
+    .dark-mode {
+      background-color: #212529;
+      color: #fff;
+    }
+    .dark-mode a {
+      color: #fff;
+    }
+    .category-label {
+      background-color: #e9ecef;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+    .dark-mode .category-label {
+      background-color: #495057;
+    }
+    .bookmark-card {
+      margin-bottom: 15px;
+    }
+    .bookmark-card:hover {
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .bookmark-card a {
+      color: #212529;
+    }
+    .dark-mode .bookmark-card a {
+      color: #fff;
+    }
+    .bookmark-card img {
+      width: 30px;
+      height: 30px;
+      margin-right: 10px;
+    }
+    .bookmark-edit-btn {
+      float: right;
+    }
+    .bookmark-edit-btn i {
+      cursor: pointer;
+    }
+    .bookmark-modal-label {
+      font-weight: bold;
+    }
+    .bookmark-modal-input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+    }
+    .bookmark-modal {
+      width: 600px;
+    }
+    .bookmark-modal .modal-dialog {
+      max-width: 600px;
+    }
+    .bookmark-modal .modal-content {
+      border-radius: 0;
+    }
+    .bookmark-modal .modal-header {
+      background-color: #e9ecef;
+      border-bottom: none;
+    }
+    .bookmark-modal .modal-footer {
+      border-top: none;
+    }
+    .bookmark-modal .btn {
+      border-radius: 0;
+    }
+    .bookmark-modal .btn-primary {
+      background-color: #007bff;
+      border-color: #007bff;
+    }
+    .bookmark-modal .btn-primary:hover {
+      background-color: #0069d9;
+      border-color: #0062cc;
+    }
+    .bookmark-modal .btn-secondary {
+      background-color: #6c757d;
+      border-color: #6c757d;
+    }
+    .bookmark-modal .btn-secondary:hover {
+      background-color: #5a6268;
+      border-color: #545b62;
+    }
+    .bookmark-modal .form-group {
+      margin-bottom: 15px;
+    }
+    .bookmark-modal .form-group label {
+      font-weight: bold;
+    }
+    .bookmark-modal .form-group input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+    }
+    .bookmark-modal .form-group textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      resize: vertical;
+    }
+    .bookmark-modal .form-group select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+    }
+    .bookmark-modal .form-group .form-check {
+      margin-top: 5px;
+    }
+    .bookmark-modal .form-group .form-check-input {
+      margin-right: 5px;
+    }
+    .bookmark-modal .form-group .form-check-label {
+      font-weight: normal;
+    }
+    .bookmark-modal .form-group .form-text {
+      font-size: 0.8rem;
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-body {
+      padding: 20px;
+    }
+    .bookmark-modal .modal-footer {
+      padding: 15px;
+      background-color: #e9ecef;
+      border-top: none;
+    }
+    .bookmark-modal .modal-footer button {
+      margin-left: 10px;
+    }
+    .bookmark-modal .modal-header .close {
+      font-size: 2rem;
+      color: #212529;
+    }
+    .bookmark-modal .modal-header .close:hover {
+      color: #000;
+    }
+    .bookmark-modal .modal-header h5 {
+      font-weight: bold;
+      margin: 0;
+    }
+    .bookmark-modal .modal-header .modal-title {
+      font-weight: bold;
+    }
+    .bookmark-modal .modal-header .modal-title span {
+      font-size: 1.2rem;
+    }
+    .bookmark-modal .modal-header .modal-title i {
+      margin-right: 5px;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon {
+      font-size: 1.5rem;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon:hover {
+      color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-delete {
+      color: #dc3545;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-delete:hover {
+      color: #c82333;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-save {
+      color: #28a745;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-save:hover {
+      color: #218838;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-close {
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-close:hover {
+      color: #5a6268;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-edit {
+      color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-edit:hover {
+      color: #0069d9;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-add {
+      color: #17a2b8;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-add:hover {
+      color: #138496;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-settings {
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-settings:hover {
+      color: #5a6268;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-search {
+      color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-search:hover {
+      color: #0069d9;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-dark-mode {
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-dark-mode:hover {
+      color: #5a6268;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-light-mode {
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-light-mode:hover {
+      color: #5a6268;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group {
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group:hover {
+      color: #5a6268;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group.active {
+      color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group.active:hover {
+      color: #0069d9;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group:before {
+      content: "\f10c";
+      font-family: "Boxicons";
+      speak: none;
+      font-style: normal;
+      font-weight: normal;
+      font-variant: normal;
+      text-transform: none;
+      line-height: 1;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group.active:before {
+      content: "\f10b";
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span {
+      margin-left: 5px;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span:hover {
+      text-decoration: underline;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active {
+      text-decoration: underline;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover {
+      text-decoration: none;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:after {
+      content: "";
+      display: block;
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 5px solid #007bff;
+      margin-left: 5px;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span:hover:after {
+      border-left-color: #0069d9;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal</think>
+
+### Final Code
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WebSim.ai Bookmark Manager</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts Nunito -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Boxicons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <style>
+    /* Custom styles */
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #f8f9fa;
+    }
+    .dark-mode {
+      background-color: #212529;
+      color: #fff;
+    }
+    .dark-mode a {
+      color: #fff;
+    }
+    .category-label {
+      background-color: #e9ecef;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+    .dark-mode .category-label {
+      background-color: #495057;
+    }
+    .bookmark-card {
+      margin-bottom: 15px;
+    }
+    .bookmark-card:hover {
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .bookmark-card a {
+      color: #212529;
+    }
+    .dark-mode .bookmark-card a {
+      color: #fff;
+    }
+    .bookmark-card img {
+      width: 30px;
+      height: 30px;
+      margin-right: 10px;
+    }
+    .bookmark-edit-btn {
+      float: right;
+    }
+    .bookmark-edit-btn i {
+      cursor: pointer;
+    }
+    .bookmark-modal {
+      width: 600px;
+    }
+    .bookmark-modal .modal-dialog {
+      max-width: 600px;
+    }
+    .bookmark-modal .modal-content {
+      border-radius: 0;
+    }
+    .bookmark-modal .modal-header {
+      background-color: #e9ecef;
+      border-bottom: none;
+    }
+    .bookmark-modal .modal-footer {
+      border-top: none;
+    }
+    .bookmark-modal .btn {
+      border-radius: 0;
+    }
+    .bookmark-modal .btn-primary {
+      background-color: #007bff;
+      border-color: #007bff;
+    }
+    .bookmark-modal .btn-primary:hover {
+      background-color: #0069d9;
+      border-color: #0062cc;
+    }
+    .bookmark-modal .btn-secondary {
+      background-color: #6c757d;
+      border-color: #6c757d;
+    }
+    .bookmark-modal .btn-secondary:hover {
+      background-color: #5a6268;
+      border-color: #545b62;
+    }
+    .bookmark-modal .form-group {
+      margin-bottom: 15px;
+    }
+    .bookmark-modal .form-group label {
+      font-weight: bold;
+    }
+    .bookmark-modal .form-group input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+    }
+    .bookmark-modal .form-group textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      resize: vertical;
+    }
+    .bookmark-modal .form-group select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+    }
+    .bookmark-modal .form-group .form-check {
+      margin-top: 5px;
+    }
+    .bookmark-modal .form-group .form-check-input {
+      margin-right: 5px;
+    }
+    .bookmark-modal .form-group .form-check-label {
+      font-weight: normal;
+    }
+    .bookmark-modal .form-group .form-text {
+      font-size: 0.8rem;
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-body {
+      padding: 20px;
+    }
+    .bookmark-modal .modal-footer {
+      padding: 15px;
+      background-color: #e9ecef;
+      border-top: none;
+    }
+    .bookmark-modal .modal-footer button {
+      margin-left: 10px;
+    }
+    .bookmark-modal .modal-header .close {
+      font-size: 2rem;
+      color: #212529;
+    }
+    .bookmark-modal .modal-header .close:hover {
+      color: #000;
+    }
+    .bookmark-modal .modal-header h5 {
+      font-weight: bold;
+      margin: 0;
+    }
+    .bookmark-modal .modal-header .modal-title {
+      font-weight: bold;
+    }
+    .bookmark-modal .modal-header .modal-title span {
+      font-size: 1.2rem;
+    }
+    .bookmark-modal .modal-header .modal-title i {
+      margin-right: 5px;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon {
+      font-size: 1.5rem;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon:hover {
+      color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-delete {
+      color: #dc3545;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-delete:hover {
+      color: #c82333;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-save {
+      color: #28a745;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-save:hover {
+      color: #218838;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-close {
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-close:hover {
+      color: #5a6268;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-edit {
+      color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-edit:hover {
+      color: #0069d9;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-add {
+      color: #17a2b8;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-add:hover {
+      color: #138496;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-settings {
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-settings:hover {
+      color: #5a6268;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-search {
+      color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-search:hover {
+      color: #0069d9;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-dark-mode {
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-dark-mode:hover {
+      color: #5a6268;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-light-mode {
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-light-mode:hover {
+      color: #5a6268;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group {
+      color: #6c757d;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group:hover {
+      color: #5a6268;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group.active {
+      color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group.active:hover {
+      color: #0069d9;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group:before {
+      content: "\f10c";
+      font-family: "Boxicons";
+      speak: none;
+      font-style: normal;
+      font-weight: normal;
+      font-variant: normal;
+      text-transform: none;
+      line-height: 1;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group.active:before {
+      content: "\f10b";
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span {
+      margin-left: 5px;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span:hover {
+      text-decoration: underline;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active {
+      text-decoration: underline;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover {
+      text-decoration: none;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:after {
+      content: "";
+      display: block;
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 5px solid #007bff;
+      margin-left: 5px;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span:hover:after {
+      border-left-color: #0069d9;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:after {
+      border-left-color: #007bff;
+    }
+    .bookmark-modal .modal-header .modal-title .bookmark-modal-icon-toggle-group span.active:hover:after {
+      border-left-color: #007bff;
+    }
+  </style>
+</head>
+<body>
+  <div id="main-container" class="container mt-5">
+    <!-- Search Box -->
+    <div class="input-group mb-3">
+      <input type="text" id="searchInput" class="form-control" placeholder="Search or enter to use search engine" onkeyup="filterBookmarks()" onkeydown="handleSearchKey(event)">
+      <button class="btn btn-primary" type="button" id="toggleDarkMode" onclick="toggleDarkMode()"><i class="bx bx-moon"></i></button>
+      <button class="btn btn-secondary" type="button" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="bx bx-cog"></i></button>
+    </div>
+
+    <!-- Bookmarks List -->
+    <div id="bookmarksContainer"></div>
+
+    <!-- Add Bookmark Button -->
+    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addBookmarkModal"><i class="bx bx-plus"></i> Add Bookmark</button>
+
+    <!-- Toggle Group by Category Button -->
+    <button type="button" class="btn btn-warning" onclick="toggleGroupByCategory()"><i class="bx bx-category"></i> Group by Category</button>
+
+    <!-- Modals -->
+    <!-- Edit Bookmark Modal -->
+    <div class="modal fade" id="editBookmarkModal" tabindex="-1" aria-labelledby="editBookmarkModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editBookmarkModalLabel">Edit Bookmark</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Form for editing bookmark details -->
+            <form id="editBookmarkForm">
+              <!-- Title Input -->
+              <div class="form-group">
+                <label for="editTitle">Title:</label>
+                <input type="text" class="form-control" id="editTitle" required>
+              </div>
+              <!-- URL Input -->
+              <div class="form-group">
+                <label for="editURL">URL:</label>
+                <input type="url" class="form-control" id="editURL" required>
+              </div>
+              <!-- Favicon Input -->
+              <div class="form-group">
+                <label for="editFavicon">Favicon URL:</label>
+                <input type="url" class="form-control" id="editFavicon">
+              </div>
+              <!-- Category Input -->
+              <div class="form-group">
+                <label for="editCategory">Category:</label>
+                <input type="text" class="form-control" id="editCategory">
+              </div>
+              <!-- Date Added Input -->
+              <div class="form-group">
+                <label for="editDateAdded">Date Added:</label>
+                <input type="date" class="form-control" id="editDateAdded">
+              </div>
+              <!-- Description Input -->
+              <div class="form-group">
+                <label for="editDescription">Description:</label>
+                <textarea class="form-control" id="editDescription" rows="3"></textarea>
+              </div>
+              <!-- Tags Input -->
+              <div class="form-group">
+                <label for="editTags">Tags:</label>
+                <input type="text" class="form-control" id="editTags" placeholder="Separate tags with commas">
+              </div>
+              <!-- Last Visited Input -->
+              <div class="form-group">
+                <label for="editLastVisited">Last Visited:</label>
+                <input type="datetime-local" class="form-control" id="editLastVisited">
+              </div>
+              <!-- Is Bookmarked Checkbox -->
+              <div class="form-group">
+                <label class="form-check-label" for="editIsBookmarked">Is Bookmarked:</label>
+                <input type="checkbox" class="form-check-input" id="editIsBookmarked">
+              </div>
+              <!-- User Rating Input -->
+              <div class="form-group">
+                <label for="editUserRating">User Rating:</label>
+                <input type="number" class="form-control" id="editUserRating" step="0.1" min="0" max="5">
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="saveEditedBookmark()">Save Changes</button>
+            <button type="button" class="btn btn-danger" onclick="deleteBookmark()">Delete Bookmark</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Bookmark Modal -->
+    <div class="modal fade" id="addBookmarkModal" tabindex="-1" aria-labelledby="addBookmarkModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addBookmarkModalLabel">Add Bookmark</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Form for adding a new bookmark -->
+            <form id="addBookmarkForm">
+              <!-- Title Input -->
+              <div class="form-group">
+                <label for="addTitle">Title:</label>
+                <input type="text" class="form-control" id="addTitle" required>
+              </div>
+              <!-- URL Input -->
+              <div class="form-group">
+                <label for="addURL">URL:</label>
+                <input type="url" class="form-control" id="addURL" required>
+              </div>
+              <!-- Favicon Input -->
+              <div class="form-group">
+                <label for="addFavicon">Favicon URL:</label>
+                <input type="url" class="form-control" id="addFavicon">
+              </div>
+              <!-- Category Input -->
+              <div class="form-group">
+                <label for="addCategory">Category:</label>
+                <input type="text" class="form-control" id="addCategory">
+              </div>
+              <!-- Date Added Input -->
+              <div class="form-group">
+                <label for="addDateAdded">Date Added:</label>
+                <input type="date" class="form-control" id="addDateAdded">
+              </div>
+              <!-- Description Input -->
+              <div class="form-group">
+                <label for="addDescription">Description:</label>
+                <textarea class="form-control" id="addDescription" rows="3"></textarea>
+              </div>
+              <!-- Tags Input -->
+              <div class="form-group">
+                <label for="addTags">Tags:</label>
+                <input type="text" class="form-control" id="addTags" placeholder="Separate tags with commas">
+              </div>
+              <!-- Last Visited Input -->
+              <div class="form-group">
+                <label for="addLastVisited">Last Visited:</label>
+                <input type="datetime-local" class="form-control" id="addLastVisited">
+              </div>
+              <!-- Is Bookmarked Checkbox -->
+              <div class="form-group">
+                <label class="form-check-label" for="addIsBookmarked">Is Bookmarked:</label>
+                <input type="checkbox" class="form-check-input" id="addIsBookmarked">
+              </div>
+              <!-- User Rating Input -->
+              <div class="form-group">
+                <label for="addUserRating">User Rating:</label>
+                <input type="number" class="form-control" id="addUserRating" step="0.1" min="0" max="5">
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class

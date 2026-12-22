@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aqua">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Notes - Session 3</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-base-200">
+    <div class="container mx-auto p-4">
+        <div class="flex flex-col gap-6">
+            <!-- Header -->
+            <div class="text-center">
+                <h1 class="text-4xl font-bold">Class Notes</h1>
+                <p class="text-lg opacity-70">Session 3</p>
+            </div>
+
+            <!-- Testing Card -->
+            <div class="card bg-base-100 shadow-xl">
+                <div class="card-body">
+                    <h2 class="card-title">Testing Section</h2>
+                    <div class="flex flex-col gap-4">
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Test Name</span>
+                            </label>
+                            <input type="text" placeholder="Enter test name" class="input input-bordered" />
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Test Description</span>
+                            </label>
+                            <textarea class="textarea textarea-bordered" placeholder="Describe the test..."></textarea>
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text">Test Status</span>
+                            </label>
+                            <select class="select select-bordered">
+                                <option disabled selected>Select status</option>
+                                <option>Not Started</option>
+                                <option>In Progress</option>
+                                <option>Completed</option>
+                                <option>Failed</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="label cursor-pointer">
+                                <span class="label-text">Mark as Priority</span>
+                                <input type="checkbox" class="checkbox checkbox-primary" />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Last Session Recap -->
+            <div class="card bg-base-100 shadow-xl">
+                <div class="card-body">
+                    <h2 class="card-title">Last Session Recap</h2>
+                    <div class="form-control">
+                        <textarea class="textarea textarea-bordered h-32" placeholder="What did we cover in the last session?"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Notes -->
+            <div class="card bg-base-100 shadow-xl">
+                <div class="card-body">
+                    <h2 class="card-title">Today's Notes</h2>
+                    <div class="form-control">
+                        <textarea class="textarea textarea-bordered h-64" placeholder="Take your notes here..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Next Session Planning -->
+            <div class="card bg-base-100 shadow-xl">
+                <div class="card-body">
+                    <h2 class="card-title">Next Session Planning</h2>
+                    <div class="form-control">
+                        <textarea class="textarea textarea-bordered h-32" placeholder="What should we prepare for the next session?"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end gap-4">
+                <button class="btn btn-outline">Save Draft</button>
+                <button class="btn btn-primary">Save Notes</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

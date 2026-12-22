@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base href="https://arfanc.neocities.org/bookmarks_t1/" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enhanced Multi-View Bookmark Gallery</title>
+    <link
+        rel="icon"
+        type="image/png"
+        href="https://arfanc.neocities.org/assets/black_box 0_1.png"
+        sizes="32x32"
+    />
+    <link
+        href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+        rel="stylesheet"
+    />
+    <script
+        src="https://cdn.jsdelivr.net/npm/alpinejs@3.12.0/dist/cdn.min.js"
+        defer
+    ></script>
+    <link
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        rel="stylesheet"
+    />
+    <style>
+        /* Add CSS variables for themes */
+        :root {
+            --bg-color: #f0f0f0;
+            --text-color: #000;
+            --button-bg: #fff;
+            --button-text: #000;
+            --button-border: #000;
+            --card-bg: #fff;
+            --card-border: #000;
+            --sidebar-bg: #f0f0f0;
+            --sidebar-border: #000;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --text-color: #fff;
+            --button-bg: #333;
+            --button-text: #fff;
+            --button-border: #fff;
+            --card-bg: #2a2a2a;
+            --card-border: #fff;
+            --sidebar-bg: #2a2a2a;
+            --sidebar-border: #fff;
+        }
+
+        [data-theme="retro"] {
+            --bg-color: #fdf6e3;
+            --text-color: #586e75;
+            --button-bg: #eee8d5;
+            --button-text: #586e75;
+            --button-border: #93a1a1;
+            --card-bg: #eee8d5;
+            --card-border: #93a1a1;
+            --sidebar-bg: #eee8d5;
+            --sidebar-border: #93a1a1;
+            font-family: "Courier New", monospace;
+        }
+
+        body {
+            font-family: "Courier New", monospace;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .filter-button,
+        .view-switcher-button {
+            transition: all 0.2s ease;
+            border: 1px solid var(--button-border);
+            padding: 4px 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+        }
+
+        .filter-button:hover,
+        .view-switcher-button:hover {
+            background-color: var(--button-text);
+            color: var(--button-bg);
+        }
+
+        .bookmark-card {
+            border: 0px solid var(--card-border);
+            background-color: var(--card-bg);
+            transition: all 0.2s ease;
+        }
+
+        .filter-sidebar {
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+        }
+
+        /* Settings Overlay */
+        .settings-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            color: var(--text-color);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .settings-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--sidebar-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .settings-content {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .settings-footer {
+            padding: 1rem;
+            border-top: 1px solid var(--sidebar-border);
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* Context Menu */
+        .context-menu {
+            position: absolute;
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+        }
+
+        .context-menu-item {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .context-menu-item:hover {
+            background-color: var(--button-bg);
+            color: var(--button-text);
+        }
+
+        /* Search Bar */
+        .search-bar {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            z-index: 100;
+            width: 100%;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .search-dropdown-item {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .search-dropdown-item:hover,
+        .search-dropdown-item.active {
+            background-color: var(--button-bg);
+            color: var(--button-text);
+        }
+    </style>
+</head>
+<body
+    class="p-4 md:p-8"
+    x-data="appData()"
+    x-init="init()"
+    :data-theme="theme"
+    @contextmenu.prevent="contextMenuHandler($event)"
+    @click="closeContextMenu()"
+>
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row">
+        <!-- Settings Button -->
+        <button
+            @click="toggleSettings"
+            class="fixed top-4 right-16 z-50 bg-green-500 text-white p-2 rounded-full shadow-lg"
+        >
+            <i class="fas fa-cog"></i>
+        </button>
+
+        <!-- Add theme toggle button -->
+        <button
+            @click="toggleTheme"
+            class="fixed top-4 right-4 z-50 bg-blue-500 text-white p-2 rounded-full shadow-lg"
+        >
+            <i
+                class="fas"
+                :class="{
+            'fa-sun': theme === 'light',
+            'fa-moon': theme === 'dark',
+            'fa-clock': theme === 'retro'
+        }"
+            ></i>
+        </button>
+
+        <!-- Mobile Sidebar Toggle -->
+        <button
+            @click="toggleSidebar"
+            class="md:hidden fixed top-4 left-4 z-50 bg-blue-500 text-white p-2 rounded-full shadow-lg"
+        >
+            <i
+                class="fas"
+                :class="sidebarOpen ? 'fa-times' : 'fa-filter'"
+            ></i>
+        </button>
+
+        <!-- Enhanced Filter Sidebar -->
+        <div
+            :class="{'open': sidebarOpen}"
+            class="filter-sidebar fixed md:static top-0 left-0 h-full md:h-auto bg-white md:bg-transparent z-40 w-64 p-6 md:pr-8 overflow-y-auto"
+        >
+            <h2 class="text-2xl font-bold mb-6 text-black">Filters</h2>
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold mb-4 text-black">
+                    Sections
+                </h3>
+                <div class="space-y-2">
+                    <template x-for="section in sections" :key="section">
+                        <button
+                            @click="setSection(section)"
+                            :class="{'bg-black text-white': selectedSection === section, 'bg-white text-black': selectedSection !== section}"
+                            class="filter-button w-full mb-2"
+                            x-text="section"
+                        ></button>
+                    </template>
+                </div>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold mb-4 text-black">
+                    Categories
+                </h3>
+                <div class="space-y-2">
+                    <template
+                        x-for="category in categories"
+                        :key="category"
+                    >
+                        <button
+                            @click="setCategory(category)"
+                            :class="{'bg-black text-white': selectedCategory === category, 'bg-white text-black': selectedCategory !== category}"
+                            class="filter-button w-full mb-2"
+                            x-text="category"
+                        ></button>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 mt-16 md:mt-0 p-4">
+            <h1 class="text-4xl font-bold mb-8 text-center text-black">
+                Multi-View Bookmark Gallery
+            </h1>
+
+            <!-- Search Bar -->
+            <div class="mb-8 flex justify-center items-center">
+                <div class="search-bar w-full max-w-lg">
+                    <input
+                        type="text"
+                        x-model="searchQuery"
+                        @keydown.down.prevent="navigateSearchResults(1)"
+                        @keydown.up.prevent="navigateSearchResults(-1)"
+                        @keydown.enter.prevent="selectSearchResult()"
+                        placeholder="Search..."
+                        class="w-full p-2 border border-gray-300 rounded"
+                        autofocus
+                    />
+                    <div class="absolute right-2 top-2">
+                        <select x-model="searchMode" class="border border-gray-300 rounded p-1">
+                            <option value="bookmarks">Bookmarks</option>
+                            <option value="duckduckgo">DuckDuckGo</option>
+                            <option value="perplexity">Perplexity</option>
+                        </select>
+                    </div>
+                    <div
+                        x-show="searchQuery && searchMode === 'bookmarks' && filteredSearchResults.length"
+                        class="search-dropdown"
+                    >
+                        <template x-for="(result, index) in filteredSearchResults" :key="result.title">
+                            <div
+                                :class="{'active': index === selectedSearchIndex}"
+                                class="search-dropdown-item"
+                                @click="goToBookmark(result)"
+                                x-text="result.title"
+                            ></div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced View Switcher -->
+            <div class="mb-8 flex justify-center space-x-4">
+                <button
+                    @click="setView('gallery')"
+                    :class="{'bg-black text-white': view === 'gallery', 'bg-white text-black': view !== 'gallery'}"
+                    class="view-switcher-button flex items-center justify-center"
+                >
+                    <i class="fas fa-th-large mr-2"></i>Gallery
+                </button>
+                <button
+                    @click="setView('compact')"
+                    :class="{'bg-black text-white': view === 'compact', 'bg-white text-black': view !== 'compact'}"
+                    class="view-switcher-button flex items-center justify-center"
+                >
+                    <i class="fas fa-th mr-2"></i>Compact
+                </button>
+                <button
+                    @click="setView('table')"
+                    :class="{'bg-black text-white': view === 'table', 'bg-white text-black': view !== 'table'}"
+                    class="view-switcher-button flex items-center justify-center"
+                >
+                    <i class="fas fa-table mr-2"></i>Table
+                </button>
+                <button
+                    @click="setView('list')"
+                    :class="{'bg-black text-white': view === 'list', 'bg-white text-black': view !== 'list'}"
+                    class="view-switcher-button flex items-center justify-center"
+                >
+                    <i class="fas fa-list mr-2"></i>List
+                </button>
+            </div>
+
+            <!-- Enhanced Gallery View -->
+            <div
+                x-show="view === 'gallery'"
+                class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+            >
+                <template
+                    x-for="bookmark in filteredBookmarks()"
+                    :key="bookmark.id"
+                >
+                    <div
+                        class="bookmark-card rounded-lg shadow-md overflow-hidden relative"
+                        :style="`border-top: 4px solid ${bookmark.color};`"
+                        @contextmenu.prevent="openContextMenu($event, bookmark)"
+                    >
+                        <img
+                            :src="bookmark.image_url"
+                            :alt="bookmark.title + ' logo'"
+                            class="w-full h-48 object-cover"
+                            width="400"
+                            height="300"
+                        />
+                        <div class="p-4">
+                            <h2
+                                class="text-xl font-semibold mb-2"
+                                x-text="bookmark.title"
+                            ></h2>
+                            <p class="text-sm text-gray-500 mb-2">
+                                <span x-text="bookmark.section"></span> /
+                                <span x-text="bookmark.category"></span>
+                            </p>
+                            <p
+                                class="text-gray-600"
+                                x-text="bookmark.description"
+                            ></p>
+                            <a
+                                :href="bookmark.url"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="mt-4 inline-block text-blue-500 hover:underline"
+                                >Visit Site</a
+                            >
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Other views (compact, table, list) would follow the same pattern with @contextmenu.prevent and other enhancements -->
+
+        </div>
+    </div>
+
+    <!-- Settings Overlay -->
+    <div
+        x-show="settingsOpen"
+        class="settings-overlay"
+        @click.away="settingsOpen = false"
+    >
+        <div class="settings-header">
+            <h2 class="text-2xl font-bold">Settings</h2>
+            <button @click="settingsOpen = false" class="text-xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="settings-content">
+            <h3 class="text-lg font-semibold mb-4">CSV Data</h3>
+            <textarea
+                x-model="csvData"
+                class="w-full h-full border border-gray-300 rounded p-2"
+            ></textarea>
+        </div>
+        <div class="settings-footer">
+            <button
+                @click="saveCsvData"
+                class="bg-blue-500 text-white px-4 py-2 rounded"
+            >
+                Save
+            </button>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div
+        x-show="contextMenuOpen"
+        class="context-menu"
+        :style="{ top: contextMenuY + 'px', left: contextMenuX + 'px' }"
+    >
+        <div
+            class="context-menu-item"
+            @click="editBookmark(contextMenuBookmark)"
+        >
+            Edit Bookmark
+        </div>
+    </div>
+
+    <!-- Edit Bookmark Modal -->
+    <div
+        x-show="editBookmarkModalOpen"
+        class="settings-overlay"
+        @click.away="editBookmarkModalOpen = false"
+    >
+        <div class="settings-header">
+            <h2 class="text-2xl font-bold">Edit Bookmark</h2>
+            <button @click="editBookmarkModalOpen = false" class="text-xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="settings-content">
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-1">Title</label>
+                <input
+                    x-model="editBookmarkData.title"
+                    type="text"
+                    class="w-full border border-gray-300 rounded p-2"
+                />
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-1">Section</label>
+                <input
+                    x-model="editBookmarkData.section"
+                    type="text"
+                    class="w-full border border-gray-300 rounded p-2"
+                />
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-1">Category</label>
+                <input
+                    x-model="editBookmarkData.category"
+                    type="text"
+                    class="w-full border border-gray-300 rounded p-2"
+                />
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-1">Color</label>
+                <input
+                    x-model="editBookmarkData.color"
+                    type="color"
+                    class="w-full border border-gray-300 rounded p-2"
+                />
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-1">URL</label>
+                <input
+                    x-model="editBookmarkData.url"
+                    type="text"
+                    class="w-full border border-gray-300 rounded p-2"
+                />
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-1">Description</label>
+                <textarea
+                    x-model="editBookmarkData.description"
+                    class="w-full border border-gray-300 rounded p-2"
+                ></textarea>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-1">Image URL</label>
+                <input
+                    x-model="editBookmarkData.image_url"
+                    type="text"
+                    class="w-full border border-gray-300 rounded p-2"
+                />
+            </div>
+        </div>
+        <div class="settings-footer">
+            <button
+                @click="saveEditedBookmark"
+                class="bg-blue-500 text-white px-4 py-2 rounded"
+            >
+                Save
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function appData() {
+            return {
+                view: localStorage.getItem('view') || 'gallery',
+                bookmarks: [],
+                sections: [],
+                categories: [],
+                selectedSection: localStorage.getItem('selectedSection') || 'All',
+                selectedCategory: localStorage.getItem('selectedCategory') || 'All',
+                sidebarOpen: false,
+                theme: localStorage.getItem('theme') || 'light',
+                settingsOpen: false,
+                csvData: localStorage.getItem('csvData') || 'title,section,category,color,url,description,image_url',
+                contextMenuOpen: false,
+                contextMenuX: 0,
+                contextMenuY: 0,
+                contextMenuBookmark: null,
+                editBookmarkModalOpen: false,
+                editBookmarkData: {},
+                searchQuery: '',
+                searchMode: 'bookmarks',
+                filteredSearchResults: [],
+                selectedSearchIndex: -1,
+
+                toggleTheme() {
+                    const themes = ['light', 'dark', 'retro'];
+                    const currentIndex = themes.indexOf(this.theme);
+                    this.theme = themes[(currentIndex + 1) % themes.length];
+                    localStorage.setItem('theme', this.theme);
+                },
+                toggleSettings() {
+                    this.settingsOpen = !this.settingsOpen;
+                },
+                async init() {
+                    try {
+                        this.parseCsvData();
+                        this.$watch('csvData', () => {
+                            this.parseCsvData();
+                        });
+                        this.$watch('searchQuery', () => {
+                            if (this.searchMode === 'bookmarks') {
+                                this.filteredSearchResults = this.bookmarks.filter(b =>
+                                    b.title.toLowerCase().includes(this.searchQuery.toLowerCase())
+                                );
+                            }
+                        });
+                    } catch (error) {
+                        console.error('Failed to initialize app:', error);
+                        alert('Sorry, we encountered an error loading your bookmarks. Please try again later.');
+                    }
+                },
+                parseCsvData() {
+                    const csv = this.csvData;
+                    const rows = csv.split('\n').slice(1);
+                    this.bookmarks = rows.map((row, index) => {
+                        const [title, section, category, color, url, description, image_url] = row.split(',');
+                        return { id: index, title, section, category, color, url, description, image_url };
+                    });
+                    this.sections = ['All', ...new Set(this.bookmarks.map(b => b.section))].sort();
+                    this.categories = ['All', ...new Set(this.bookmarks.map(b => b.category))].sort();
+                    localStorage.setItem('csvData', this.csvData);
+                },
+                filteredBookmarks() {
+                    return this.bookmarks.filter(b =>
+                        (this.selectedSection === 'All' || b.section === this.selectedSection) &&
+                        (this.selectedCategory === 'All' || b.category === this.selectedCategory) &&
+                        (b.title.toLowerCase().includes(this.searchQuery.toLowerCase()))
+                    );
+                },
+                setView(newView) {
+                    this.view = newView;
+                    localStorage.setItem('view', newView);
+                },
+                setSection(section) {
+                    this.selectedSection = section;
+                    localStorage.setItem('selectedSection', section);
+                },
+                setCategory(category) {
+                    this.selectedCategory = category;
+                    localStorage.setItem('selectedCategory', category);
+                },
+                toggleSidebar() {
+                    this.sidebarOpen = !this.sidebarOpen;
+                },
+                saveCsvData() {
+                    this.parseCsvData();
+                    this.settingsOpen = false;
+                },
+                contextMenuHandler(event) {
+                    // Empty handler to prevent default context menu
+                },
+                openContextMenu(event, bookmark) {
+                    this.contextMenuX = event.pageX;
+                    this.contextMenuY = event.pageY;
+                    this.contextMenuOpen = true;
+                    this.contextMenuBookmark = bookmark;
+                },
+                closeContextMenu() {
+                    this.contextMenuOpen = false;
+                },
+                editBookmark(bookmark) {
+                    this.editBookmarkData = { ...bookmark };
+                    this.editBookmarkModalOpen = true;
+                    this.closeContextMenu();
+                },
+                saveEditedBookmark() {
+                    const index = this.bookmarks.findIndex(b => b.id === this.editBookmarkData.id);
+                    if (index !== -1) {
+                        this.bookmarks.splice(index, 1, { ...this.editBookmarkData });
+                        this.updateCsvData();
+                    }
+                    this.editBookmarkModalOpen = false;
+                },
+                updateCsvData() {
+                    const header = 'title,section,category,color,url,description,image_url';
+                    const rows = this.bookmarks.map(b => {
+                        return `${b.title},${b.section},${b.category},${b.color},${b.url},${b.description},${b.image_url}`;
+                    });
+                    this.csvData = [header, ...rows].join('\n');
+                },
+                navigateSearchResults(direction) {
+                    if (this.filteredSearchResults.length === 0) return;
+                    this.selectedSearchIndex += direction;
+                    if (this.selectedSearchIndex < 0) {
+                        this.selectedSearchIndex = this.filteredSearchResults.length - 1;
+                    } else if (this.selectedSearchIndex >= this.filteredSearchResults.length) {
+                        this.selectedSearchIndex = 0;
+                    }
+                },
+                selectSearchResult() {
+                    if (this.searchMode === 'bookmarks') {
+                        if (this.selectedSearchIndex >= 0 && this.selectedSearchIndex < this.filteredSearchResults.length) {
+                            this.goToBookmark(this.filteredSearchResults[this.selectedSearchIndex]);
+                        }
+                    } else {
+                        this.searchExternal();
+                    }
+                },
+                goToBookmark(bookmark) {
+                    window.open(bookmark.url, '_blank');
+                },
+                searchExternal() {
+                    const query = encodeURIComponent(this.searchQuery);
+                    let url = '';
+                    if (this.searchMode === 'duckduckgo') {
+                        url = `https://duckduckgo.com/?q=${query}`;
+                    } else if (this.searchMode === 'perplexity') {
+                        url = `https://www.perplexity.ai/search?q=${query}`;
+                    }
+                    window.open(url, '_blank');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
