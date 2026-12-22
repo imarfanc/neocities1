@@ -1,0 +1,543 @@
+:root {
+    --bg-color: #ffffff;
+    --text-color: #343a40;
+    --border-color: #dee2e6;
+    --input-bg: #ffffff;
+    --input-border: #ced4da;
+    --btn-primary-bg: #007bff;
+    --btn-primary-color: #ffffff;
+    --total-bg: #e9ecef;
+}
+
+.dark-mode {
+    --bg-color: #1a1a1a;
+    --text-color: #f0f0f0;
+    --border-color: #444;
+    --input-bg: #2a2a2a;
+    --input-border: #555;
+    --btn-primary-bg: #0056b3;
+    --btn-primary-color: #ffffff;
+    --total-bg: #2a2a2a;
+}
+
+body {
+    font-family: "Quicksand", sans-serif;
+    color: var(--text-color);
+    background-color: var(--bg-color);
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.denomination-group {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 0.1rem solid var(--border-color);
+}
+
+.form-control {
+    background-color: var(--input-bg);
+    border-color: var(--input-border);
+    color: var(--text-color);
+}
+
+.form-control:focus {
+    background-color: var(--input-bg);
+    color: var(--text-color);
+}
+
+.total-display {
+    background-color: var(--total-bg);
+    padding: 1rem;
+    border-radius: 8px;
+    margin-top: 1rem;
+    font-size: 1.25rem;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.denomination-label {
+    font-weight: 600;
+    margin-bottom: 0;
+    font-size: 1.1rem;
+    display: inline-block;
+    width: 120px;
+}
+
+.subtotal {
+    font-weight: 500;
+    color: var(--text-color);
+    text-align: right;
+    margin-left: 10px;
+}
+
+.denomination-input {
+    font-size: 1.2rem;
+    text-align: center;
+    height: 3.125rem;
+    width: 100px;
+}
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 0.5rem;
+    flex-wrap: nowrap;
+}
+
+#customAmountInput {
+    width: calc(100% - 8.125rem - 8.125rem);
+}
+
+#customAmountLabel {
+    width: 7.5rem;
+}
+
+#addCustomAmountBtn {
+    width: 7.5rem;
+}
+
+.custom-amounts-list {
+    margin-top: 1rem;
+    padding-left: 0;
+    list-style: none;
+}
+
+.custom-amount-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.3125rem;
+    border-bottom: 0.1rem solid var(--border-color);
+}
+
+.remove-custom-amount {
+    color: #dc3545;
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0.25rem 0.5rem;
+}
+
+#rightColumn .denomination-group {
+    margin-bottom: 1.5rem;
+}
+
+.alert {
+    position: relative;
+    padding-right: 3rem;
+}
+
+.alert .btn-danger {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+}
+
+/* Hide arrows in number input fields */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield; /* Firefox */
+}
+
+.dark-mode #dateInfo {
+    color: #800000; /* Dark maroon color */
+}
+
+/* Fix for dark mode dateInfo color - override Bootstrap's text-muted */
+.dark-mode #dateInfo.text-muted {
+    color: #800000 !important;
+}
+
+/* Update the column styles */
+#leftColumn {
+    transition: width 0.3s ease;
+    padding: 0 15px; /* Add padding for content */
+    flex: 0 0 auto; /* Prevent flex growth/shrink */
+}
+
+#rightColumn {
+    transition: width 0.3s ease;
+    padding: 0 15px; /* Add padding for content */
+    flex: 1; /* Allow right column to take remaining space */
+}
+
+/* Update the column controls styles */
+.column-controls {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    justify-content: center;
+}
+
+.size-btn {
+    padding: 0.25rem 0.5rem;
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-color);
+    border: none;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    transition: opacity 0.3s;
+}
+
+.size-btn:hover {
+    opacity: 0.8;
+}
+
+.expected-amount {
+    margin-top: 1rem;
+    padding: 1rem;
+    background-color: var(--total-bg);
+    border-radius: 8px;
+}
+
+.summary-section {
+    margin-top: 2rem;
+    padding: 1rem;
+    background-color: var(--total-bg);
+    border-radius: 8px;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.summary-item:last-child {
+    border-bottom: none;
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Sidebar styles */
+#historySidebar {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 350px;
+    background-color: var(--bg-color);
+    border-left: 1px solid var(--border-color);
+    padding: 1rem;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    z-index: 1000;
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+}
+
+#historySidebar.open {
+    transform: translateX(0);
+}
+
+/* Settings overlay styles */
+#settingsOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+#settingsOverlay.open {
+    display: flex;
+}
+
+.settings-panel {
+    position: relative;
+    background-color: var(--bg-color);
+    padding: 2rem;
+    border-radius: 0.5rem;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.settings-panel h3 {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.settings-panel .btn-danger {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+.settings-panel .btn-danger:hover {
+    background-color: #bb2d3b;
+    border-color: #b02a37;
+}
+
+.settings-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: var(--text-color);
+    font-size: 2rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    line-height: 1;
+    transition: opacity 0.2s;
+}
+
+.settings-close:hover {
+    opacity: 0.7;
+}
+
+#settingsBtn {
+    position: fixed;
+    right: 20px;
+    bottom: 80px;
+    z-index: 1001;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-color);
+    border: none;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+#historySidebar h3 {
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.history-item {
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    background-color: var(--bg-color);
+}
+
+.history-item:hover {
+    background-color: var(--total-bg);
+    transform: translateY(-2px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.history-item-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.history-item-total {
+    color: var(--text-color);
+    font-size: 1.1rem;
+}
+
+.history-item-date {
+    font-size: 1rem;
+    color: var(--text-color);
+}
+
+.history-item-info {
+    font-size: 0.9rem;
+    color: var(--text-color);
+    opacity: 0.8;
+}
+
+#toggleHistoryBtn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1001;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-color);
+    border: none;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+#lastSavedInfo {
+    font-size: 0.8rem;
+    color: var(--text-color);
+    opacity: 0.7;
+    text-align: center;
+    margin-top: 0.5rem;
+    line-height: 1.4;
+}
+
+.save-button {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-color);
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.save-button:hover {
+    opacity: 0.9;
+}
+
+.save-button i {
+    font-size: 1.1rem;
+}
+
+.week-group {
+    margin-bottom: 2rem;
+}
+
+.week-header {
+    background-color: var(--total-bg);
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+}
+
+.week-total {
+    color: var(--text-color);
+    opacity: 0.9;
+}
+
+#addMissingDayOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+#addMissingDayOverlay.open {
+    display: flex;
+}
+
+.missing-day-warning {
+    color: #dc3545;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    display: none;
+}
+
+.missing-day-warning.show {
+    display: block;
+}
+
+/* Past day indicator styles */
+#pastDayIndicator {
+    display: none;
+    background-color: #dc3545;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    font-weight: 500;
+    animation: pulse 2s infinite;
+}
+
+#pastDayIndicator.show {
+    display: block;
+}
+
+#pastDayIndicator i {
+    margin-right: 0.5rem;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+.dark-mode #pastDayIndicator {
+    background-color: #b02a37;
+}
+
+#mainContainer.past-day {
+    border: 3px solid #dc3545;
+    border-radius: 0.5rem;
+}
+
+.dark-mode #mainContainer.past-day {
+    border-color: #b02a37;
+}
+
+#returnToTodayBtn {
+    display: none;
+    margin-left: 1rem;
+}
+
+#returnToTodayBtn.show {
+    display: inline-flex;
+}
+
+/* Date input styling */
+input[type="date"] {
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-color);
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    font-family: "Quicksand", sans-serif;
+    transition: border-color 0.3s, background-color 0.3s;
+}
+
+input[type="date"]:focus {
+    outline: none;
+    border-color: var(--btn-primary-bg);
+    background-color: var(--input-bg);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: var(--date-picker-filter, none);
+    cursor: pointer;
+}
+
+.dark-mode input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}

@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base href="/" />
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>redbull</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-color: #ffffff;
+        --text-color: #343a40;
+        --border-color: #dee2e6;
+        --input-bg: #ffffff;
+        --input-border: #ced4da;
+        --btn-primary-bg: #007bff;
+        --btn-primary-color: #ffffff;
+        --btn-success-bg: #28a745;
+        --btn-success-color: #ffffff;
+        --settings-overlay-bg: rgba(0, 0, 0, 0.5);
+        --settings-content-bg: #ffffff;
+      }
+      .dark-mode {
+        --bg-color: #1a1a1a;
+        --text-color: #f0f0f0;
+        --border-color: #444;
+        --input-bg: #2a2a2a;
+        --input-border: #555;
+        --btn-primary-bg: #0056b3;
+        --btn-primary-color: #ffffff;
+        --btn-success-bg: #1e7e34;
+        --btn-success-color: #ffffff;
+        --settings-overlay-bg: rgba(255, 255, 255, 0.1);
+        --settings-content-bg: #2a2a2a;
+      }
+      body {
+        font-family: 'Quicksand', sans-serif;
+        color: var(--text-color);
+        background-color: var(--bg-color);
+        padding-bottom: 20px;
+        transition: background-color 0.3s, color 0.3s;
+      }
+      h1,
+      h2,
+      h3,
+      label {
+        font-weight: 600;
+      }
+      .btn {
+        margin-right: 10px;
+        margin-bottom: 10px;
+      }
+      .btn-custom {
+        background-color: var(--btn-primary-bg);
+        border-color: var(--btn-primary-bg);
+        color: var(--btn-primary-color);
+      }
+      .btn-custom:hover {
+        background-color: #0056b3;
+        border-color: #0056b3;
+        color: white;
+      }
+      .form-control {
+        background-color: var(--input-bg);
+        border-color: var(--input-border);
+        color: var(--text-color);
+      }
+      .form-control:focus {
+        background-color: var(--input-bg);
+        color: var(--text-color);
+      }
+      .input-group-text {
+        background-color: var(--input-bg);
+        border-color: var(--input-border);
+        color: var(--text-color);
+      }
+      .inventory-item {
+        border-bottom: 1px solid var(--border-color);
+        padding: 10px 0;
+      }
+      .inventory-item:last-child {
+        border-bottom: none;
+      }
+      .inventory-item input {
+        max-width: 80px;
+      }
+      .settings-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: var(--settings-overlay-bg);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+      .settings-content {
+        background-color: var(--settings-content-bg);
+        padding: 20px;
+        border-radius: 10px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90%;
+        overflow-y: auto;
+      }
+      .close-settings {
+        float: right;
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--text-color);
+        opacity: 0.5;
+        text-decoration: none;
+      }
+      .close-settings:hover {
+        color: var(--text-color);
+        opacity: 0.75;
+      }
+      .section-separator {
+        height: 3px;
+        margin: 20px 0;
+      }
+
+      /* Optional: Ensure the update message is prominently visible */
+      .settings-content .alert {
+        position: relative;
+        z-index: 1001; /* Higher than other elements in the overlay */
+      }
+
+      /* Custom Rounded Corners for lineCount */
+      #lineCount {
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        top: 2px;
+        right: 2px;
+        transition: top 0.3s ease, right 0.3s ease, background-color 0.3s,
+          color 0.3s;
+        color: var(--text-color);
+        background-color: var(--input-bg);
+        border: 1px solid var(--border-color);
+        padding: 4px 8px;
+        font-size: 0.875em;
+        position: absolute;
+      }
+
+      .dark-mode #lineCount {
+        background-color: var(--input-border);
+        border-color: var(--border-color);
+        color: #ff4444; /* bright maroon/red color for dark mode */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>redbull</h1>
+        <div class="d-flex align-items-center">
+          <div id="updateMessage" class="me-2" style="display: none;">
+            <span class="badge bg-success">Updated!</span>
+          </div>
+          <button
+            id="updateInventoryButton"
+            class="btn btn-link me-2"
+            aria-label="Update Inventory"
+          >
+            <i class="bi bi-arrow-clockwise" style="font-size: 1.5rem;"></i>
+          </button>
+          <button
+            id="darkModeToggle"
+            class="btn btn-link me-2"
+            aria-label="Toggle Dark Mode"
+          >
+            <i class="bi bi-moon-fill fs-4"></i>
+          </button>
+          <button
+            id="settingsButton"
+            class="btn btn-link"
+            aria-label="Settings"
+          >
+            <i class="bi bi-gear-fill" style="font-size: 1.5rem;"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="inventory-list" class="mb-4">
+        <!-- Inventory items will be dynamically added here -->
+      </div>
+
+      <div class="d-flex">
+        <button id="saveData" class="btn btn-success me-2">
+          Export
+        </button>
+        <button id="shareData" class="btn btn-primary">Share</button>
+      </div>
+      <!-- Remove or comment out the main updateMessage div to avoid duplication -->
+      <!-- <div id="updateMessage" class="mt-3 alert" style="display: none"></div> -->
+    </div>
+
+    <div id="settingsOverlay" class="settings-overlay">
+      <div class="settings-content">
+        <a href="#" class="close-settings" id="closeSettings">&times;</a>
+        <h2 class="mb-4">Settings</h2>
+        <!-- Rename updateMessage to settingsUpdateMessage -->
+        <div
+          id="settingsUpdateMessage"
+          class="alert mb-3"
+          style="display: none;"
+        ></div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label for="csvData" class="form-label mb-0">
+              Update Inventory Data (CSV):
+            </label>
+            <button
+              id="replaceContents"
+              class="btn btn-sm btn-outline-secondary"
+            >
+              Replace Contents
+            </button>
+          </div>
+          <div class="position-relative">
+            <textarea class="form-control" id="csvData" rows="10"></textarea>
+            <!-- Updated lineCount div without 'top-0 end-0' -->
+            <div
+              id="lineCount"
+              class="position-absolute bg-light px-2 py-1 small rounded"
+            ></div>
+          </div>
+        </div>
+        <div class="mb-3 form-check">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            id="disableSingleClick"
+          />
+          <label class="form-check-label" for="disableSingleClick">
+            Always use defaults on update button click
+          </label>
+        </div>
+        <button id="updateData" class="btn btn-custom">
+          Update Inventory
+        </button>
+        <button id="clearData" class="btn btn-danger ms-2">
+          Clear
+        </button>
+        <button id="useDefaults" class="btn btn-warning ms-2">
+          Use Defaults
+        </button>
+        <button id="clearAllData" class="btn btn-danger ms-2">
+          Delete All Data
+        </button>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.0/papaparse.min.js"></script>
+    <script>
+      let inventoryData = []
+      const sectionColors = [
+        '#FF6B6B',
+        '#4ECDC4',
+        '#45B7D1',
+        '#FFA07A',
+        '#98D8C8',
+        '#F06292',
+        '#AEC6CF',
+      ]
+      const sampleData = `
+type,item,need,unit,have,order
+,,,,,
+,#Red Bull 8oz,,,,
+A,Regular,2,cases,,4
+A,Sugar Free,2,cases,,4
+A,RED (watermelon),1,cases,,4
+,,,,,
+,#Red Bull 16oz,,,,
+A,Regular,4,cases,,4
+A,Sugar Free,4,cases,,4
+,,,,,
+,#Red Bull 20oz,,,,
+A,Regular,4,cases,,4
+A,Sugar Free,4,cases,,4
+,,,,,
+,#Red Bull 12oz,,,,
+A,Regular,4,cases,,4
+A,Sugar Free,4,cases,,4
+A,Zero,4,cases,,4
+A,RED (watermelon),4,cases,,4
+A,BLUE (blueberry),4,cases,,4
+A,YELLOW (tropical),4,cases,,4
+A,SEA BLUE (juneberry),4,cases,,4
+A,COCONUT (coconut berry),4,cases,,4
+A,AMBER (strawberry apricot),4,cases,,4
+A,PEACH (peach-necarine),4,cases,,4
+A,SUMMER (curuba elderflower),4,cases,,4
+A,RED (watermelon) sugarfree,4,cases,,4
+`
+
+      function parseCSV(csv) {
+        const result = Papa.parse(csv, {
+          header: true,
+          skipEmptyLines: true,
+        })
+        return result.data.map((item) => ({
+          type: item.type || '',
+          item: item.item || '',
+          need: parseFloat(item.need) || 0,
+          unit: item.unit || item.unti || '',
+          have: parseFloat(item.have) || 0,
+          order: parseFloat(item.order) || 0,
+        }))
+      }
+
+      function updateInventoryList() {
+        const inventoryList = document.getElementById('inventory-list')
+        inventoryList.innerHTML = ''
+
+        let currentSection = ''
+        let colorIndex = 0
+
+        inventoryData.forEach((item, index) => {
+          // Always display section headers
+          if (item.type === '' && item.item.startsWith('#')) {
+            if (currentSection !== '') {
+              const separator = document.createElement('div')
+              separator.className = 'section-separator'
+              separator.style.backgroundColor =
+                sectionColors[colorIndex % sectionColors.length]
+              inventoryList.appendChild(separator)
+              colorIndex++
+            }
+            currentSection = item.item.substring(1)
+            const sectionHeader = document.createElement('h2')
+            sectionHeader.textContent = currentSection.replace(/_/g, ' ')
+            sectionHeader.className = 'mt-4 mb-3'
+            inventoryList.appendChild(sectionHeader)
+          } else if (item.type && item.item && item.order !== 0) {
+            const itemDiv = document.createElement('div')
+            itemDiv.className = 'inventory-item'
+            const orderSpan = document.createElement('span')
+            orderSpan.id = `order-${index}`
+            orderSpan.textContent = item.order
+
+            if (item.order < 0) {
+              orderSpan.style.color = 'green'
+              orderSpan.style.fontStyle = 'italic'
+            } else if (item.order > 10) {
+              orderSpan.style.color = 'red'
+              orderSpan.style.fontWeight = 'bold'
+              orderSpan.style.fontStyle = 'italic'
+            }
+
+            itemDiv.innerHTML = `
+                            <div class="row align-items-center">
+                                <div class="col-6">
+                                    <strong>${item.item}</strong>
+                                </div>
+                                <div class="col-6">
+                                    <div class="input-group">
+                                        <input type="text" inputmode="numeric" pattern="[0-9]*" min="0" step="1" class="form-control" value="${
+                                          item.have
+                                        }"
+                                               onchange="updateOrder(${index}, this.value)" onfocus="this.select()">
+                                        <span class="input-group-text">${
+                                          item.unit || ''
+                                        }</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <small>Need: ${item.need} ${
+              item.unit || ''
+            }</small>
+                                </div>
+                                <div class="col-6">
+                                    <small>Order: ${orderSpan.outerHTML}</small>
+                                </div>
+                            </div>
+                        `
+            inventoryList.appendChild(itemDiv)
+          }
+        })
+
+        if (currentSection !== '') {
+          const separator = document.createElement('div')
+          separator.className = 'section-separator'
+          separator.style.backgroundColor =
+            sectionColors[colorIndex % sectionColors.length]
+          inventoryList.appendChild(separator)
+        }
+      }
+
+      function updateOrder(index, newHave) {
+        const parsedValue = parseFloat(newHave)
+        if (isNaN(parsedValue) || parsedValue < 0) {
+          alert('Please enter a valid non-negative number.')
+          return
+        }
+        inventoryData[index].have = parsedValue
+        inventoryData[index].order =
+          inventoryData[index].need - inventoryData[index].have
+        const orderSpan = document.getElementById(`order-${index}`)
+        orderSpan.textContent = inventoryData[index].order
+
+        orderSpan.style.color = ''
+        orderSpan.style.fontWeight = ''
+        orderSpan.style.fontStyle = ''
+
+        if (inventoryData[index].order < 0) {
+          orderSpan.style.color = 'green'
+          orderSpan.style.fontStyle = 'italic'
+        } else if (inventoryData[index].order > 10) {
+          orderSpan.style.color = 'red'
+          orderSpan.style.fontWeight = 'bold'
+          orderSpan.style.fontStyle = 'italic'
+        }
+
+        saveToLocalStorage()
+      }
+
+      function saveToLocalStorage() {
+        localStorage.setItem('inventoryData', JSON.stringify(inventoryData))
+        localStorage.setItem(
+          'csvData',
+          document.getElementById('csvData').value,
+        )
+      }
+
+      function loadFromLocalStorage() {
+        const savedInventoryData = localStorage.getItem('inventoryData')
+        const savedCsvData = localStorage.getItem('csvData')
+        // Set disableSingleClick to true by default if not set
+        disableSingleClick =
+          localStorage.getItem('disableSingleClick') === null
+            ? true
+            : localStorage.getItem('disableSingleClick') === 'true'
+        document.getElementById(
+          'disableSingleClick',
+        ).checked = disableSingleClick
+
+        if (savedInventoryData && savedCsvData) {
+          inventoryData = JSON.parse(savedInventoryData)
+          document.getElementById('csvData').value = savedCsvData
+          updateInventoryList()
+        } else {
+          document.getElementById('csvData').value = sampleData.trim()
+          inventoryData = parseCSV(sampleData)
+          updateInventoryList()
+        }
+      }
+
+      function updateLineCount() {
+        const textarea = document.getElementById('csvData')
+        const lineCount = document.getElementById('lineCount')
+        const lines = textarea.value.split('\n').length
+        lineCount.textContent = `Lines: ${lines}`
+      }
+
+      function showUpdateMessage(message, type) {
+        const updateMessage = document.getElementById('settingsUpdateMessage')
+        if (!updateMessage) {
+          console.error('Update message element not found!')
+          return
+        }
+
+        updateMessage.textContent = message
+        // Remove existing alert classes except the base 'alert'
+        updateMessage.className = `alert alert-${type} mb-3`
+        updateMessage.style.display = 'block'
+
+        // Optionally, focus on the message for accessibility
+        updateMessage.focus()
+
+        setTimeout(() => {
+          updateMessage.style.display = 'none'
+        }, 3000)
+      }
+
+      const clearData = () => {
+        document.getElementById('csvData').value = ''
+        updateLineCount()
+        showUpdateMessage('Data cleared successfully!', 'info')
+      }
+
+      const useDefaults = () => {
+        document.getElementById('csvData').value = sampleData.trim()
+        updateLineCount()
+        inventoryData = parseCSV(sampleData)
+        updateInventoryList()
+        saveToLocalStorage()
+        showUpdateMessage('Default data loaded successfully!', 'success')
+
+        setTimeout(() => {
+          settingsOverlay.style.display = 'none'
+        }, 2000)
+      }
+
+      const clearAllStorageData = () => {
+        // Clear all app-related data from localStorage
+        localStorage.removeItem('inventoryData')
+        localStorage.removeItem('csvData')
+        localStorage.removeItem('disableSingleClick')
+        localStorage.removeItem('darkMode')
+
+        // Reset the UI
+        document.getElementById('csvData').value = ''
+        inventoryData = []
+        updateInventoryList()
+        updateLineCount()
+
+        // Show message
+        showUpdateMessage('All data has been deleted!', 'warning')
+
+        // Close settings after a delay
+        setTimeout(() => {
+          settingsOverlay.style.display = 'none'
+          // Reload the page to ensure clean state
+          window.location.reload()
+        }, 2000)
+      }
+
+      document
+        .getElementById('csvData')
+        .addEventListener('input', updateLineCount)
+      document
+        .getElementById('replaceContents')
+        .addEventListener('click', async () => {
+          try {
+            const text = await navigator.clipboard.readText()
+            document.getElementById('csvData').value = text
+            updateLineCount()
+          } catch (err) {
+            console.error('Failed to read clipboard contents: ', err)
+            alert(
+              'Unable to access clipboard. Please paste the content manually.',
+            )
+          }
+        })
+
+      document.getElementById('updateData').addEventListener('click', () => {
+        const csvData = document.getElementById('csvData').value
+        inventoryData = parseCSV(csvData)
+        updateInventoryList()
+        saveToLocalStorage()
+        showUpdateMessage('Inventory updated successfully!', 'success')
+
+        setTimeout(() => {
+          settingsOverlay.style.display = 'none'
+        }, 2000)
+      })
+
+      document.getElementById('updateInventoryButton').addEventListener(
+        'click',
+        (() => {
+          let clickCount = 0
+          let clickTimer
+
+          return () => {
+            clickCount++
+
+            if (disableSingleClick || clickCount === 2) {
+              // Use defaults functionality
+              clearTimeout(clickTimer)
+              clickCount = 0
+
+              document.getElementById('csvData').value = sampleData.trim()
+              updateLineCount()
+              inventoryData = parseCSV(sampleData)
+              updateInventoryList()
+              saveToLocalStorage()
+
+              // Show "Using defaults" message
+              const updateMessage = document.getElementById('updateMessage')
+              updateMessage.innerHTML =
+                '<span class="badge bg-warning text-dark">Using defaults!</span>'
+              updateMessage.style.display = 'inline-block'
+
+              // Hide the message after 2 seconds
+              setTimeout(() => {
+                updateMessage.style.display = 'none'
+              }, 2000)
+            } else if (clickCount === 1 && !disableSingleClick) {
+              // First click behavior (only if single click is not disabled)
+              const csvData = document.getElementById('csvData').value
+              inventoryData = parseCSV(csvData)
+              updateInventoryList()
+              saveToLocalStorage()
+
+              // Show the update message
+              const updateMessage = document.getElementById('updateMessage')
+              updateMessage.innerHTML =
+                '<span class="badge bg-success">Updated!</span>'
+              updateMessage.style.display = 'inline-block'
+
+              // Hide the message after 2 seconds
+              setTimeout(() => {
+                updateMessage.style.display = 'none'
+              }, 2000)
+
+              // Reset click count after 2000ms
+              clickTimer = setTimeout(() => {
+                clickCount = 0
+              }, 2000)
+            }
+          }
+        })(),
+      )
+
+      document
+        .getElementById('disableSingleClick')
+        .addEventListener('change', function () {
+          disableSingleClick = this.checked
+          localStorage.setItem('disableSingleClick', disableSingleClick)
+        })
+
+      function getFormattedFileName() {
+        const date = new Date()
+        const year = date.getFullYear().toString().slice(-2)
+        const month = date.getMonth() + 1
+        const day = date.getDate()
+        const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][
+          date.getDay()
+        ]
+        return `hm-redbull_Order-${year}.${month}.${day}_${dayName}.csv`
+      }
+
+      document
+        .getElementById('shareData')
+        .addEventListener('click', async () => {
+          const filteredData = inventoryData.filter((item) => item.order !== 0)
+          const csvContent = Papa.unparse(filteredData)
+          const blob = new Blob([csvContent], {
+            type: 'text/csv;charset=utf-8;',
+          })
+          const fileName = getFormattedFileName()
+          const file = new File([blob], fileName, {
+            type: 'text/csv',
+          })
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: 'Kitchen Inventory Data',
+                text: 'Here is the current kitchen inventory data.',
+              })
+              console.log('CSV shared successfully')
+            } catch (error) {
+              console.error('Error sharing CSV:', error)
+              alert(
+                'Unable to share the CSV file. You can use the "Export" button to download it instead.',
+              )
+            }
+          } else {
+            alert(
+              'Web Share API is not supported in this browser. You can use the "Export" button to download the CSV file instead.',
+            )
+          }
+        })
+
+      document.getElementById('saveData').addEventListener('click', () => {
+        const filteredData = inventoryData.filter((item) => item.order !== 0)
+        const csvContent = Papa.unparse(filteredData)
+        const blob = new Blob([csvContent], {
+          type: 'text/csv;charset=utf-8;',
+        })
+        const link = document.createElement('a')
+        if (link.download !== undefined) {
+          const url = URL.createObjectURL(blob)
+          const fileName = getFormattedFileName()
+          link.setAttribute('href', url)
+          link.setAttribute('download', fileName)
+          link.style.visibility = 'hidden'
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link)
+        }
+      })
+
+      // Settings overlay functionality
+      const settingsButton = document.getElementById('settingsButton')
+      const settingsOverlay = document.getElementById('settingsOverlay')
+      const closeSettings = document.getElementById('closeSettings')
+      const clearDataButton = document.getElementById('clearData')
+      const useDefaultsButton = document.getElementById('useDefaults')
+
+      settingsButton.addEventListener('click', () => {
+        settingsOverlay.style.display = 'flex'
+      })
+
+      closeSettings.addEventListener('click', (e) => {
+        e.preventDefault()
+        settingsOverlay.style.display = 'none'
+      })
+
+      settingsOverlay.addEventListener('click', (e) => {
+        if (e.target === settingsOverlay) {
+          settingsOverlay.style.display = 'none'
+        }
+      })
+
+      // Dark mode functionality
+      const darkModeToggle = document.getElementById('darkModeToggle')
+      const htmlElement = document.documentElement
+
+      const toggleDarkMode = () => {
+        htmlElement.classList.toggle('dark-mode')
+        const isDarkMode = htmlElement.classList.contains('dark-mode')
+        localStorage.setItem('darkMode', isDarkMode)
+        updateDarkModeIcon(isDarkMode)
+      }
+
+      const updateDarkModeIcon = (isDarkMode) => {
+        const icon = darkModeToggle.querySelector('i')
+        icon.classList.remove(isDarkMode ? 'bi-moon-fill' : 'bi-sun-fill')
+        icon.classList.add(isDarkMode ? 'bi-sun-fill' : 'bi-moon-fill')
+      }
+
+      const savedDarkMode = localStorage.getItem('darkMode')
+      if (savedDarkMode === 'true') {
+        htmlElement.classList.add('dark-mode')
+        updateDarkModeIcon(true)
+      }
+
+      darkModeToggle.addEventListener('click', toggleDarkMode)
+      clearDataButton.addEventListener('click', clearData)
+      useDefaultsButton.addEventListener('click', useDefaults)
+
+      // Load data from localStorage on page load
+      window.addEventListener('load', () => {
+        loadFromLocalStorage()
+        updateLineCount()
+      })
+
+      document
+        .getElementById('clearAllData')
+        .addEventListener('click', clearAllStorageData)
+    </script>
+  </body>
+</html>

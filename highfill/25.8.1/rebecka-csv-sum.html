@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-theme="aqua">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>add amounts</title>
+    <!-- favicon -->
+    <link rel="icon" href="https://cdn.midjourney.com/2e95abda-c5fb-4567-aa23-ba9bdb982e8f/0_0.png" type="image/png" />
+    <!-- daisyui -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@latest"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@latest" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@latest/themes.css" rel="stylesheet" type="text/css" />
+    <!-- iconify -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/iconify/3.1.1/iconify.min.js"></script>
+    <style>
+            @import url('https://fonts.googleapis.com/css2?family=Roboto');
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Roboto', system-ui, sans-serif;
+        font-optical-sizing: auto;
+        font-style: normal; /* normal OR italic */
+        font-weight: 400; /* 700=bold */
+      }
+      /* Add some basic styling for the textareas if needed, though DaisyUI handles much of it */
+      .textarea {
+        resize: vertical; /* Allow vertical resizing */
+      }
+      /* Monospace font for CSV textareas */
+      .csv-textarea {
+        font-family: 'Courier New', Courier, monospace;
+      }
+    </style>
+  </head>
+  <body class="flex min-h-screen flex-col items-center justify-center bg-base-100 p-4">
+    <h1 class="mb-8 flex items-center gap-2 text-5xl font-thin text-primary italic">
+      <span class="iconify" data-icon="flat-color-icons:data-backup" data-inline="false"></span>
+      Add Amounts
+      <a href="https://neocities.org/dashboard?dir=%2F25.8.1" class="flex items-center gap-2">!</a>
+      <span class="translate-y-1 self-end text-sm text-base-content/50 italic pb-2">v25.8.1</span>
+    </h1>
+    <div class="flex w-full max-w-4xl flex-col gap-8 md:flex-row">
+      <!-- First CSV Input -->
+      <div class="flex flex-1 flex-col items-center">
+        <h2 class="mb-4 text-2xl font-semibold text-secondary">csv 1</h2>
+        <textarea id="csvInput1" class="textarea-bordered textarea mb-4 h-64 w-full p-4 font-mono !text-lg !shadow-2xl focus:outline-none" style="outline: none !important;" placeholder="Enter CSV data here...">
+25-1-15  ,  $125
+25-2-28  ,  300.00
+25-4-1  ,  500.00
+</textarea>
+        <div class="font-extrathin text-xl text-accent italic">Total 1: <span id="total1">0.00</span></div>
+      </div>
+      <!-- Second CSV Input -->
+      <div class="flex flex-1 flex-col items-center">
+        <h2 class="mb-4 text-2xl font-semibold text-secondary">csv 2</h2>
+        <textarea id="csvInput2" class="textarea-bordered textarea mb-4 h-64 w-full p-4 font-mono !text-lg !shadow-2xl focus:outline-none" style="outline: none !important;" placeholder="Enter CSV data here...">
+25-1-1  ,  10.00
+25-1-5  ,  20.50
+25-1-0  ,  5.75
+</textarea>
+        <div class="font-extrathin text-xl text-accent italic">Total 2: <span id="total2">0.00</span></div>
+      </div>
+    </div>
+    <div class="mt-8 text-center">
+      <div class="font-extrathin text-2xl italic">Difference: <span id="difference" class="text-success">0.00</span></div>
+    </div>
+    <script>
+          console.log("Script loaded. Hello from script.js! Debug v25.7.3");
+      function calculateCsvTotal(csvText) {
+        console.log("calculateCsvTotal: received text (first 50 chars):", csvText.substring(0, Math.min(csvText.length, 50)) + (csvText.length > 50 ? '...' : ''));
+        let total = 0;
+        const lines = csvText.trim().split('\n');
+        lines.forEach((line, index) => {
+          const parts = line.split(',');
+          if (parts.length > 1) {
+            const valueString = parts[1].trim();
+            // Remove dollar signs and any other currency symbols
+            const cleanValueString = valueString.replace(/[$,]/g, '');
+            const value = parseFloat(cleanValueString);
+            console.log(`  Line ${index + 1}: "${line}", value string: "${valueString}", parsed value: ${value}`);
+            if (!isNaN(value)) {
+              total += value;
+            } else {
+              console.warn(`  Line ${index + 1}: Value "${valueString}" is not a valid number. Skipping.`);
+            }
+          } else {
+            console.warn(`  Line ${index + 1}: "${line}" did not have enough parts (comma missing or empty line). Skipping.`);
+          }
+        });
+        const formattedTotal = total.toFixed(2);
+        console.log("calculateCsvTotal: returning total:", formattedTotal);
+        return formattedTotal;
+      }
+      function formatCsvText(csvText) {
+        return csvText.split('\n').map(line => {
+          const parts = line.split(',');
+          if (parts.length >= 2) {
+            return parts[0].trim() + '  ,  ' + parts.slice(1).join(',').trim();
+          }
+          return line;
+        }).join('\n');
+      }
+      function updateTotals() {
+        console.log("updateTotals: called.");
+        const csvInput1 = document.getElementById('csvInput1');
+        const total1Display = document.getElementById('total1');
+        let total1 = 0;
+        let total2 = 0;
+        if (csvInput1 && total1Display) {
+          console.log("updateTotals: processing csvInput1.");
+          console.log("updateTotals: csvInput1 value (first 50 chars):", csvInput1.value.substring(0, Math.min(csvInput1.value.length, 50)) + (csvInput1.value.length > 50 ? '...' : ''));
+          total1 = parseFloat(calculateCsvTotal(csvInput1.value));
+          total1Display.textContent = total1.toFixed(2);
+          console.log("updateTotals: total1Display updated to:", total1Display.textContent);
+          localStorage.setItem('csvData1', csvInput1.value);
+        } else {
+          console.error("updateTotals: Could not find csvInput1 or total1 display elements. Check IDs.");
+        }
+        const csvInput2 = document.getElementById('csvInput2');
+        const total2Display = document.getElementById('total2');
+        if (csvInput2 && total2Display) {
+          console.log("updateTotals: processing csvInput2.");
+          console.log("updateTotals: csvInput2 value (first 50 chars):", csvInput2.value.substring(0, Math.min(csvInput2.value.length, 50)) + (csvInput2.value.length > 50 ? '...' : ''));
+          total2 = parseFloat(calculateCsvTotal(csvInput2.value));
+          total2Display.textContent = total2.toFixed(2);
+          console.log("updateTotals: total2Display updated to:", total2Display.textContent);
+          localStorage.setItem('csvData2', csvInput2.value);
+        } else {
+          console.error("updateTotals: Could not find csvInput2 or total2 display elements. Check IDs.");
+        }
+        const differenceDisplay = document.getElementById('difference');
+        if (differenceDisplay) {
+          const diff = total1 - total2;
+          differenceDisplay.textContent = diff.toFixed(2);
+          // Update color based on sign
+          if (diff >= 0) {
+            differenceDisplay.className = 'text-success';
+          } else {
+            differenceDisplay.className = 'text-error';
+          }
+        }
+      }
+      // Attach event listeners
+      document.addEventListener('DOMContentLoaded', () => {
+        console.log("DOMContentLoaded: event fired.");
+        const csvInput1 = document.getElementById('csvInput1');
+        const csvInput2 = document.getElementById('csvInput2');
+        // Load saved data from localStorage
+        if (csvInput1) {
+          const savedData1 = localStorage.getItem('csvData1');
+          if (savedData1) {
+            csvInput1.value = formatCsvText(savedData1);
+            console.log("DOMContentLoaded: Loaded csvData1 from localStorage. Value (first 50 chars):", savedData1.substring(0, Math.min(savedData1.length, 50)) + (savedData1.length > 50 ? '...' : ''));
+          } else {
+            // Format the default content
+            csvInput1.value = formatCsvText(csvInput1.value);
+            console.log("DOMContentLoaded: No csvData1 found in localStorage. Using default HTML content.");
+          }
+          csvInput1.addEventListener('input', updateTotals);
+        } else {
+          console.error("DOMContentLoaded: csvInput1 element not found.");
+        }
+        if (csvInput2) {
+          const savedData2 = localStorage.getItem('csvData2');
+          if (savedData2) {
+            csvInput2.value = formatCsvText(savedData2);
+            console.log("DOMContentLoaded: Loaded csvData2 from localStorage. Value (first 50 chars):", savedData2.substring(0, Math.min(savedData2.length, 50)) + (savedData2.length > 50 ? '...' : ''));
+          } else {
+            // Format the default content
+            csvInput2.value = formatCsvText(csvInput2.value);
+            console.log("DOMContentLoaded: No csvData2 found in localStorage. Using default HTML content.");
+          }
+          csvInput2.addEventListener('input', updateTotals);
+        } else {
+          console.error("DOMContentLoaded: csvInput2 element not found.");
+        }
+        // Calculate totals on initial load
+        console.log("DOMContentLoaded: Calling updateTotals for initial calculation.");
+        updateTotals();
+      });
+    </script>
+  </body>
+</html>
