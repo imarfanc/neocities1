@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240" fill="none">
+  <defs>
+    <linearGradient id="metal" x2="1" y2=".1">
+      <stop stop-color="#8b94a6"/><stop offset=".035" stop-color="#f2f7ff"/><stop offset=".25" stop-color="#c2ccda"/>
+      <stop offset=".72" stop-color="#e7eef7"/><stop offset=".965" stop-color="#a0aaba"/><stop offset="1" stop-color="#f4f6ff"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#a0acbf"/><stop offset=".45" stop-color="#848ea3"/><stop offset=".93" stop-color="#495169"/><stop offset="1" stop-color="#263552"/>
+    </linearGradient>
+    <linearGradient id="sky" x1=".1" y1=".1" x2=".8" y2=".75">
+      <stop stop-color="#67dcfc"/><stop offset=".54" stop-color="#0082ff"/><stop offset="1" stop-color="#2530ca"/>
+    </linearGradient>
+    <linearGradient id="wave" x1=".3" y1=".12" x2=".6" y2=".77">
+      <stop stop-color="#96fff9"/><stop offset=".48" stop-color="#2cc4fc"/><stop offset="1" stop-color="#346bff"/>
+    </linearGradient>
+    <linearGradient id="indigo" x1=".08" y1=".46" x2="1" y2=".82">
+      <stop stop-color="#0066ff"/><stop offset=".44" stop-color="#1735d4"/><stop offset=".75" stop-color="#5c54fc"/><stop offset="1" stop-color="#a598ff"/>
+    </linearGradient>
+    <linearGradient id="silk" x1=".46" y1="0" x2=".8" y2=".98">
+      <stop stop-color="#46deff"/><stop offset=".42" stop-color="#3782fc"/><stop offset="1" stop-color="#121bbb"/>
+    </linearGradient>
+    <linearGradient id="disk" x1=".1" y1="0" x2=".9" y2="1">
+      <stop stop-color="#f8faff"/><stop offset=".56" stop-color="#dbe2ef"/><stop offset="1" stop-color="#a7b2c9"/>
+    </linearGradient>
+    <filter id="blur" x="-40%" y="-150%" width="180%" height="400%"><feGaussianBlur stdDeviation="5"/></filter>
+    <clipPath id="display"><rect x="58" y="29" width="271" height="164" rx="6"/></clipPath>
+  </defs>
+  <!-- Display and aluminium shell -->
+  <ellipse cx="198" cy="211" rx="166" ry="5" fill="#314979" opacity=".32" filter="url(#blur)"/>
+  <rect x="50" y="21" width="287" height="184" rx="13" fill="#161923" stroke="url(#metal)" stroke-width="2.5"/>
+  <g clip-path="url(#display)">
+    <path fill="url(#sky)" d="M58 29h271v164H58z"/>
+    <path fill="url(#wave)" d="M40 24c103 7 147 147 302 49v111H40Z"/>
+    <path fill="url(#silk)" d="M43 66c94 12 125 132 300 36v97H43Z"/>
+    <path fill="url(#indigo)" d="M37 116c66-62 195 150 310-17v109H37Z"/>
+    <path fill="url(#wave)" d="M36 121c89 30 127 124 309 13v71H36Z"/>
+    <path fill="url(#silk)" d="M61 199c117-88 219 39 283-62v72Z"/>
+    <path fill="#161923" d="M173 28h41v5q0 5-5 5h-31q-5 0-5-5Z"/>
+    <g stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+      <path d="M156 110a38 38 0 1 1 8 25M144 99l12 12 12-12M194 88v23l14 9"/>
+    </g>
+  </g>
+  <path fill="url(#edge)" d="M19 201h349v3q-4 7-22 7H41q-18 0-22-7Z"/>
+  <rect x="19" y="200" width="349" height="6" rx="2" fill="url(#metal)"/>
+  <path fill="url(#edge)" d="M159 200h69q-1 4-7 4h-55q-6 0-7-4Z"/>
+  <!-- Backup drive, cable and status light -->
+  <path d="M345 200c77-3 57-42 17-31l-19 5" stroke="#495367" stroke-width="5"/>
+  <path d="M345 199c77-3 57-42 17-31l-19 5" stroke="#79869b" stroke-width="1.5"/>
+  <g transform="translate(258 187) skewY(9)">
+    <path fill="#253869" opacity=".4" filter="url(#blur)" d="M0 20 30-12l90 3-31 30Z"/>
+    <path fill="url(#edge)" d="M0 2q0-3 5-6l35-26h84v11q0 3-5 7L87 14q-4 3-10 3H10Q0 17 0 10Z"/>
+    <path fill="url(#metal)" d="M0 2h91l-4 11q-4 3-10 3H10Q0 16 0 10Z"/>
+    <path d="M0 2q0-2 4-6l34-27q4-3 11-3h65q16 0 6 8L88 1q-4 4-12 4H9Q0 5 0 2Z" fill="url(#disk)" stroke="#f6faff"/>
+    <rect x="10" y="9" width="7" height="3" rx="1.5" fill="#4b566f"/>
+    <rect x="11" y="9.5" width="5" height="2" rx="1" fill="#32ff95"/>
+  </g>
+</svg>

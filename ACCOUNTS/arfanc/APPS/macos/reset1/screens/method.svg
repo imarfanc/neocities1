@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" font-family="-apple-system, Helvetica, sans-serif">
+  <title>About This Mac — illustration, not a screenshot</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#88e3ff"/><stop offset=".52" stop-color="#4580f5"/><stop offset="1" stop-color="#6a49bf"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="400" height="250" rx="0" fill="url(#sky)" stroke="none"/>
+  <path d="M0 99Q155 261 400 81V250H0Z" fill="#2d46b3" opacity=".44"/><path d="M0 148Q120 65 400 230V250H0Z" fill="#79cbff" opacity=".44"/>
+  <rect x="24" y="16" width="352" height="224" rx="20" fill="#264195" stroke="none"/>
+  <rect x="24" y="13" width="352" height="224" rx="20" fill="#fbfcff" stroke="none"/>
+  <circle cx="44" cy="32" r="5" fill="#f65a60"/>
+  <circle cx="59" cy="32" r="5" fill="#ffbd38"/>
+  <circle cx="74" cy="32" r="5" fill="#30bf66"/>
+  <rect x="152" y="36" width="96" height="60" rx="6" fill="#142641" stroke="none"/>
+  <rect x="156" y="40" width="88" height="51" rx="3" fill="url(#sky)" stroke="none"/>
+  <path d="M143 97h114" fill="none" stroke="#9faabc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="200" y="127" fill="#142641" font-size="22" font-weight="700" text-anchor="middle">MacBook Air</text>
+  <text x="103" y="156" fill="#415371" font-size="16" font-weight="500" text-anchor="start">Chip</text>
+  <text x="186" y="156" fill="#142641" font-size="16" font-weight="600" text-anchor="start">Apple M4</text>
+  <text x="103" y="182" fill="#415371" font-size="16" font-weight="500" text-anchor="start">macOS</text>
+  <text x="186" y="182" fill="#142641" font-size="16" font-weight="600" text-anchor="start">Golden Gate 27.3.1</text>
+  <rect x="138" y="195" width="124" height="28" rx="14" fill="#e6efff" stroke="none"/>
+  <text x="200" y="215" fill="#1260da" font-size="15" font-weight="500" text-anchor="middle">More Info…</text>
+  </svg>

@@ -1,0 +1,30 @@
+#!/bin/zsh -f
+# Supplementary copy of a local folder of regular files. See README.md first.
+emulate -LR zsh
+set -euo pipefail
+umask 077
+fail() { print -ru2 -- "$1"; exit 1; }
+(( $# == 2 )) || fail 'Usage: copy-folder.zsh SOURCE_FOLDER NEW_DESTINATION_FOLDER'
+[[ -d $1 && -n $2 && ! -e $2 && ! -L $2 ]] || fail 'Choose an existing source and a new, unused destination.'
+
+# Resolve physical parents before writing, including paths through symlinks.
+builtin cd -P -- "$1"
+source_dir=$PWD
+builtin cd -P -- "$OLDPWD"
+builtin cd -P -- "${2:h}"
+parent=$PWD
+while true; do
+  [[ ! $parent -ef $source_dir ]] || fail 'Destination cannot be inside the source.'
+  [[ $parent != / ]] || break
+  parent=${parent:h}
+done
+target=$PWD/${2:t}
+[[ -n ${2:t} && ${2:t} != (.|..) ]] || fail 'Provide a new folder name.'
+
+# Do not follow links or silently leave special files out of an apparent backup.
+/usr/bin/find -P "$source_dir" ! -type f ! -type d -print0 |
+  while IFS= read -r -d '' item; do fail "Unsupported link or special file: $item"; done
+# mkdir without -p reserves this name exclusively, even if another copy starts.
+/bin/mkdir -m 700 "$target"
+/usr/bin/ditto "$source_dir" "$target" || fail 'Copy incomplete. Do not rely on this folder. Retry with a new name.'
+print -r -- "Copied to $target. Verify the copy before relying on it."

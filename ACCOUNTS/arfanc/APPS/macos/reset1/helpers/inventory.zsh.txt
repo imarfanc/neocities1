@@ -1,0 +1,32 @@
+#!/bin/zsh -f
+# Write a private, tab-separated file list. This does NOT copy the files.
+emulate -LR zsh
+set -euo pipefail
+umask 077
+fail() { print -ru2 -- "$1"; exit 1; }
+(( $# == 2 )) || fail 'Usage: inventory.zsh SOURCE_FOLDER NEW_REPORT_FOLDER'
+[[ -d $1 && -n $2 && ! -e $2 && ! -L $2 ]] || fail 'Choose an existing source and a new, unused report folder.'
+zmodload zsh/stat
+builtin cd -P -- "$1"
+source_dir=$PWD
+builtin cd -P -- "$OLDPWD"
+builtin cd -P -- "${2:h}"
+parent=$PWD
+while true; do
+  [[ ! $parent -ef $source_dir ]] || fail 'Report folder cannot be inside the source.'
+  [[ $parent != / ]] || break
+  parent=${parent:h}
+done
+target=$PWD/${2:t}
+[[ -n ${2:t} && ${2:t} != (.|..) ]] || fail 'Provide a new folder name.'
+/bin/mkdir -m 700 "$target"
+builtin cd -P -- "$source_dir"
+unsetopt clobber
+{
+  printf 'Bytes\tRelative path (zsh quoted)\n'
+  /usr/bin/find -P . -type f -print0 | while IFS= read -r -d '' item; do
+    zstat -A size +size "$item"
+    printf '%s\t%q\n' "$size[1]" "$item"
+  done
+} > "$target/inventory.tsv"
+print -r -- "Inventory only (not a backup): $target/inventory.tsv"

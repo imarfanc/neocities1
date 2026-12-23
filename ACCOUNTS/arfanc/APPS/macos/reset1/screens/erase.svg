@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" font-family="-apple-system, Helvetica, sans-serif">
+  <title>Transfer or Reset — illustration, not a screenshot</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#88e3ff"/><stop offset=".52" stop-color="#4580f5"/><stop offset="1" stop-color="#6a49bf"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="400" height="250" rx="0" fill="url(#sky)" stroke="none"/>
+  <path d="M0 99Q155 261 400 81V250H0Z" fill="#2d46b3" opacity=".44"/><path d="M0 148Q120 65 400 230V250H0Z" fill="#79cbff" opacity=".44"/>
+  <rect x="24" y="16" width="352" height="224" rx="20" fill="#264195" stroke="none"/>
+  <rect x="24" y="13" width="352" height="224" rx="20" fill="#fbfcff" stroke="none"/>
+  <text x="53" y="46" fill="#1260da" font-size="16" font-weight="550" text-anchor="start">‹  General</text>
+  <text x="200" y="80" fill="#142641" font-size="22" font-weight="700" text-anchor="middle">Transfer or Reset</text>
+  <rect x="50" y="102" width="300" height="34" rx="9" fill="#eef2f8" stroke="none"/><text x="65" y="125" fill="#142641" font-size="16" font-weight="550" text-anchor="start">Migration Assistant</text><path d="M329 114l5 5-5 5" fill="none" stroke="#415371" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="49" y="146" width="302" height="47" rx="12" fill="#e6efff" stroke="#1260da"/>
+  <text x="200" y="175" fill="#1260da" font-size="17" font-weight="600" text-anchor="middle">Erase All Content and Settings…</text>
+  </svg>

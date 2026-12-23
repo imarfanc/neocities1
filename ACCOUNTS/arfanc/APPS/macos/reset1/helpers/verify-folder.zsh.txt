@@ -1,0 +1,25 @@
+#!/bin/zsh -f
+# Read-only check of an ordinary folder copy. Never syncs or repairs anything.
+emulate -LR zsh
+set -euo pipefail
+fail() { print -ru2 -- "$1"; exit 1; }
+(( $# == 2 )) || fail 'Usage: verify-folder.zsh SOURCE_FOLDER EXISTING_COPY_FOLDER'
+[[ -d $1 && -d $2 && ! $1 -ef $2 ]] || fail 'Choose two distinct existing folders.'
+builtin cd -P -- "$2"
+target=$PWD
+builtin cd -P -- "$OLDPWD"
+builtin cd -P -- "$1"
+# Visit directories before children. Refuse links on either side before descending.
+/usr/bin/find -P . -print0 | while IFS= read -r -d '' item; do
+  copy=$target/$item
+  [[ ! -L $item && ! -L $copy ]] || fail "Cannot verify links: $item"
+  if [[ -d $item ]]; then
+    [[ -d $copy ]] || fail "Missing directory: $item"
+  elif [[ -f $item ]]; then
+    [[ -f $copy && ! $item -ef $copy ]] || fail "Missing or not an independent file: $item"
+    /usr/bin/cmp -s "$item" "$copy" || fail "Different or unreadable file: $item"
+  else
+    fail "Unsupported special file: $item"
+  fi
+done
+print -r -- 'All source directories and regular file contents matched. Extra files and metadata were not checked.'

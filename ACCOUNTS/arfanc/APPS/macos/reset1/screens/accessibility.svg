@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" font-family="-apple-system, Helvetica, sans-serif">
+  <title>Accessibility — illustration, not a screenshot</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#88e3ff"/><stop offset=".52" stop-color="#4580f5"/><stop offset="1" stop-color="#6a49bf"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="400" height="250" rx="0" fill="url(#sky)" stroke="none"/>
+  <path d="M0 99Q155 261 400 81V250H0Z" fill="#2d46b3" opacity=".44"/><path d="M0 148Q120 65 400 230V250H0Z" fill="#79cbff" opacity=".44"/>
+  <rect x="24" y="16" width="352" height="224" rx="20" fill="#264195" stroke="none"/>
+  <rect x="24" y="13" width="352" height="224" rx="20" fill="#fbfcff" stroke="none"/>
+  <circle cx="200" cy="53" r="28" fill="#1260da"/>
+  <circle cx="200" cy="40" r="5" fill="#fff"/>
+  <path d="M184 48Q200 54 216 48M200 51v9m-8 10 8-10 8 10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="200" y="106" fill="#142641" font-size="21" font-weight="700" text-anchor="middle">Accessibility</text>
+  <rect x="46" y="119" width="100" height="31" rx="10" fill="#e6efff" stroke="none"/><text x="96" y="140" fill="#142641" font-size="16" font-weight="550" text-anchor="middle">Vision</text>
+  <rect x="150" y="119" width="100" height="31" rx="10" fill="#e6efff" stroke="none"/><text x="200" y="140" fill="#142641" font-size="16" font-weight="550" text-anchor="middle">Hearing</text>
+  <rect x="254" y="119" width="100" height="31" rx="10" fill="#e6efff" stroke="none"/><text x="304" y="140" fill="#142641" font-size="16" font-weight="550" text-anchor="middle">Mobility</text>
+  <rect x="46" y="155" width="100" height="31" rx="10" fill="#e6efff" stroke="none"/><text x="96" y="176" fill="#142641" font-size="16" font-weight="550" text-anchor="middle">Speech</text>
+  <rect x="150" y="155" width="100" height="31" rx="10" fill="#e6efff" stroke="none"/><text x="200" y="176" fill="#142641" font-size="16" font-weight="550" text-anchor="middle">Cognition</text>
+  <text x="301" y="217" fill="#1260da" font-size="16" font-weight="600" text-anchor="middle">Not Now</text>
+  </svg>

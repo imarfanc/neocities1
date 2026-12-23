@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" font-family="-apple-system, Helvetica, sans-serif">
+  <title>Choose a setup method — illustration, not a screenshot</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#88e3ff"/><stop offset=".52" stop-color="#4580f5"/><stop offset="1" stop-color="#6a49bf"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="400" height="250" rx="0" fill="url(#sky)" stroke="none"/>
+  <path d="M0 99Q155 261 400 81V250H0Z" fill="#2d46b3" opacity=".44"/><path d="M0 148Q120 65 400 230V250H0Z" fill="#79cbff" opacity=".44"/>
+  <rect x="24" y="16" width="352" height="224" rx="20" fill="#264195" stroke="none"/>
+  <rect x="24" y="13" width="352" height="224" rx="20" fill="#fbfcff" stroke="none"/>
+  <rect x="165" y="34" width="57" height="35" rx="4" fill="#142641" stroke="none"/>
+  <rect x="168" y="37" width="51" height="29" rx="2" fill="url(#sky)" stroke="none"/>
+  <path d="M160 70h67" fill="none" stroke="#415371" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="215" y="43" width="21" height="35" rx="4" fill="#142641" stroke="none"/>
+  <rect x="218" y="46" width="15" height="28" rx="2" fill="#e6efff" stroke="none"/>
+  <text x="200" y="105" fill="#142641" font-size="21" font-weight="700" text-anchor="middle">Set Up Your Mac</text>
+  <rect x="50" y="115" width="300" height="34" rx="9" fill="#e6efff" stroke="none"/><text x="65" y="138" fill="#1260da" font-size="16" font-weight="550" text-anchor="start">Set up as new</text><path d="M329 127l5 5-5 5" fill="none" stroke="#415371" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="50" y="154" width="300" height="34" rx="9" fill="#eef2f8" stroke="none"/><text x="65" y="177" fill="#142641" font-size="16" font-weight="550" text-anchor="start">From a Mac or Time Machine</text><path d="M329 166l5 5-5 5" fill="none" stroke="#415371" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="50" y="193" width="300" height="34" rx="9" fill="#eef2f8" stroke="none"/><text x="65" y="216" fill="#142641" font-size="16" font-weight="550" text-anchor="start">With iPhone or iPad</text><path d="M329 205l5 5-5 5" fill="none" stroke="#415371" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
