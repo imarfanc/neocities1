@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To Do One</title>
+  <link rel="icon" type="image/svg+xml" href="./svgs/favicon.svg">
+  <link rel="stylesheet" href="../../../../_shared/css/silly.css">
+  <link rel="stylesheet" href="./src/css/todo1.css">
+  <link rel="stylesheet" href="./configs/font.css">
+  <script src="./configs/app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>To Do One</h1>
+    <p class="intro">A little place for the things on your mind.</p>
+    <div class="summary" id="summary" aria-live="polite">0 things left</div>
+    <p id="notice" role="status"></p>
+    <div class="split-layout">
+    <aside class="side-panel" aria-labelledby="lists-heading">
+      <div class="panel-header">
+        <h2 id="lists-heading">Lists</h2>
+        <div class="icon-actions">
+          <button type="button" class="icon-button" id="list-toggle" aria-label="Create a list" title="Create a list" aria-expanded="false" aria-controls="list-form"><img src="./svgs/add.svg" alt=""></button>
+        </div>
+      </div>
+      <nav id="list-nav" class="side-nav" aria-label="Your lists"></nav>
+      <form id="list-form" class="stacked-form" hidden>
+        <label for="list-input" hidden>New list name</label>
+        <input id="list-input" type="text" placeholder="New list name" maxlength="80" required>
+        <button class="add" type="submit">Create list</button>
+      </form>
+    </aside>
+    <section class="panel" aria-labelledby="list-heading">
+      <div class="panel-header">
+        <h2 id="list-heading">Your list</h2>
+        <div class="icon-actions">
+          <button type="button" class="icon-button" id="preset-toggle" aria-label="Create a list from a preset" title="Create a list from a preset" aria-expanded="false" aria-controls="preset-form"><img src="./svgs/list.svg" alt=""></button>
+          <button type="button" class="icon-button" id="task-toggle" aria-label="Add a task" aria-expanded="false" aria-controls="task-form"><img src="./svgs/add.svg" alt=""></button>
+        </div>
+      </div>
+      <div class="inline-actions"><button type="button" class="text-button" id="rename-list">Rename</button><button type="button" class="text-button" id="delete-list">Delete list</button></div>
+      <form id="rename-form" hidden>
+        <input id="rename-input" type="text" aria-label="List name" maxlength="80" required>
+        <button class="add">Save</button>
+        <button class="text-button" type="button" id="cancel-rename">Cancel</button>
+      </form>
+      <div class="field-group" id="preset-form" hidden>
+        <label for="preset">Choose a preset</label>
+        <div class="select-controls">
+          <select id="preset" disabled><option value="">Loading presets…</option></select>
+          <button class="add" id="add-preset" type="button" disabled>Add</button>
+        </div>
+        <p id="preset-status" aria-live="polite">Creates a separate list; your existing lists stay unchanged.</p>
+      </div>
+      <form id="task-form" class="reveal-form" hidden>
+        <label for="task-input" hidden>New task</label>
+        <input id="task-input" type="text" placeholder="Add something to do…" maxlength="300" required autocomplete="off">
+        <button class="add" type="submit"><img class="button-icon" src="./svgs/add.svg" alt="">Add</button>
+      </form>
+      <div class="toolbar">
+        <div class="filters" aria-label="Filter tasks">
+          <button class="text-button" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="text-button" type="button" data-filter="active" aria-pressed="false">Active</button>
+          <button class="text-button" type="button" data-filter="done" aria-pressed="false">Done</button>
+        </div>
+        <button id="clear" class="text-button clear" type="button" hidden>Clear completed</button>
+      </div>
+      <ul id="tasks" aria-label="Tasks"></ul>
+      <p class="empty" id="empty">Nothing here yet. Add your first task above.</p>
+    </section>
+    </div>
+    <div id="undo-bar" hidden><span role="status" id="removed"></span> <button type="button" class="text-button" id="undo">Undo</button></div>
+    <footer>
+      <p class="footnote" id="storage-status" role="status"></p>
+      <div class="backup-actions">
+        <button class="text-button" id="export">Export JSON</button>
+        <button class="text-button" id="import">Import JSON</button>
+        <input type="file" accept=".json,application/json" id="file" hidden>
+        <button class="text-button" id="reset">Reset lists</button>
+      </div>
+    </footer>
+    <dialog aria-labelledby="question">
+      <form method="dialog">
+        <h2 id="question"></h2>
+        <div class="backup-actions">
+          <button class="text-button" value="cancel" autofocus>Cancel</button>
+          <button class="add" id="confirm" value="ok">Continue</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script src="../../../../_shared/vendor/js-yaml/js-yaml.min.js"></script>
+  <script type="module" src="./src/js/app.js"></script>
+</body>
+</html>

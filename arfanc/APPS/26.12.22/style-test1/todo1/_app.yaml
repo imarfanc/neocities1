@@ -1,0 +1,17 @@
+schema_version: 1
+name: todo1
+title: To Do One
+description: A simple to-do app for organizing tasks into lists.
+version: 1.0.0
+status: experimental
+created: '2026-12-22'
+entry: index.html
+icon: svgs/favicon.svg
+category: productivity
+theme: silly
+tags: [tasks, lists, presets, productivity]
+storage:
+  type: localStorage
+  key: arfanc-todo-lists-v1
+  version: 1
+features: [multiple-lists, yaml-presets, task-filtering, undo, json-backups]

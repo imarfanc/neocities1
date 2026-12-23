@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sidebar · neocities1</title>
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="./fonts.css">
 <style>
   :root {
     color-scheme: light dark;
@@ -14,7 +15,7 @@
     --rule: light-dark(#dfded7, #383838);
     --accent: light-dark(#b43f19, #ff9a70);
     --footer: calc(76px + env(safe-area-inset-bottom));
-    font: 14px/1.4 system-ui, sans-serif; color: var(--ink); background: var(--paper);
+    font: 14px/1.4 'iA Writer Quattro', sans-serif; color: var(--ink); background: var(--paper);
   }
   * { box-sizing: border-box }
   body { margin: 0; display: flex; height: 100dvh; overflow: hidden }
@@ -31,6 +32,8 @@
   .search-row label { flex: 1; min-width: 0 }
   #tree-view { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--rule); border-radius: 9px; flex: none }
   #tree-view[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent) }
+  #expand-all { margin-top: 10px; font-size: 13px; color: var(--accent) }
+  #pages summary small { display: inline; margin-left: 4px }
   #pages details { margin-left: 12px; border-left: 1px solid var(--rule); padding-left: 8px }
   #pages > details { margin-left: 0 }
   #pages summary { padding: 8px 2px; color: var(--muted); cursor: pointer; overflow-wrap: anywhere }
@@ -40,9 +43,9 @@
   button { cursor: pointer }
   button:focus-visible, a:focus-visible, label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px }
   #pages { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 10px 10px; scroll-padding: 42px 0 8px }
-  h2 { position: sticky; top: 0; margin: 0; padding: 13px 8px 7px; background: var(--paper); font: 600 12px/18px ui-monospace, monospace; color: var(--muted); overflow-wrap: anywhere }
+  h2 { position: sticky; top: 0; margin: 0; padding: 13px 8px 7px; background: var(--paper); font: 600 12px/18px 'iA Writer Quattro', sans-serif; color: var(--muted); overflow-wrap: anywhere }
   #pages button { font-size: 13.5px; width: 100%; text-align: left; padding: 8px 10px; border-radius: 7px; overflow-wrap: anywhere }
-  #pages button::before { content: '</>'; font: 11px ui-monospace, monospace; letter-spacing: -1px; color: var(--muted); flex: none }
+  #pages button::before { content: '</>'; font: 11px 'iA Writer Quattro', sans-serif; letter-spacing: -1px; color: var(--muted); flex: none }
   #pages button.has-icon::before { display: none }
   #pages button img { width: 16px; height: 16px; object-fit: contain; flex: none; border-radius: 3px }
   #pages button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent) }
@@ -58,9 +61,10 @@
   #toggle { flex: 1; min-width: 0; background: none; color: inherit; width: auto; border: none; border-radius: 6px; display: block }
   span, small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
   span { font-size: 13px; font-weight: 600 }
-  small { color: var(--muted); font: 11px ui-monospace, monospace; margin-top: 3px }
-  main { flex: 1; min-width: 0 }
-  iframe { border: 0; width: 100%; height: 100%; display: block; background: white }
+  small { color: var(--muted); font: 11px 'iA Writer Quattro', sans-serif; margin-top: 3px }
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column }
+  #path { padding: 7px 14px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--rule); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+  iframe { flex: 1; min-height: 0; border: 0; width: 100%; height: 100%; display: block; background: white }
   p { text-align: center; padding: 10vh 16px }
   [hidden] { display: none }
   @media (max-width: 720px) {
@@ -92,6 +96,7 @@
       <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
       <input id="filter" type="search" placeholder="Search files and folders" aria-label="Search files and folders">
     </label><button id="tree-view" type="button" aria-label="Toggle tree view" aria-pressed="false" title="Toggle tree view"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 3v11a3 3 0 0 0 3 3h2M4 7h5m4 0h4M9 5h4v4H9zm0 10h4v4H9z"/></svg></button></div>
+    <button id="expand-all" type="button" hidden>Expand all</button>
   </header>
   <div id="pages"></div>
   <nav aria-label="Page navigation">
@@ -107,6 +112,7 @@
   </nav>
 </aside>
 <main>
+  <div id="path" hidden></div>
   <p role="status">Loading pages…</p>
   <iframe title="Page preview" hidden></iframe>
 </main>

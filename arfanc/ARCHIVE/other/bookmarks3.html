@@ -320,15 +320,16 @@
                 async init() {
                     // Load bookmarks from localStorage
                     const savedBookmarks = localStorage.getItem('bookmarks');
-                    if (savedBookmarks) {
+                    if (savedBookmarks !== null) {
                         try {
-                            this.bookmarks = JSON.parse(savedBookmarks);
+                            const data = JSON.parse(savedBookmarks);
+                            if (!Array.isArray(data)) throw new Error('Expected an array of bookmarks');
+                            this.bookmarks = data;
                         } catch (e) {
                             console.error('Error parsing bookmarks from localStorage:', e);
                             this.bookmarks = [];
                         }
-                    }
-                    if (!this.bookmarks.length) {
+                    } else {
                         try {
                             const response = await fetch('./ASSETS/bookmarks.json');
                             if (!response.ok) throw new Error(`HTTP ${response.status}`);

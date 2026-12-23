@@ -489,22 +489,7 @@
     const toggleSidebar = document.getElementById('toggleSidebar');
     const mainContent = document.querySelector('.main-content');
 
-    let bookmarks = [
-      { id: 1, title: 'Vue.js', url: 'https://vuejs.org/', category: 'Frameworks' },
-      { id: 2, title: 'MDN Web Docs', url: 'https://developer.mozilla.org/', category: 'Documentation' },
-      { id: 3, title: 'GitHub', url: 'https://github.com/', category: 'Development' },
-      { id: 4, title: 'Stack Overflow', url: 'https://stackoverflow.com/', category: 'Community' },
-      { id: 5, title: 'CSS-Tricks', url: 'https://css-tricks.com/', category: 'Design' },
-    ];
-
-    // Load bookmarks from localStorage if available
-    if (localStorage.getItem('bookmarks')) {
-      try {
-        bookmarks = JSON.parse(localStorage.getItem('bookmarks'));
-      } catch (error) {
-        console.error('Error parsing bookmarks from localStorage:', error);
-      }
-    }
+    let bookmarks = [];
 
     function renderBookmarks() {
       bookmarkList.innerHTML = '';
@@ -677,15 +662,20 @@
 
     toggleSidebar.addEventListener('click', toggleSidebarFunction);
 
-    // Load the local collection when there are no saved bookmarks.
+    // An intentionally empty saved collection is not a first visit.
     async function initializeBookmarks() {
-      if (!localStorage.getItem('bookmarks') || !Array.isArray(bookmarks) || !bookmarks.length) {
-        try {
+      const saved = localStorage.getItem('bookmarks');
+      try {
+        if (saved !== null) {
+          const data = JSON.parse(saved);
+          if (!Array.isArray(data)) throw new Error('Expected an array of bookmarks');
+          bookmarks = data;
+        } else {
           const response = await fetch('./ASSETS/bookmarks.json');
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           bookmarks = (await response.json()).links || [];
-        } catch (error) { console.error('Could not load local bookmarks:', error); }
-      }
+        }
+      } catch (error) { console.error('Could not load bookmarks:', error); }
       renderBookmarks();
     }
     initializeBookmarks();

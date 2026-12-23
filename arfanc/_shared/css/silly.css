@@ -1,0 +1,64 @@
+:root {
+  --silly-bg-start: #fca4cb;
+  --silly-bg-end: #fcd4a4;
+  --silly-text: #34212e;
+  --silly-heading: #bb0055;
+  --silly-primary: #236db4;
+  --silly-surface: rgba(255,255,255,.48);
+  --silly-accent: #8b064d;
+  --silly-link: #07549e;
+  --silly-radius: 4px;
+}
+@font-face { font-family: Quattro; src: url('../fonts/ia-writer-quattro-latin-400-normal-CS_Vpeb6.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Quattro; src: url('../fonts/ia-writer-quattro-latin-700-normal-DzkVVaht.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+* { box-sizing: border-box; }
+body { min-height: 100vh; margin: 0; padding: 48px 18px; color: var(--silly-text); background: linear-gradient(90deg, var(--silly-bg-start) 0%, var(--silly-bg-end) 100%); font-family: Quattro, monospace; }
+main { max-width: 690px; margin: 0 auto; }
+h1 { color: var(--silly-heading); font-size: clamp(2.1rem, 7vw, 3.2rem); margin: 0 0 8px; line-height: 1.1; }
+.intro { margin: 0 0 26px; }
+.panel { border: 1px solid var(--silly-text); padding: 22px; margin-top: 16px; }
+h2 { margin: 0 0 16px; font-size: 1.4rem; }
+form { display: flex; gap: 8px; }
+input[type=text] { flex: 1; min-width: 0; padding: 11px 12px; background: rgba(255,255,255,.72); border: 1px solid #6d4756; font: inherit; }
+button { font: inherit; cursor: pointer; }
+.add { border: 0; border-radius: var(--silly-radius); background: var(--silly-primary); color: white; padding: 10px 17px; font-weight: bold; }
+button:focus-visible, input:focus-visible { outline: 3px solid #124e91; outline-offset: 3px; }
+.text-button { background: none; border: 0; padding: 3px 0; color: var(--silly-link); text-decoration: underline; }
+.footnote { margin-top: 16px; font-size: .85rem; color: #634457; }
+.field-group { margin-top: 20px; }
+.field-group label { display: block; font-weight: bold; margin-bottom: 7px; }
+.select-controls { display: flex; gap: 8px; }
+.select-controls select { flex: 1; min-width: 0; padding: 10px; font: inherit; color: inherit; border: 1px solid #6d4756; background: rgba(255,255,255,.72); }
+.select-controls button:disabled { opacity: .5; cursor: default; }
+.select-controls select:focus-visible { outline: 3px solid #124e91; outline-offset: 3px; }
+.field-group p { margin: 7px 0 0; font-size: .85rem; color: #634457; }
+@media (max-width: 420px) { body { padding-top: 30px; } .panel { padding: 16px; } }
+
+.button-icon { width: 1em; height: 1em; vertical-align: -0.15em; margin-right: .4em; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.panel-header h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.icon-actions { flex: none; display: flex; gap: 6px; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 8px; border: 0; border-radius: var(--silly-radius); background: var(--silly-primary); cursor: pointer; }
+.icon-button img { width: 100%; height: 100%; }
+[hidden] { display: none !important; }
+dialog { max-width: min(420px, 92vw); color: var(--silly-text); background: #fff3ed; border: 1px solid; border-radius: var(--silly-radius); overflow-wrap: anywhere; }
+dialog::backdrop { background: #34212e66; }
+dialog form { display: block; }
+
+/* Dark mode follows the system setting. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --silly-bg-start: #3a1530;
+    --silly-bg-end: #3d2614;
+    --silly-text: #f6e4ee;
+    --silly-heading: #ff7ab2;
+    --silly-surface: rgba(255,255,255,.08);
+    --silly-accent: #ff9ccc;
+    --silly-link: #8cc4ff;
+  }
+  input[type=text], .select-controls select { color: var(--silly-text); background: rgba(0,0,0,.35); border-color: #a88496; }
+  dialog { background: #2a1822; }
+  dialog::backdrop { background: #000a; }
+  .footnote, .field-group p { color: #c9a9bb; }
+}

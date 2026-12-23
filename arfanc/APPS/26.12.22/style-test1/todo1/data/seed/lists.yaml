@@ -1,0 +1,20 @@
+- name: A fresh start
+  tasks:
+    - Make the bed
+    - Clear a small space
+    - Choose one important thing to do
+    - Take a short break
+
+- name: A little reset
+  tasks:
+    - Put things back where they belong
+    - Check the calendar
+    - Plan tomorrow's first task
+    - Make time for something enjoyable
+
+- name: Getting out the door
+  tasks:
+    - Check the weather
+    - Pack what you need
+    - Bring keys and phone
+    - Check the door before leaving

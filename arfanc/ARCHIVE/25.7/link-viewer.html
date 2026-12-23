@@ -21,28 +21,6 @@
         ></script>
         <!-- Masonry CDN -->
         <script src="https://unpkg.com/masonry-layout@4/dist/masonry.pkgd.min.js"></script>
-        <!-- api.js -->
-        <script>
-            const CONFIG = {
-                DEFAULT_API_URL: '../../_shared/data/archived-link-viewer/links.json',
-                NOTES_API_URL: '../../_shared/data/archived-link-viewer/notes.md',
-                MESSAGE_DURATION: 3000,
-                currentApiUrl: '../../_shared/data/archived-link-viewer/links.json'
-            };
-            const API = {
-                async read(key, path) {
-                    const saved = localStorage.getItem(key);
-                    if (saved !== null) return saved;
-                    const response = await fetch(path);
-                    if (!response.ok) throw new Error('Could not load local data');
-                    return response.text();
-                },
-                fetchJSON() { return this.read('archived-link-viewer-links', CONFIG.DEFAULT_API_URL); },
-                fetchNotes() { return this.read('archived-link-viewer-notes', CONFIG.NOTES_API_URL); },
-                async saveJSON(content) { localStorage.setItem('archived-link-viewer-links', content); },
-                async saveNotes(content) { localStorage.setItem('archived-link-viewer-notes', content); }
-            };
-        </script>
         <!-- style.css -->
         <style>
             body {
@@ -59,9 +37,25 @@
                 top: 16px;
                 right: 16px;
                 z-index: 100;
+                max-width: calc(100% - 32px);
+                flex-wrap: wrap;
+                justify-content: flex-end;
                 display: flex;
                 gap: 8px;
             }
+
+            #dataDialog {
+                max-width: min(32rem, 85vw);
+                background: #282c34;
+                color: #eee;
+                border: 1px solid #626b78;
+                border-radius: 12px;
+                padding: 1.5rem;
+            }
+            #dataDialog::backdrop { background: #0009; }
+            #dataDialog button { margin: 4px 0; }
+            #dataDialog select { font: inherit; }
+            #dataStatus { margin: 1rem 0; }
 
             .toolbarBtn {
                 padding: 8px 16px;
@@ -114,7 +108,7 @@
                 z-index: 200;
             }
 
-            #modal {
+            #editModal {
                 background: #3a3f4a;
                 padding: 24px;
                 width: 90%;
@@ -126,26 +120,10 @@
                 box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
             }
 
-            #modal h2 {
+            #editModal h2 {
                 margin: 0 0 16px 0;
                 font-size: 18px;
                 color: #e0e0e0;
-            }
-
-            #apiUrlContainer {
-                margin-bottom: 16px;
-                display: flex;
-                gap: 8px;
-                align-items: center;
-            }
-
-            #apiUrlInput {
-                flex-grow: 1;
-                padding: 8px;
-                border: 1px solid #555;
-                background: #282c34;
-                color: #abb2bf;
-                border-radius: 4px;
             }
 
             #editor {
@@ -375,7 +353,7 @@
                     font-size: 12px;
                 }
 
-                #modal {
+                #editModal {
                     width: 95%;
                     padding: 16px;
                     max-width: none;
@@ -392,13 +370,28 @@
             <button id="editBtn" class="toolbarBtn">Edit</button>
             <button id="notesBtn" class="toolbarBtn">Notes</button>
             <button id="clearBtn" class="toolbarBtn">Clear</button>
+            <button id="dataBtn" class="toolbarBtn" type="button">Data</button>
             <button id="changesBtn" class="toolbarBtn" type="button">Changes</button>
         </div>
+        <dialog id="dataDialog" aria-labelledby="dataTitle">
+            <h2 id="dataTitle">Manage local data</h2>
+            <label>Collection
+                <select id="dataType">
+                    <option value="links">Links (JSON)</option>
+                    <option value="notes">Notes (Markdown)</option>
+                </select>
+            </label>
+            <p id="dataStatus" role="status"></p>
+            <button class="toolbarBtn" id="exportData">Export</button>
+            <button class="toolbarBtn" id="importData">Import</button>
+            <input type="file" id="dataFile" hidden>
+            <button class="toolbarBtn" id="restoreData">Restore defaults</button>
+            <form method="dialog"><button class="toolbarBtn">Close</button></form>
+        </dialog>
         <dialog id="changesDialog" style="max-width: 36rem; padding: 1.5rem; border: 1px solid #626b78; border-radius: 12px; background: #282c34; color: #eee; line-height: 1.5">
             <h2>Recent changes</h2>
             <p><time datetime="2026-12-22T22:01:00-06:00">December 22, 2026 at 10:01 PM CST</time></p>
-            <p>The viewer now starts with a separate collection of 169 bookmarks imported from an older local export. The links and starter notes are stored in the shared data folder.</p>
-            <p>Edits made here are saved in this browser. They do not change the shared files or the newer viewer.</p>
+            <p>Choose the <a href="?collection=main">main collection</a> or the <a href="?collection=older">older collection</a>. Each has separate links and notes saved in this browser.</p>
             <form method="dialog"><button class="toolbarBtn">Close</button></form>
         </dialog>
         <script>
@@ -407,7 +400,7 @@
 
         <div class="container" id="container">
             <h1>
-                Links <span id="link-count" class="link-count"></span>
+                <span id="collection-title">Links</span> <span id="link-count" class="link-count"></span>
                 <span class="version-number">(v25.7.14_11.47)</span>
             </h1>
             <div id="page-navigation" class="page-navigation">
@@ -424,13 +417,6 @@
         <div id="modalBackdrop">
             <div id="editModal">
                 <h2>Edit JSON Data</h2>
-                <div id="apiUrlContainer">
-                    <label for="apiUrlInput">API URL:</label>
-                    <input type="text" id="apiUrlInput" />
-                    <button id="setApiUrlBtn" class="toolbarBtn btn-primary">
-                        Set
-                    </button>
-                </div>
                 <div id="editor"></div>
                 <div id="modalButtons">
                     <div class="modal-buttons-left">
@@ -477,6 +463,28 @@
 
         <!-- script.js -->
         <script type="module">
+            import { collectionFor, parseLinks, visiblePages } from './collections.js';
+            const params = new URLSearchParams(location.search);
+            const collection = collectionFor(params);
+            document.title = document.getElementById('collection-title').textContent = collection.title;
+            const dataFiles = { links: 'links.json', notes: 'notes.md' };
+            const keyFor = type => collection.prefix + type;
+            const store = {
+                async defaults(type) {
+                    const response = await fetch(`../_shared/data/${collection.folder}/${dataFiles[type]}`);
+                    if (!response.ok) throw new Error('Could not load bundled ' + type);
+                    return response.text();
+                },
+                read(type) { return localStorage.getItem(keyFor(type)) ?? this.defaults(type); },
+                fetchJSON() { return this.read('links'); },
+                fetchNotes() { return this.read('notes'); },
+                saveJSON(content) {
+                    parseLinks(content);
+                    localStorage.setItem(keyFor('links'), content);
+                },
+                saveNotes(content) { localStorage.setItem(keyFor('notes'), content); },
+            };
+
             // Key for storing visited links
             const VISITED_STORAGE_KEY = "visitedLinks";
 
@@ -484,128 +492,13 @@
             const state = {
                 editor: null,
                 isLoading: false,
-                currentView: "all", // 'all' or page index
+                currentView: params.has('page') ? Number(params.get('page')) : 'all',
                 jsonData: null,
                 editingSection: null, // Track which section is being edited
                 editingMode: "links", // 'links' (full JSON), 'notes' (markdown), 'section' (JSON section)
             };
 
-            // Masonry instance
-            let masonryInstance = null;
-
-            // JSON parser module
-            const JSONParser = {
-                parse(jsonContent) {
-                    try {
-                        const data =
-                            typeof jsonContent === "string"
-                                ? JSON.parse(jsonContent)
-                                : jsonContent;
-                        return Array.isArray(data) ? data : [];
-                    } catch (error) {
-                        console.error("JSON parse error:", error);
-                        return [];
-                    }
-                },
-
-                getAllPagesData(jsonData) {
-                    if (
-                        !jsonData ||
-                        !Array.isArray(jsonData) ||
-                        jsonData.length === 0
-                    ) {
-                        return [];
-                    }
-                    return jsonData;
-                },
-
-                getCurrentPageData(jsonData, pageIndex = 0) {
-                    if (
-                        !jsonData ||
-                        !Array.isArray(jsonData) ||
-                        jsonData.length === 0
-                    ) {
-                        return { sections: [], pageName: "No Data" };
-                    }
-
-                    const page = jsonData[pageIndex] || jsonData[0];
-                    return {
-                        sections: page.sections || [],
-                        pageName: page.pageName || "Untitled Page",
-                    };
-                },
-
-                processAllPagesData(jsonData) {
-                    let totalLinks = 0;
-                    const pagesData = [];
-
-                    jsonData.forEach((page) => {
-                        const sectionsWithLinks = {};
-                        let pageLinksCount = 0;
-
-                        if (page.sections && Array.isArray(page.sections)) {
-                            // Sort sections by sortOrder
-                            const sortedSections = page.sections.sort(
-                                (a, b) =>
-                                    (a.sortOrder || 0) - (b.sortOrder || 0),
-                            );
-
-                            sortedSections.forEach((section) => {
-                                if (
-                                    section.links &&
-                                    Array.isArray(section.links) &&
-                                    section.links.length > 0
-                                ) {
-                                    sectionsWithLinks[section.name] = {
-                                        links: section.links,
-                                        color: section.color || "#61afef",
-                                    };
-                                    pageLinksCount += section.links.length;
-                                }
-                            });
-                        }
-
-                        if (Object.keys(sectionsWithLinks).length > 0) {
-                            pagesData.push({
-                                pageName: page.pageName || "Untitled Page",
-                                sectionsWithLinks,
-                                linksCount: pageLinksCount,
-                            });
-                            totalLinks += pageLinksCount;
-                        }
-                    });
-
-                    return { pagesData, totalLinks };
-                },
-
-                processPageData(pageData) {
-                    const sectionsWithLinks = {};
-                    let totalLinks = 0;
-
-                    if (pageData.sections && Array.isArray(pageData.sections)) {
-                        // Sort sections by sortOrder
-                        const sortedSections = pageData.sections.sort(
-                            (a, b) => (a.sortOrder || 0) - (b.sortOrder || 0),
-                        );
-
-                        sortedSections.forEach((section) => {
-                            if (
-                                section.links &&
-                                Array.isArray(section.links) &&
-                                section.links.length > 0
-                            ) {
-                                sectionsWithLinks[section.name] = {
-                                    links: section.links,
-                                    color: section.color || "#61afef",
-                                };
-                                totalLinks += section.links.length;
-                            }
-                        });
-                    }
-
-                    return { sectionsWithLinks, totalLinks };
-                },
-            };
+            const layouts = [];
 
             // UI module
             const UI = {
@@ -631,7 +524,7 @@
 
                     setTimeout(() => {
                         message.style.display = "none";
-                    }, CONFIG.MESSAGE_DURATION);
+                    }, 3000);
                 },
 
                 renderPageNavigation(jsonData) {
@@ -690,21 +583,12 @@
                 openModal(title = "Edit Data", mode = "links") { // mode: 'links', 'notes', 'section'
                     const modal = document.getElementById("editModal");
                     const modalTitle = modal.querySelector("h2");
-                    const apiUrlContainer = document.getElementById("apiUrlContainer");
                     const formatJsonBtn = document.getElementById("formatJsonBtn");
 
                     modalTitle.textContent = title;
                     document.getElementById("modalBackdrop").style.display =
                         "flex";
                     
-                    // Show/hide API URL input
-                    if (mode === "links") {
-                        apiUrlContainer.style.display = "none";
-                        this.initializeApiUrlInput(); // Ensure the API URL input is updated when modal opens for links
-                    } else {
-                        apiUrlContainer.style.display = "none";
-                    }
-
                     // Show/hide format JSON button and set editor mode
                     if (mode === "links" || mode === "section") {
                         formatJsonBtn.style.display = "inline-block";
@@ -715,211 +599,65 @@
                     }
                 },
 
-                renderAllPages(pagesData, totalLinksCount) {
-                    const container = document.getElementById(
-                        "links-display-container",
-                    );
-                    const linkCountSpan = document.getElementById("link-count");
-
-                    // Update the link count in the title
-                    if (linkCountSpan) {
-                        linkCountSpan.textContent = `(${totalLinksCount})`;
-                    }
-
-                    container.innerHTML = "";
-
-                    // Destroy previous masonry instance if it exists
-                    if (masonryInstance) {
-                        masonryInstance.destroy();
-                        masonryInstance = null;
-                    }
-
-                    if (pagesData.length === 0) {
-                        container.innerHTML =
-                            '<div class="empty-state">No links found. Click Edit to add some!</div>';
-                        return;
-                    }
-
-                    // Render each page with its sections
-                    pagesData.forEach((pageData, pageIndex) => {
-                        // Create a page container to hold the header and sections
-                        const pageContainer = document.createElement("div");
-                        pageContainer.className = "page-container";
-
-                        // Add page header
-                        const pageHeader = document.createElement("div");
-                        pageHeader.className = "page-header";
-                        const pageTitle = document.createElement("h3");
-                        pageTitle.textContent = pageData.pageName;
-                        pageHeader.appendChild(pageTitle);
-                        pageContainer.appendChild(pageHeader);
-
-                        // Create sections container for masonry
-                        const sectionsContainer = document.createElement("div");
-                        sectionsContainer.className = "sections-container";
-
-                        // Add sections for this page
-                        const sectionNames = Object.keys(
-                            pageData.sectionsWithLinks,
-                        );
-                        sectionNames.forEach((sectionName) => {
-                            const sectionData =
-                                pageData.sectionsWithLinks[sectionName];
-                            const section = document.createElement("section");
-
-                            // Set CSS custom property for section color
-                            section.style.setProperty(
-                                "--section-color",
-                                sectionData.color,
-                            );
-
-                            // Add right-click context menu for section editing
-                            section.addEventListener("contextmenu", (e) => {
-                                e.preventDefault();
-                                App.openSectionEditor(pageIndex, sectionName);
-                            });
-
-                            const heading = document.createElement("h2");
-                            heading.textContent = sectionName;
-                            heading.style.color = sectionData.color;
-                            section.appendChild(heading);
-
-                            const list = document.createElement("ul");
-                            sectionData.links.forEach((link) => {
-                                const listItem = document.createElement("li");
-                                const anchor = document.createElement("a");
+                renderPages(pages) {
+                    const container = document.getElementById('links-display-container');
+                    for (const layout of layouts.splice(0)) layout.destroy();
+                    container.replaceChildren();
+                    const visited = UI.getVisitedLinks();
+                    let count = 0;
+                    for (const page of pages) {
+                        let target = container;
+                        if (state.currentView === 'all') {
+                            const wrapper = document.createElement('div');
+                            wrapper.className = 'page-container';
+                            const header = document.createElement('div');
+                            header.className = 'page-header';
+                            const title = document.createElement('h3');
+                            title.textContent = page.title;
+                            header.append(title);
+                            target = document.createElement('div');
+                            target.className = 'sections-container';
+                            wrapper.append(header, target);
+                            container.append(wrapper);
+                        }
+                        for (const data of page.sections) {
+                            const section = document.createElement('section');
+                            section.style.setProperty('--section-color', data.color || '#61afef');
+                            section.oncontextmenu = event => {
+                                event.preventDefault();
+                                App.openSectionEditor(page.pageIndex, data.index);
+                            };
+                            const heading = document.createElement('h2');
+                            heading.textContent = data.name;
+                            heading.style.color = 'var(--section-color)';
+                            const list = document.createElement('ul');
+                            for (const link of data.links) {
+                                const item = document.createElement('li');
+                                const anchor = document.createElement('a');
                                 anchor.href = link.link;
                                 anchor.textContent = link.name;
-                                anchor.target = "_blank";
-                                anchor.rel = "noopener noreferrer";
-                                // Apply visited styling if previously clicked
-                                const visitedMap = UI.getVisitedLinks();
-                                if (visitedMap[link.link]) {
-                                    anchor.classList.add("visited");
-                                }
-                                // On click, mark as visited
-                                anchor.addEventListener("click", () => {
-                                    const vm = UI.getVisitedLinks();
-                                    vm[link.link] = true;
-                                    UI.saveVisitedLinks(vm);
-                                    anchor.classList.add("visited");
-                                });
-                                listItem.appendChild(anchor);
-                                list.appendChild(listItem);
-                            });
-
-                            section.appendChild(list);
-                            sectionsContainer.appendChild(section);
-                        });
-
-                        pageContainer.appendChild(sectionsContainer);
-                        container.appendChild(pageContainer);
-                    });
-
-                    // Initialize Masonry for each sections container
-                    setTimeout(() => {
-                        const sectionsContainers = document.querySelectorAll(
-                            ".sections-container",
-                        );
-                        sectionsContainers.forEach((sectionsContainer) => {
-                            new Masonry(sectionsContainer, {
-                                itemSelector: "section",
-                                gutter: 20,
-                                horizontalOrder: true,
-                                fitWidth: true,
-                            });
-                        });
-                    }, 50);
-                },
-
-                renderLinks(sectionsWithLinks, totalLinksCount) {
-                    const container = document.getElementById(
-                        "links-display-container",
-                    );
-                    const linkCountSpan = document.getElementById("link-count");
-
-                    // Update the link count in the title
-                    if (linkCountSpan) {
-                        linkCountSpan.textContent = `(${totalLinksCount})`;
-                    }
-
-                    container.innerHTML = "";
-
-                    // Destroy previous masonry instance if it exists
-                    if (masonryInstance) {
-                        masonryInstance.destroy();
-                        masonryInstance = null;
-                    }
-
-                    const sectionNames = Object.keys(sectionsWithLinks);
-
-                    if (sectionNames.length === 0) {
-                        container.innerHTML =
-                            '<div class="empty-state">No links found. Click Edit to add some!</div>';
-                        return;
-                    }
-
-                    sectionNames.forEach((sectionName) => {
-                        const sectionData = sectionsWithLinks[sectionName];
-                        const section = document.createElement("section");
-
-                        // Set CSS custom property for section color
-                        section.style.setProperty(
-                            "--section-color",
-                            sectionData.color,
-                        );
-
-                        // Add right-click context menu for section editing
-                        section.addEventListener("contextmenu", (e) => {
-                            e.preventDefault();
-                            App.openSectionEditor(
-                                state.currentView,
-                                sectionName,
-                            );
-                        });
-
-                        const heading = document.createElement("h2");
-                        heading.textContent = sectionName;
-                        heading.style.color = sectionData.color;
-                        section.appendChild(heading);
-
-                        const list = document.createElement("ul");
-                        sectionData.links.forEach((link) => {
-                            const listItem = document.createElement("li");
-                            const anchor = document.createElement("a");
-                            anchor.href = link.link;
-                            anchor.textContent = link.name;
-                            anchor.target = "_blank";
-                            anchor.rel = "noopener noreferrer";
-                            // Apply visited styling if previously clicked
-                            const visitedMap = UI.getVisitedLinks();
-                            if (visitedMap[link.link]) {
-                                anchor.classList.add("visited");
+                                anchor.target = '_blank';
+                                anchor.rel = 'noopener noreferrer';
+                                if (visited[link.link]) anchor.classList.add('visited');
+                                anchor.onclick = () => {
+                                    const latest = UI.getVisitedLinks();
+                                    latest[link.link] = true;
+                                    UI.saveVisitedLinks(latest);
+                                    anchor.classList.add('visited');
+                                };
+                                item.append(anchor);
+                                list.append(item);
+                                count++;
                             }
-                            // On click, mark as visited
-                            anchor.addEventListener("click", () => {
-                                const vm = UI.getVisitedLinks();
-                                vm[link.link] = true;
-                                UI.saveVisitedLinks(vm);
-                                anchor.classList.add("visited");
-                            });
-                            listItem.appendChild(anchor);
-                            list.appendChild(listItem);
-                        });
-
-                        section.appendChild(list);
-                        container.appendChild(section);
-                    });
-
-                    // Initialize Masonry with proper centering
-                    setTimeout(() => {
-                        masonryInstance = new Masonry(container, {
-                            itemSelector: "section",
-                            gutter: 20,
-                            horizontalOrder: true,
-                            fitWidth: true,
-                        });
-                    }, 50);
+                            section.append(heading, list);
+                            target.append(section);
+                        }
+                        if (window.Masonry) layouts.push(new Masonry(target, {
+                            itemSelector: 'section', gutter: 20, horizontalOrder: true, fitWidth: true,
+                        }));
+                    }
+                    document.getElementById('link-count').textContent = `(${count})`;
+                    if (!count) container.innerHTML = '<div class="empty-state">No links found. Click Edit to add some!</div>';
                 },
 
                 initializeEditor() {
@@ -991,39 +729,6 @@
                     }
                 },
 
-                initializeApiUrlInput() {
-                    const apiUrlInput = document.getElementById("apiUrlInput");
-                    if (apiUrlInput) {
-                        apiUrlInput.value = CONFIG.currentApiUrl;
-                    }
-                },
-
-                updateApiUrl() {
-                    const apiUrlInput = document.getElementById("apiUrlInput");
-                    const newUrl = apiUrlInput.value.trim();
-
-                    if (!newUrl) {
-                        this.showMessage("API URL cannot be empty.", "error");
-                        return;
-                    }
-
-                    // Basic URL validation
-                    try {
-                        new URL(newUrl);
-                    } catch (e) {
-                        this.showMessage("Invalid URL format.", "error");
-                        return;
-                    }
-
-                    if (newUrl !== CONFIG.currentApiUrl) {
-                        CONFIG.currentApiUrl = newUrl;
-                        localStorage.setItem(CONFIG.API_URL_STORAGE_KEY, newUrl);
-                        this.showMessage("API URL updated! Reloading data...", "success");
-                        App.loadLinks(); // Reload data with the new URL
-                    } else {
-                        this.showMessage("API URL is already set to this value.", "info");
-                    }
-                },
             };
 
             // Main application logic
@@ -1031,12 +736,13 @@
                 async loadLinks() {
                     if (state.isLoading) return;
 
-                    console.log('%c[LinkViewer]%c Loading links from API...', 'color: #61afef; font-weight: bold;', 'color: #abb2bf;');
+                    console.log('%c[LinkViewer]%c Loading links...', 'color: #61afef; font-weight: bold;', 'color: #abb2bf;');
 
                     state.isLoading = true;
                     try {
-                        const jsonContent = await API.fetchJSON();
-                        state.jsonData = JSONParser.parse(jsonContent);
+                        const jsonContent = await store.fetchJSON();
+                        state.jsonData = parseLinks(jsonContent);
+                        if (!state.jsonData[state.currentView]) state.currentView = 'all';
 
                         // Render page navigation
                         UI.renderPageNavigation(state.jsonData);
@@ -1054,21 +760,11 @@
                 },
 
                 renderCurrentView() {
-                    if (state.currentView === "all") {
-                        // Show all pages
-                        const { pagesData, totalLinks } =
-                            JSONParser.processAllPagesData(state.jsonData);
-                        UI.renderAllPages(pagesData, totalLinks);
-                    } else {
-                        // Show specific page
-                        const pageData = JSONParser.getCurrentPageData(
-                            state.jsonData,
-                            state.currentView,
-                        );
-                        const { sectionsWithLinks, totalLinks } =
-                            JSONParser.processPageData(pageData);
-                        UI.renderLinks(sectionsWithLinks, totalLinks);
-                    }
+                    const url = new URL(location.href);
+                    if (state.currentView === 'all') url.searchParams.delete('page');
+                    else url.searchParams.set('page', state.currentView);
+                    history.replaceState(null, '', url);
+                    UI.renderPages(visiblePages(state.jsonData, state.currentView));
                 },
 
                 async openEditor() {
@@ -1077,12 +773,12 @@
                     state.editingMode = "links"; // Set mode to full links JSON
 
                     try {
-                        const jsonContent = await API.fetchJSON();
+                        const jsonContent = await store.fetchJSON();
                         UI.initializeEditor();
-                        UI.openModal("Edit JSON Data", "links");
+                        UI.openModal("Edit links (saved in this browser)", "links");
 
                         // Pretty print the JSON
-                        const parsedData = JSONParser.parse(jsonContent);
+                        const parsedData = parseLinks(jsonContent);
                         const prettyJson = JSON.stringify(parsedData, null, 2);
                         state.editor.setValue(prettyJson, -1);
                     } catch (error) {
@@ -1091,37 +787,13 @@
                     }
                 },
 
-                async openSectionEditor(pageIndex, sectionName) {
-                    console.log('%c[LinkViewer]%c Opening section editor for %c' + sectionName, 'color: #61afef; font-weight: bold;', 'color: #abb2bf;', 'color: #c678dd;');
-                    state.editingMode = "section"; // Set mode to section editing
-
+                openSectionEditor(pageIndex, sectionIndex) {
                     try {
-                        const jsonContent = await API.fetchJSON();
-                        const parsedData = JSONParser.parse(jsonContent);
-
-                        // Find the specific section
-                        const page = parsedData[pageIndex];
-                        if (!page || !page.sections) {
-                            UI.showMessage(
-                                "Page or sections not found",
-                                "error",
-                            );
-                            return;
-                        }
-
-                        const section = page.sections.find(
-                            (s) => s.name === sectionName,
-                        );
-                        if (!section) {
-                            UI.showMessage("Section not found", "error");
-                            return;
-                        }
-
-                        // Store editing context
-                        state.editingSection = { pageIndex, sectionName };
-
+                        const section = state.jsonData[pageIndex].sections[sectionIndex];
+                        state.editingMode = 'section';
+                        state.editingSection = { pageIndex, sectionIndex, original: JSON.stringify(section) };
                         UI.initializeEditor();
-                        UI.openModal(`Edit Section: ${sectionName}`, "section"); // Call this BEFORE setting editor value
+                        UI.openModal(`Edit Section: ${section.name}`, "section"); // Call this BEFORE setting editor value
 
                         // Pretty print the section JSON
                         const prettyJson = JSON.stringify(section, null, 2);
@@ -1138,7 +810,7 @@
                     state.editingMode = "notes"; // Set mode to notes markdown
 
                     try {
-                        const notesContent = await API.fetchNotes();
+                        const notesContent = await store.fetchNotes();
                         UI.initializeEditor();
                         UI.openModal("Edit Notes (saved in this browser) (Markdown)", "notes");
 
@@ -1160,48 +832,22 @@
 
                         if (state.editingMode === "notes") {
                             // Saving notes (markdown)
-                            await API.saveNotes(content);
+                            await store.saveNotes(content);
                             successMessage = "Notes saved successfully!";
                         } else if (state.editingMode === "section") {
-                            // Saving a specific section
-                            const { pageIndex, sectionName } =
-                                state.editingSection;
-
-                            // Get the full JSON data
-                            const fullJsonContent = await API.fetchJSON();
-                            const fullData = JSONParser.parse(fullJsonContent);
-
-                            // Update the specific section
-                            const page = fullData[pageIndex];
-                            if (page && page.sections) {
-                                const sectionIndex = page.sections.findIndex(
-                                    (s) => s.name === sectionName,
-                                );
-                                if (sectionIndex !== -1) {
-                                    // Parse the content being saved as JSON
-                                    const parsedContent = JSON.parse(content);
-                                    page.sections[sectionIndex] = parsedContent;
-
-                                    // Save the entire updated JSON
-                                    await API.saveJSON(
-                                        JSON.stringify(fullData),
-                                    );
-
-                                    successMessage = "Section updated successfully!";
-                                } else {
-                                    throw new Error(
-                                        "Section not found in data",
-                                    );
-                                }
-                            } else {
-                                throw new Error("Page not found in data");
+                            const { pageIndex, sectionIndex, original } = state.editingSection;
+                            const pages = parseLinks(await store.fetchJSON());
+                            const sections = pages[pageIndex]?.sections;
+                            if (JSON.stringify(sections?.[sectionIndex]) !== original) {
+                                throw Error('This section changed elsewhere. Reload before editing it.');
                             }
+                            sections[sectionIndex] = JSON.parse(content);
+                            store.saveJSON(JSON.stringify(pages));
+                            successMessage = 'Section updated successfully!';
                             state.editingSection = null; // Clear editing section state
                         } else {
                             // state.editingMode === "links" (full JSON)
-                            // Parse the content to ensure it's valid JSON before saving
-                            JSON.parse(content);
-                            await API.saveJSON(content);
+                            await store.saveJSON(content);
                             successMessage = "Changes saved successfully!";
                         }
 
@@ -1295,10 +941,6 @@
                             );
                         });
                     document
-                        .getElementById("setApiUrlBtn")
-                        .addEventListener("click", () => UI.updateApiUrl());
-
-                    document
                         .getElementById("modalBackdrop")
                         .addEventListener("click", (e) => {
                             if (e.target === e.currentTarget) {
@@ -1311,12 +953,58 @@
 
                 async init() {
                     console.log('%c[LinkViewer]%c Initializing application...', 'color: #61afef; font-weight: bold;', 'color: #abb2bf;');
-                    // Load API URL from localStorage, or use default
-                    CONFIG.currentApiUrl = CONFIG.DEFAULT_API_URL;
-
                     this.initializeEventListeners();
                     await this.loadLinks();
                 },
+            };
+
+            const dataDialog = document.getElementById('dataDialog');
+            const dataType = document.getElementById('dataType');
+            const dataStatus = document.getElementById('dataStatus');
+            const dataFile = document.getElementById('dataFile');
+            function showSource() {
+                const saved = localStorage.getItem(keyFor(dataType.value)) !== null;
+                dataStatus.textContent = saved ? 'Source: saved in this browser.' : 'Source: bundled defaults.';
+                dataFile.accept = dataType.value === 'links' ? '.json' : '.md,.txt';
+                document.getElementById('restoreData').disabled = !saved;
+            }
+            document.getElementById('dataBtn').onclick = () => {
+                showSource();
+                dataDialog.showModal();
+            };
+            dataType.onchange = showSource;
+            document.getElementById('exportData').onclick = async () => {
+                const type = dataType.value;
+                try {
+                    const content = await store.read(type);
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(new Blob([content], {
+                        type: type === 'links' ? 'application/json' : 'text/markdown',
+                    }));
+                    link.download = dataFiles[type];
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+                } catch (error) { dataStatus.textContent = error.message; }
+            };
+            async function replaceData(file) {
+                const type = dataType.value;
+                const action = file ? 'Import ' + file.name : 'Restore bundled ' + type;
+                try {
+                    // Verify the replacement before discarding any saved edits.
+                    const content = file ? await file.text() : await store.defaults(type);
+                    if (type === 'links') parseLinks(content);
+                    if (!confirm(action + '? This replaces your browser copy of ' + type + '.')) return;
+                    if (file) localStorage.setItem(keyFor(type), content);
+                    else localStorage.removeItem(keyFor(type));
+                    if (type === 'links') await App.loadLinks();
+                    showSource();
+                } catch (error) { dataStatus.textContent = error.message; }
+            }
+            document.getElementById('restoreData').onclick = () => replaceData();
+            document.getElementById('importData').onclick = () => dataFile.click();
+            dataFile.onchange = () => {
+                if (dataFile.files.length) replaceData(dataFile.files[0]);
+                dataFile.value = '';
             };
 
             App.init();
@@ -1324,7 +1012,7 @@
         <!-- ace editor theme -->
         <script>
             // Set ACE editor theme to a dark theme
-            ace.config.set("theme", "ace/theme/tomorrow_night");
+            window.ace?.config.set("theme", "ace/theme/tomorrow_night");
         </script>
     </body>
 </html>

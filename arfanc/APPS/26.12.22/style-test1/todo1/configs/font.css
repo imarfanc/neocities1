@@ -1,0 +1,8 @@
+/* Change the first font to any installed font. Quattro is bundled with the site. */
+:root {
+  --app-font: Quattro, monospace;
+}
+
+body {
+  font-family: var(--app-font);
+}

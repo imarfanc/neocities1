@@ -1,5 +1,8 @@
 #!/usr/bin/env -S uv run --no-project --script
 import errno, http.client, io, json, os, select, signal, subprocess, sys, termios, tty
+from functools import lru_cache
+from html.parser import HTMLParser
+from urllib.parse import parse_qs, urlsplit
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -12,7 +15,7 @@ port = int(port)
 url = f'http://{host}:{port}/'
 root = Path(__file__).resolve().parent
 os.chdir(root)
-assets = '.html .htm .js .mjs .css .json .csv .txt .md .svg .png .jpg .jpeg .gif .webp .ico .woff .woff2'.split()
+assets = '.html .htm .js .mjs .css .json .yaml .yml .csv .txt .md .svg .png .jpg .jpeg .gif .webp .ico .woff .woff2'.split()
 
 
 def pages():
@@ -23,6 +26,47 @@ def pages():
             if (not file.startswith('.') and path.suffix.lower() in ('.html', '.htm')
                     and str(path) not in ('index.html', 'src/viewer.html', 'src/sidebar.html') and not path.is_symlink()):
                 yield str(path)
+
+
+class IconParser(HTMLParser):
+    base = icon = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in ('link', 'base'):
+            return
+        values = dict(attrs)
+        if tag == 'base' and not self.base:
+            self.base = values.get('href')
+        if tag == 'link' and not self.icon and 'icon' in (values.get('rel') or '').lower().split():
+            self.icon = values.get('href')
+
+
+@lru_cache(maxsize=1024)
+def page_icon(path, modified, size):
+    # Icons are optional. Bound the cost even for large bookmark exports.
+    parser = IconParser()
+    with path.open('rb') as file:
+        head = file.read(32768).decode('utf-8', errors='replace')
+    parser.feed(head.split('</head>', 1)[0])
+    if parser.icon and not parser.icon.startswith('data:'):
+        return {'href': parser.icon, 'base': parser.base}
+
+
+def catalog(paths):
+    icons, manifests = {}, set()
+    for name in paths:
+        page = Path(name)
+        manifest = page.with_name('_app.yaml')
+        if manifest.is_file() and not manifest.is_symlink():
+            manifests.add(str(manifest))
+        try:
+            info = page.stat()
+            icon = page_icon(page, info.st_mtime_ns, info.st_size)
+            if icon:
+                icons[name] = icon
+        except (OSError, ValueError):
+            continue
+    return {'paths': paths, 'icons': icons, 'manifests': sorted(manifests)}
 
 
 class Preview(SimpleHTTPRequestHandler):
@@ -38,7 +82,9 @@ class Preview(SimpleHTTPRequestHandler):
     def send_head(self):
         path = Path(self.translate_path(self.path))
         if path == root / '_pages.json':
-            data = json.dumps(list(pages())).encode()
+            paths = list(pages())
+            metadata = parse_qs(urlsplit(self.path).query).get('metadata') == ['1']
+            data = json.dumps(catalog(paths) if metadata else paths).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(data)))

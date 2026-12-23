@@ -525,7 +525,7 @@
                 sidebarOpen: false,
                 theme: localStorage.getItem('theme') || 'light',
                 settingsOpen: false,
-                csvData: localStorage.getItem('csvData') || 'title,section,category,color,url,description,image_url',
+                csvData: localStorage.getItem('csvData') ?? 'title,section,category,color,url,description,image_url',
                 contextMenuOpen: false,
                 contextMenuX: 0,
                 contextMenuY: 0,
@@ -548,7 +548,7 @@
                 },
                 async init() {
                     try {
-                        if (!this.csvData.split('\n').slice(1).some(row => row.trim())) {
+                        if (localStorage.getItem('csvData') === null) {
                             const response = await fetch('./ASSETS/bookmarks.json');
                             if (!response.ok) throw new Error(`HTTP ${response.status}`);
                             const data = await response.json();

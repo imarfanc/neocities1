@@ -310,9 +310,9 @@
                 let expandedSubcategories = {};
                 let showSettings = false;
                 let disabledLinks = {};
-                const localLinksUrl = "/arfanc/_shared/data/km-launcher/links.txt";
+                const localLinksUrl = "/arfanc/ARCHIVE/_shared/data/km-launcher/links.txt";
                 const savedLinksUrl = localStorage.getItem("kmLauncherLocalLinksUrl");
-                let externalLinksUrl = !savedLinksUrl || savedLinksUrl === "https://arfanc.neocities.org/ASSETS/links.txt"
+                let externalLinksUrl = !savedLinksUrl || savedLinksUrl === "/arfanc/_shared/data/km-launcher/links.txt" || savedLinksUrl === "https://arfanc.neocities.org/ASSETS/links.txt"
                     ? localLinksUrl : savedLinksUrl;
                 let visitedLinks =
                     JSON.parse(localStorage.getItem("visitedLinks")) || {};
