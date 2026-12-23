@@ -28,7 +28,7 @@
   let progress = 0;
   function setProgress(v) { progress = v; }
   $: pct = Math.round(progress * 100);
-</script>
+<\/script>
 
 <style>
   main {
@@ -104,10 +104,12 @@
   </script>
 
   <!-- Compile & mount -->
+  <script type="importmap">{"imports":{"svelte":"https://esm.sh/svelte@5","svelte/":"https://esm.sh/svelte@5/"}}</script>
   <script type="module">
     import { compile } from 'https://esm.sh/svelte@5/compiler';
+    import { mount } from 'svelte';
 
-    const source = document.getElementById('svelte-src').textContent.trim();
+    const source = document.getElementById('svelte-src').textContent.trim().replace('<\\/script>', '</' + 'script>');
 
     // Compile to ESM (default); request CSS separately
     const { js, css } = compile(source, {
@@ -126,7 +128,7 @@
     const url  = URL.createObjectURL(blob);
     const { default: App } = await import(url);
 
-    new App({ target: document.getElementById('app') });
+    mount(App, { target: document.getElementById('app') });
   </script>
 </body>
 </html>

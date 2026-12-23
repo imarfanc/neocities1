@@ -24,90 +24,23 @@
         <!-- api.js -->
         <script>
             const CONFIG = {
-                DEFAULT_API_URL:
-                    "https://arfan25-files-api-v2.val.run/files/links-data-25.7.12.json",
-                API_URL_STORAGE_KEY: "customApiUrl",
+                DEFAULT_API_URL: '../../_shared/data/archived-link-viewer/links.json',
+                NOTES_API_URL: '../../_shared/data/archived-link-viewer/notes.md',
                 MESSAGE_DURATION: 3000,
-                currentApiUrl: null, // This will hold the active API URL
-                NOTES_API_URL: "https://arfan25-files-api-v2.val.run/files/neo-link-viewer-notes-25.7.16.md",
+                currentApiUrl: '../../_shared/data/archived-link-viewer/links.json'
             };
-
             const API = {
-                async fetchJSON() {
-                    try {
-                        const response = await fetch(CONFIG.currentApiUrl);
-                        if (!response.ok) {
-                            throw new Error(
-                                `HTTP ${response.status}: ${response.statusText}`,
-                            );
-                        }
-                        const data = await response.json();
-                        return data.content;
-                    } catch (error) {
-                        console.error("API fetch error:", error);
-                        throw new Error("Failed to load JSON data");
-                    }
+                async read(key, path) {
+                    const saved = localStorage.getItem(key);
+                    if (saved !== null) return saved;
+                    const response = await fetch(path);
+                    if (!response.ok) throw new Error('Could not load local data');
+                    return response.text();
                 },
-
-                async saveJSON(content) {
-                    try {
-                        const response = await fetch(CONFIG.currentApiUrl, {
-                            method: "PUT",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ content }),
-                        });
-
-                        if (!response.ok) {
-                            const errorText = await response.text();
-                            throw new Error(
-                                `HTTP ${response.status}: ${errorText}`,
-                            );
-                        }
-
-                        return await response.json();
-                    } catch (error) {
-                        console.error("API save error:", error);
-                        throw new Error("Failed to save JSON data");
-                    }
-                },
-
-                async fetchNotes() {
-                    try {
-                        const response = await fetch(CONFIG.NOTES_API_URL);
-                        if (!response.ok) {
-                            throw new Error(
-                                `HTTP ${response.status}: ${response.statusText}`,
-                            );
-                        }
-                        const data = await response.json(); // Assuming the notes API returns JSON with a 'content' field
-                        return data.content;
-                    } catch (error) {
-                        console.error("API fetch notes error:", error);
-                        throw new Error("Failed to load notes data");
-                    }
-                },
-
-                async saveNotes(content) {
-                    try {
-                        const response = await fetch(CONFIG.NOTES_API_URL, {
-                            method: "PUT",
-                            headers: { "Content-Type": "application/json" }, // Assuming API expects JSON even for markdown content wrapper
-                            body: JSON.stringify({ content }),
-                        });
-
-                        if (!response.ok) {
-                            const errorText = await response.text();
-                            throw new Error(
-                                `HTTP ${response.status}: ${errorText}`,
-                            );
-                        }
-
-                        return await response.json();
-                    } catch (error) {
-                        console.error("API save notes error:", error);
-                        throw new Error("Failed to save notes data");
-                    }
-                },
+                fetchJSON() { return this.read('archived-link-viewer-links', CONFIG.DEFAULT_API_URL); },
+                fetchNotes() { return this.read('archived-link-viewer-notes', CONFIG.NOTES_API_URL); },
+                async saveJSON(content) { localStorage.setItem('archived-link-viewer-links', content); },
+                async saveNotes(content) { localStorage.setItem('archived-link-viewer-notes', content); }
             };
         </script>
         <!-- style.css -->
@@ -459,7 +392,18 @@
             <button id="editBtn" class="toolbarBtn">Edit</button>
             <button id="notesBtn" class="toolbarBtn">Notes</button>
             <button id="clearBtn" class="toolbarBtn">Clear</button>
+            <button id="changesBtn" class="toolbarBtn" type="button">Changes</button>
         </div>
+        <dialog id="changesDialog" style="max-width: 36rem; padding: 1.5rem; border: 1px solid #626b78; border-radius: 12px; background: #282c34; color: #eee; line-height: 1.5">
+            <h2>Recent changes</h2>
+            <p><time datetime="2026-12-22T22:01:00-06:00">December 22, 2026 at 10:01 PM CST</time></p>
+            <p>The viewer now starts with a separate collection of 169 bookmarks imported from an older local export. The links and starter notes are stored in the shared data folder.</p>
+            <p>Edits made here are saved in this browser. They do not change the shared files or the newer viewer.</p>
+            <form method="dialog"><button class="toolbarBtn">Close</button></form>
+        </dialog>
+        <script>
+          document.getElementById('changesBtn').addEventListener('click', () => document.getElementById('changesDialog').showModal());
+        </script>
 
         <div class="container" id="container">
             <h1>
@@ -755,7 +699,7 @@
                     
                     // Show/hide API URL input
                     if (mode === "links") {
-                        apiUrlContainer.style.display = "flex";
+                        apiUrlContainer.style.display = "none";
                         this.initializeApiUrlInput(); // Ensure the API URL input is updated when modal opens for links
                     } else {
                         apiUrlContainer.style.display = "none";
@@ -1196,7 +1140,7 @@
                     try {
                         const notesContent = await API.fetchNotes();
                         UI.initializeEditor();
-                        UI.openModal("Edit Notes (Markdown)", "notes");
+                        UI.openModal("Edit Notes (saved in this browser) (Markdown)", "notes");
 
                         state.editor.setValue(notesContent, -1);
                     } catch (error) {
@@ -1368,8 +1312,7 @@
                 async init() {
                     console.log('%c[LinkViewer]%c Initializing application...', 'color: #61afef; font-weight: bold;', 'color: #abb2bf;');
                     // Load API URL from localStorage, or use default
-                    const storedApiUrl = localStorage.getItem(CONFIG.API_URL_STORAGE_KEY);
-                    CONFIG.currentApiUrl = storedApiUrl || CONFIG.DEFAULT_API_URL;
+                    CONFIG.currentApiUrl = CONFIG.DEFAULT_API_URL;
 
                     this.initializeEventListeners();
                     await this.loadLinks();

@@ -28,120 +28,24 @@
 <!-- ╰────────────────────────────────────────────────╯ -->
 
         <script>
-            const CONFIG = {
-                API_BASE_URL: 'https://arfan25-files-api-v3.val.run',
-                DEFAULT_API_FILE: 'websim-LINK_VIEWER_LINKS-25.7.20.json',
-                NOTES_FILE: 'websim-LINK_VIEWER_NOTES-25.7.20.md',
-                MESSAGE_DURATION: 3000,
-                API_KEY_STORAGE_KEY: 'files_api_key',
-            };
-
-            function getApiKey() {
-                let key = localStorage.getItem(CONFIG.API_KEY_STORAGE_KEY);
-                if (!key) {
-                    key = prompt('Please enter your API password:');
-                    if (key) {
-                        localStorage.setItem(CONFIG.API_KEY_STORAGE_KEY, key);
-                    }
-                }
-                return key;
-            }
+            const CONFIG = { MESSAGE_DURATION: 3000 };
+            function getApiKey() { return true; }
 
             // Set ACE editor theme to a dark theme
             ace.config.set("theme", "ace/theme/tomorrow_night");
 
             const API = {
-                async fetchJSON() {
-                    try {
-                        const apiKey = getApiKey();
-                        if (!apiKey) throw new Error('API password required');
-
-                        const response = await fetch(`${CONFIG.API_BASE_URL}/files/${CONFIG.DEFAULT_API_FILE}`, {
-                            headers: { 'X-API-Key': apiKey }
-                        });
-
-                        if (!response.ok) {
-                            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                        }
-                        const data = await response.json();
-                        return data.content;
-                    } catch (error) {
-                        console.error("API fetch error:", error);
-                        throw new Error("Failed to load JSON data");
-                    }
+                async read(key, file) {
+                    const saved = localStorage.getItem(key);
+                    if (saved !== null) return saved;
+                    const response = await fetch('./_shared/data/link-viewer/' + file);
+                    if (!response.ok) throw new Error('Could not load local data');
+                    return response.text();
                 },
-
-                async saveJSON(content) {
-                    try {
-                        const apiKey = getApiKey();
-                        if (!apiKey) throw new Error('API password required');
-
-                        const response = await fetch(`${CONFIG.API_BASE_URL}/files/${CONFIG.DEFAULT_API_FILE}`, {
-                            method: "PUT",
-                            headers: {
-                                "Content-Type": "application/json",
-                                'X-API-Key': apiKey
-                            },
-                            body: JSON.stringify({ content }),
-                        });
-
-                        if (!response.ok) {
-                            const errorText = await response.text();
-                            throw new Error(`HTTP ${response.status}: ${errorText}`);
-                        }
-
-                        return await response.json();
-                    } catch (error) {
-                        console.error("API save error:", error);
-                        throw new Error("Failed to save JSON data");
-                    }
-                },
-
-                async fetchNotes() {
-                    try {
-                        const apiKey = getApiKey();
-                        if (!apiKey) throw new Error('API password required');
-
-                        const response = await fetch(`${CONFIG.API_BASE_URL}/files/${CONFIG.NOTES_FILE}`, {
-                            headers: { 'X-API-Key': apiKey }
-                        });
-
-                        if (!response.ok) {
-                            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                        }
-                        const data = await response.json();
-                        return data.content;
-                    } catch (error) {
-                        console.error("API fetch notes error:", error);
-                        throw new Error("Failed to load notes data");
-                    }
-                },
-
-                async saveNotes(content) {
-                    try {
-                        const apiKey = getApiKey();
-                        if (!apiKey) throw new Error('API password required');
-
-                        const response = await fetch(`${CONFIG.API_BASE_URL}/files/${CONFIG.NOTES_FILE}`, {
-                            method: "PUT",
-                            headers: {
-                                "Content-Type": "application/json",
-                                'X-API-Key': apiKey
-                            },
-                            body: JSON.stringify({ content }),
-                        });
-
-                        if (!response.ok) {
-                            const errorText = await response.text();
-                            throw new Error(`HTTP ${response.status}: ${errorText}`);
-                        }
-
-                        return await response.json();
-                    } catch (error) {
-                        console.error("API save notes error:", error);
-                        throw new Error("Failed to save notes data");
-                    }
-                },
+                fetchJSON() { return this.read('link-viewer-local-links', 'links.json'); },
+                fetchNotes() { return this.read('link-viewer-local-notes', 'notes.md'); },
+                async saveJSON(content) { localStorage.setItem('link-viewer-local-links', content); },
+                async saveNotes(content) { localStorage.setItem('link-viewer-local-notes', content); }
             };
         </script>
 
@@ -1282,13 +1186,10 @@
                 },
 
                 async openEditor() {
-                    console.log(
-                        "%c[LinkViewer]%c Opening external JSON editor...",
-                        "color: #61afef; font-weight: bold;",
-                        "color: #abb2bf;",
-                    );
-                    const url = `https://json-editor-pro-2--synth.on.websim.com/?file=${CONFIG.DEFAULT_API_FILE}`;
-                    window.open(url, '_blank');
+                    state.editingMode = 'links';
+                    UI.initializeEditor();
+                    UI.openModal('Edit links (saved in this browser)', 'links');
+                    state.editor.setValue(await API.fetchJSON(), -1);
                 },
 
                 async openSectionEditor(pageIndex, sectionName) {
@@ -1344,13 +1245,10 @@
                 },
 
                 async openNotesEditor() {
-                    console.log(
-                        "%c[LinkViewer]%c Opening external notes editor...",
-                        "color: #61afef; font-weight: bold;",
-                        "color: #abb2bf;",
-                    );
-                    const url = `https://json-editor-pro-2--synth.on.websim.com/?file=${CONFIG.NOTES_FILE}`;
-                    window.open(url, '_blank');
+                    state.editingMode = 'notes';
+                    UI.initializeEditor();
+                    UI.openModal('Edit notes (saved in this browser)', 'notes');
+                    state.editor.setValue(await API.fetchNotes(), -1);
                 },
 
                 async saveChanges() {

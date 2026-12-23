@@ -1,7 +1,6 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <base href="https://bookmark-manager-plus.websim.com" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Stylish Bookmark Manager Plus</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
@@ -512,11 +511,11 @@
       bookmarks.forEach(bookmark => {
         const card = document.createElement('div');
         card.className = 'bookmark-card';
-        card.innerHTML = `
-          <div class="bookmark-title">${bookmark.title}</div>
-          <div class="bookmark-category">${bookmark.category}</div>
-          <a href="${bookmark.url}" target="_blank" class="bookmark-url">${bookmark.url}</a>
-        `;
+        const title = document.createElement('div'); title.className = 'bookmark-title'; title.textContent = bookmark.title;
+        const category = document.createElement('div'); category.className = 'bookmark-category'; category.textContent = bookmark.category;
+        const link = document.createElement('a'); link.className = 'bookmark-url'; link.textContent = bookmark.url;
+        try { const url = new URL(bookmark.url); if (['http:', 'https:'].includes(url.protocol)) link.href = url.href; } catch {}
+        link.target = '_blank'; link.rel = 'noopener noreferrer'; card.append(title, category, link);
         bookmarkList.appendChild(card);
       });
     }
@@ -678,8 +677,18 @@
 
     toggleSidebar.addEventListener('click', toggleSidebarFunction);
 
-    // Initial Render
-    renderBookmarks();
+    // Load the local collection when there are no saved bookmarks.
+    async function initializeBookmarks() {
+      if (!localStorage.getItem('bookmarks') || !Array.isArray(bookmarks) || !bookmarks.length) {
+        try {
+          const response = await fetch('./ASSETS/bookmarks.json');
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          bookmarks = (await response.json()).links || [];
+        } catch (error) { console.error('Could not load local bookmarks:', error); }
+      }
+      renderBookmarks();
+    }
+    initializeBookmarks();
   </script>
 </body>
 </html>

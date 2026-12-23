@@ -13,6 +13,7 @@
             {
                 "imports": {
                     "react": "https://esm.sh/react@19",
+                    "react/jsx-runtime": "https://esm.sh/react@19/jsx-runtime",
                     "react-dom/client": "https://esm.sh/react-dom@19/client",
                     "react-markdown": "https://esm.sh/react-markdown@9"
                 }
@@ -146,7 +147,7 @@
                     document.body.className = twClasses.body;
 
                     // Fetch markdown content
-                    fetch('https://arfanc.neocities.org/25.6.15/mfing-site/mf-site-v8.md')
+                    fetch('./mf-site-v8.md')
                         .then(response => {
                             if (!response.ok) {
                                 throw new Error(`HTTP error! status: ${response.status}`);

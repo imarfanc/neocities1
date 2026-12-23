@@ -6,6 +6,8 @@
 <title>Page index · neocities1</title>
 <link rel="icon" href="data:,">
 <style>
+  @font-face { font-family: 'iA Writer Quattro'; src: url('./arfanc/_shared/fonts/ia-writer-quattro-latin-400-normal-CS_Vpeb6.woff2') format('woff2'); font-weight: 400; font-display: swap }
+  @font-face { font-family: 'iA Writer Quattro'; src: url('./arfanc/_shared/fonts/ia-writer-quattro-latin-700-normal-DzkVVaht.woff2') format('woff2'); font-weight: 700; font-display: swap }
   :root {
     color-scheme: light dark;
     --paper: light-dark(#faf9f6, #171819);
@@ -13,14 +15,14 @@
     --muted: light-dark(#696963, #adada5);
     --rule: light-dark(#deded6, #363737);
     --accent: light-dark(#bd471f, #ff9466);
-    font: 15px/1.5 system-ui, sans-serif;
+    font: 15px/1.5 'iA Writer Quattro', sans-serif;
     background: var(--paper); color: var(--ink);
   }
   body { max-width: 1080px; margin: auto; padding: 0 5vw 10vh }
   header, .bar, label, h2, a { display: flex; align-items: center; gap: 10px }
   header { padding: 24px 0; border-bottom: 1px solid var(--rule); font-weight: 650 }
   svg { color: var(--accent); flex: none }
-  output, small { font: 13px ui-monospace, monospace; color: var(--muted) }
+  output, small { font: 13px 'iA Writer Quattro', sans-serif; color: var(--muted) }
   output { margin-left: auto; text-align: right }
   .bar { justify-content: space-between; margin: 36px 0; flex-wrap: wrap }
   h1 { font-size: clamp(36px, 5vw, 52px); letter-spacing: -.055em; line-height: 1.2; margin: 0 }
@@ -35,6 +37,20 @@
   .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); column-gap: 20px }
   a { padding: 9px 8px; text-decoration: none; color: inherit; border-radius: 6px; overflow-wrap: anywhere }
   .links a::before { content: '</>'; font: 12px ui-monospace, monospace; color: var(--muted); letter-spacing: -1px }
+  .view-switch { display: flex; gap: 6px; margin-bottom: 20px }
+  .view-switch { flex-wrap: wrap; align-items: center }
+  .roots { display: flex; gap: 6px; flex-wrap: wrap; margin-right: auto }
+  .view-switch button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--rule); border-radius: 8px; padding: 6px 14px; cursor: pointer }
+  .view-switch button[aria-pressed="true"] { background: var(--accent); color: var(--paper); border-color: var(--accent) }
+  .tree details { margin-left: 20px; border-left: 1px solid var(--rule); padding-left: 12px }
+  .tree > details { margin-left: 0 }
+  .tree summary { cursor: pointer; padding: 8px 0; font-weight: 620; overflow-wrap: anywhere }
+  .tree a { margin-left: 18px }
+  .tree a::before { content: '</>'; font: 12px ui-monospace, monospace; color: var(--muted) }
+  section summary { cursor: pointer; list-style: none }
+  section summary::-webkit-details-marker { display: none }
+  section summary h2::before { content: '▸'; color: var(--muted); font-size: 13px }
+  section details[open] > summary h2::before { content: '▾' }
   a:hover, a:focus-visible { background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--accent) }
   header a { border: 1px solid var(--rule); border-radius: 24px; padding: 6px 12px; font-size: 14px; gap: 6px }
   header a[hidden] { display: none }
@@ -76,16 +92,25 @@
     <kbd>/</kbd>
   </label>
 </div>
+<div class="view-switch" role="group" aria-label="Page view">
+  <div class="roots" role="group" aria-label="Root folder"></div>
+  <button type="button" data-view="tree" aria-pressed="false">Tree</button>
+  <button type="button" data-view="list" aria-pressed="true">List</button>
+  <button type="button" class="expand-all">Collapse all</button>
+</div>
 <main><p>Run <code>./serve.py</code> and open the local address it prints to browse the pages.</p></main>
 <template>
   <section>
+    <details open><summary>
     <h2>
       <svg width="19" height="19" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
         <path d="M1 5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v1H1Zm0 4h18v6a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2Z"/>
       </svg>
       <span></span><small></small>
     </h2>
+    </summary>
     <div class="links"></div>
+    </details>
   </section>
 </template>
 <script>
@@ -95,10 +120,60 @@
   const views = document.querySelectorAll('header a');
   const template = document.querySelector('template');
   const order = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+  let currentView = 'list';
+  let selectedRoot = '';
+  const expandAll = document.querySelector('.expand-all');
+  function updateExpandButton() {
+    const folders = [...main.querySelectorAll('details')];
+    expandAll.textContent = folders.some(folder => !folder.open) ? 'Expand all' : 'Collapse all';
+    expandAll.disabled = !folders.length;
+  }
+  expandAll.addEventListener('click', () => {
+    const folders = [...main.querySelectorAll('details')];
+    const shouldOpen = folders.some(folder => !folder.open);
+    folders.forEach(folder => { folder.open = shouldOpen; });
+    updateExpandButton();
+  });
+  main.addEventListener('toggle', updateExpandButton, true);
+
+  function renderTree(paths, expanded) {
+    const root = { folders: new Map(), files: [] };
+    for (const path of paths) {
+      const parts = path.split('/');
+      const name = parts.pop();
+      let node = root;
+      for (const part of parts) {
+        if (!node.folders.has(part)) node.folders.set(part, { folders: new Map(), files: [] });
+        node = node.folders.get(part);
+      }
+      node.files.push({ name, path });
+    }
+    const tree = document.createElement('div');
+    tree.className = 'tree';
+    function appendNode(node, parent) {
+      for (const [name, child] of [...node.folders].sort((a, b) => order.compare(a[0], b[0]))) {
+        const folder = document.createElement('details');
+        folder.open = expanded;
+        const heading = document.createElement('summary');
+        heading.textContent = name;
+        folder.append(heading);
+        appendNode(child, folder);
+        parent.append(folder);
+      }
+      for (const file of node.files.sort((a, b) => order.compare(a.name, b.name))) {
+        const link = document.createElement('a');
+        link.href = './' + file.path.split('/').map(encodeURIComponent).join('/');
+        link.textContent = file.name;
+        parent.append(link);
+      }
+    }
+    appendNode(root, tree);
+    main.append(tree);
+  }
 
   function render(paths) {
     const query = search.value.trim().toLowerCase();
-    const matches = paths.filter(path => path.toLowerCase().includes(query));
+    const matches = paths.filter(path => (path.split('/')[0] === selectedRoot) && path.toLowerCase().includes(query));
     const groups = new Map();
     for (const path of matches) {
       const folder = path.substring(0, path.lastIndexOf('/')) || '.';
@@ -112,6 +187,11 @@
     }
     count.textContent = `${matches.length} ${matches.length === 1 ? 'page' : 'pages'}`;
     if (!matches.length) main.textContent = query ? 'No matching pages.' : 'No HTML pages found.';
+    if (currentView === 'tree') {
+      if (matches.length) renderTree(matches, !!query);
+      updateExpandButton();
+      return;
+    }
     for (const folder of [...groups.keys()].sort(order.compare)) {
       const paths = groups.get(folder);
       const section = template.content.cloneNode(true);
@@ -126,15 +206,36 @@
       }
       main.append(section);
     }
+    updateExpandButton();
   }
 
   async function load() {
     const response = await fetch('./_pages.json');
     if (!response.ok) return;
     const pages = (await response.json()).sort(order.compare);
+    const roots = [...new Set(pages.map(path => path.split('/')[0]))].sort(order.compare);
+    selectedRoot = roots[0] || '';
+    const rootControls = document.querySelector('.roots');
+    for (const root of roots) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = root;
+      button.setAttribute('aria-pressed', String(root === selectedRoot));
+      button.addEventListener('click', () => {
+        selectedRoot = root;
+        rootControls.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        render(pages);
+      });
+      rootControls.append(button);
+    }
     search.disabled = false;
     search.value = new URLSearchParams(location.search).get('q') ?? search.value;
     search.oninput = () => render(pages);
+    document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
+      currentView = button.dataset.view;
+      document.querySelectorAll('[data-view]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      render(pages);
+    }));
     document.addEventListener('keydown', event => {
       if (event.key === '/' && document.activeElement !== search && !event.metaKey && !event.ctrlKey) {
         event.preventDefault();

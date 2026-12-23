@@ -6,6 +6,7 @@ const next = document.querySelector('#next');
 const search = document.querySelector('#filter');
 const list = document.querySelector('#pages');
 const toggle = document.querySelector('#toggle');
+const treeToggle = document.querySelector('#tree-view');
 const url = new URL(location.href);
 const root = new URL('../', import.meta.url);
 const order = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
@@ -14,6 +15,37 @@ let pages = [];
 let index = 0;
 let current;
 let selected;
+let treeMode = false;
+const iconCache = new Map();
+let activeIconRequests = 0;
+const iconQueue = [];
+function pageIcon(path) {
+  if (iconCache.has(path)) return iconCache.get(path);
+  const promise = new Promise(resolve => {
+    iconQueue.push(async () => {
+      try {
+        const pageUrl = new URL('./' + path.split('/').map(encodeURIComponent).join('/'), root);
+        const response = await fetch(pageUrl);
+        if (!response.ok) return resolve(null);
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const icon = [...doc.querySelectorAll('link[rel][href]')].find(link => link.rel.toLowerCase().split(/\s+/).includes('icon'));
+        const href = icon?.getAttribute('href');
+        const base = doc.querySelector('base[href]')?.getAttribute('href');
+        const iconUrl = href && new URL(href, base ? new URL(base, pageUrl) : pageUrl);
+        resolve(iconUrl && ['http:', 'https:'].includes(iconUrl.protocol) ? iconUrl.href : null);
+      } catch { resolve(null); }
+    });
+    drainIcons();
+  });
+  iconCache.set(path, promise);
+  return promise;
+}
+function drainIcons() {
+  while (activeIconRequests < 6 && iconQueue.length) {
+    activeIconRequests++;
+    iconQueue.shift()().finally(() => { activeIconRequests--; drainIcons(); });
+  }
+}
 
 function drawer(open) {
   const mobile = matchMedia('(max-width: 720px)').matches;
@@ -24,6 +56,46 @@ function drawer(open) {
 
 function renderList() {
   const rows = document.createDocumentFragment();
+  const makeRow = (path, i) => {
+    const row = document.createElement('button');
+    row.dataset.pageIndex = i;
+    row.textContent = path.split('/').pop();
+    row.title = path;
+    pageIcon(path).then(src => {
+      if (!src) return;
+      const img = document.createElement('img');
+      img.alt = '';
+      img.onload = () => { row.prepend(img); row.classList.add('has-icon'); };
+      img.src = src;
+    });
+    row.onclick = () => { show(i); drawer(false); };
+    return row;
+  };
+  if (treeMode) {
+    const rootNode = { folders: new Map(), files: [] };
+    pages.forEach((path, i) => {
+      const parts = path.split('/'); parts.pop();
+      let node = rootNode;
+      for (const part of parts) {
+        if (!node.folders.has(part)) node.folders.set(part, { folders: new Map(), files: [] });
+        node = node.folders.get(part);
+      }
+      node.files.push({ path, i });
+    });
+    function append(node, parent) {
+      for (const [name, child] of node.folders) {
+        const details = document.createElement('details');
+        details.open = true;
+        const summary = document.createElement('summary'); summary.textContent = name;
+        details.append(summary); append(child, details); parent.append(details);
+      }
+      node.files.forEach(({ path, i }) => parent.append(makeRow(path, i)));
+    }
+    append(rootNode, rows);
+    list.replaceChildren(rows);
+    if (!pages.length) list.textContent = 'No matching pages.';
+    return;
+  }
   let group;
   pages.forEach((path, i) => {
     if (group !== folder(path)) {
@@ -32,14 +104,7 @@ function renderList() {
       title.textContent = group + '/';
       rows.append(title);
     }
-    const row = document.createElement('button');
-    row.textContent = path.split('/').pop();
-    row.title = path;
-    row.onclick = () => {
-      show(i);
-      drawer(false);
-    };
-    rows.append(row);
+    rows.append(makeRow(path, i));
   });
   list.replaceChildren(rows);
   if (!pages.length) list.textContent = 'No matching pages.';
@@ -56,7 +121,10 @@ function show(i) {
   history.replaceState(null, '', url);
   if (list) {
     selected?.removeAttribute('aria-current');
-    selected = list.querySelectorAll('button')[index];
+    selected = list.querySelector(`[data-page-index="${index}"]`);
+    for (let parent = selected.parentElement; parent && parent !== list; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS') parent.open = true;
+    }
     selected.setAttribute('aria-current', 'page');
     selected.scrollIntoView({ block: 'nearest' });
     document.querySelector('#cycle').search = url.search;
@@ -98,6 +166,12 @@ async function start() {
   }
   const query = url.searchParams.get('q') || '';
   if (search) {
+    treeToggle.onclick = () => {
+      treeMode = !treeMode;
+      treeToggle.setAttribute('aria-pressed', String(treeMode));
+      renderList();
+      if (pages.length) show(index);
+    };
     drawer(false);
     matchMedia('(max-width: 720px)').addEventListener('change', () => {
       drawer(false);

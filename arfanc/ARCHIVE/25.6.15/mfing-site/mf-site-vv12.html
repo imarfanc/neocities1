@@ -18,6 +18,7 @@
             {
                 "imports": {
                     "react": "https://esm.sh/react@19",
+                    "react/jsx-runtime": "https://esm.sh/react@19/jsx-runtime",
                     "react-dom/client": "https://esm.sh/react-dom@19/client",
                     "react-markdown": "https://esm.sh/react-markdown@9",
                     "remark-gfm": "https://esm.sh/remark-gfm@4"
@@ -202,7 +203,7 @@
                     document.body.className = "bg-base-100 text-base-content font-serif leading-relaxed m-0 p-0";
 
                     // Fetch markdown content
-                    fetch('https://arfanc.neocities.org/25.6.15/mfing-site/mf-site-vv10.md')
+                    fetch('./mf-site-vv10.md')
                         .then(response => response.text())
                         .then(content => setMarkdownContent(content));
                 }, []);

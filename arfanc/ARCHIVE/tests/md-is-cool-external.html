@@ -297,7 +297,8 @@
           console.log("Mermaid configured");
 
           // Fetch markdown
-          const res = await fetch('https://esm.town/v/arfan/simple_markdown/md_Files/test.md');
+          const res = await fetch('../25.6.15/mfing-site/mf-site-v8.md');
+          if (!res.ok) throw new Error(`Markdown file could not be loaded (${res.status})`);
           console.log("Fetch response status:", res.status);
           const raw = await res.text();
           console.log("Raw markdown fetched:", raw.substring(0, 100), "...");

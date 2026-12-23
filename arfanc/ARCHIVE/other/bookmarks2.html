@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <base href="https://arfanc.neocities.org/bookmarks_t1/" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Enhanced Multi-View Bookmark Gallery</title>
@@ -187,7 +186,6 @@
 <body
     class="p-4 md:p-8"
     x-data="appData()"
-    x-init="init()"
     :data-theme="theme"
     @contextmenu.prevent="contextMenuHandler($event)"
     @click="closeContextMenu()"
@@ -550,7 +548,15 @@
                 },
                 async init() {
                     try {
-                        this.parseCsvData();
+                        if (!this.csvData.split('\n').slice(1).some(row => row.trim())) {
+                            const response = await fetch('./ASSETS/bookmarks.json');
+                            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                            const data = await response.json();
+                            const clean = value => String(value || '').replace(/[,\r\n]+/g, ' ');
+                            this.csvData = ['title,section,category,color,url,description,image_url', ...(data.links || []).map(item =>
+                                [item.title, item.category, item.category, '#667eea', item.url, item.description, item.favicon].map(clean).join(','))].join('\n');
+                        }
+                        this.parseCsvData(false);
                         this.$watch('csvData', () => {
                             this.parseCsvData();
                         });
@@ -566,16 +572,16 @@
                         alert('Sorry, we encountered an error loading your bookmarks. Please try again later.');
                     }
                 },
-                parseCsvData() {
+                parseCsvData(save = true) {
                     const csv = this.csvData;
-                    const rows = csv.split('\n').slice(1);
+                    const rows = csv.split('\n').slice(1).filter(row => row.trim());
                     this.bookmarks = rows.map((row, index) => {
                         const [title, section, category, color, url, description, image_url] = row.split(',');
                         return { id: index, title, section, category, color, url, description, image_url };
                     });
                     this.sections = ['All', ...new Set(this.bookmarks.map(b => b.section))].sort();
                     this.categories = ['All', ...new Set(this.bookmarks.map(b => b.category))].sort();
-                    localStorage.setItem('csvData', this.csvData);
+                    if (save) localStorage.setItem('csvData', this.csvData);
                 },
                 filteredBookmarks() {
                     return this.bookmarks.filter(b =>

@@ -27,6 +27,13 @@
   #cycle { color: var(--accent); font-size: 13px; gap: 5px }
   #cycle:hover { text-decoration: underline }
   label { padding: 8px 10px; border: 1px solid var(--rule); background: Canvas; border-radius: 9px }
+  header .search-row { justify-content: initial; margin: 0; gap: 8px }
+  .search-row label { flex: 1; min-width: 0 }
+  #tree-view { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--rule); border-radius: 9px; flex: none }
+  #tree-view[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent) }
+  #pages details { margin-left: 12px; border-left: 1px solid var(--rule); padding-left: 8px }
+  #pages > details { margin-left: 0 }
+  #pages summary { padding: 8px 2px; color: var(--muted); cursor: pointer; overflow-wrap: anywhere }
   label svg { color: var(--muted); flex: none }
   input, button { color: inherit; font: inherit; background: none; border: 0; padding: 0 }
   input { min-width: 0; width: 100%; outline: none }
@@ -36,6 +43,8 @@
   h2 { position: sticky; top: 0; margin: 0; padding: 13px 8px 7px; background: var(--paper); font: 600 12px/18px ui-monospace, monospace; color: var(--muted); overflow-wrap: anywhere }
   #pages button { font-size: 13.5px; width: 100%; text-align: left; padding: 8px 10px; border-radius: 7px; overflow-wrap: anywhere }
   #pages button::before { content: '</>'; font: 11px ui-monospace, monospace; letter-spacing: -1px; color: var(--muted); flex: none }
+  #pages button.has-icon::before { display: none }
+  #pages button img { width: 16px; height: 16px; object-fit: contain; flex: none; border-radius: 3px }
   #pages button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent) }
   #pages [aria-current] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); font-weight: 650 }
   #pages [aria-current]::before { color: inherit }
@@ -79,10 +88,10 @@
         Cycle pages
       </a>
     </div>
-    <label>
+    <div class="search-row"><label>
       <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
       <input id="filter" type="search" placeholder="Search files and folders" aria-label="Search files and folders">
-    </label>
+    </label><button id="tree-view" type="button" aria-label="Toggle tree view" aria-pressed="false" title="Toggle tree view"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 3v11a3 3 0 0 0 3 3h2M4 7h5m4 0h4M9 5h4v4H9zm0 10h4v4H9z"/></svg></button></div>
   </header>
   <div id="pages"></div>
   <nav aria-label="Page navigation">

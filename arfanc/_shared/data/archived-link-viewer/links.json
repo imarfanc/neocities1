@@ -1,0 +1,773 @@
+[
+  {
+    "pageName": "Archived bookmarks",
+    "sections": [
+      {
+        "name": "Other",
+        "links": [
+          {
+            "name": "cox/ billing",
+            "link": "https://www.cox.com/ibill/home.html"
+          },
+          {
+            "name": "fb/ highfill.mart",
+            "link": "https://www.facebook.com/highfill.mart.479.888.0244"
+          },
+          {
+            "name": "neo/ tests/ application",
+            "link": "https://arfanc.neocities.org/tests/app-o1"
+          },
+          {
+            "name": "val/ AppStoreFetcher",
+            "link": "https://www.val.town/v/arfan/ios_AppStoreFetcher"
+          },
+          {
+            "name": "val/ AppStoreFetcher",
+            "link": "https://arfan-ios_appstorefetcher.web.val.run/"
+          },
+          {
+            "name": "Facebook Feeds",
+            "link": "https://www.facebook.com/?filter=all"
+          },
+          {
+            "name": "x.com/notifications",
+            "link": "https://x.com/notifications"
+          },
+          {
+            "name": "inoreader/ all_feeds",
+            "link": "https://www.inoreader.com/all_articles"
+          },
+          {
+            "name": "aazad | Val Town",
+            "link": "https://www.val.town/u/aazad"
+          },
+          {
+            "name": "val/ synced_notes",
+            "link": "https://arfan-synced_notes.web.val.run/"
+          },
+          {
+            "name": "tmp_Link - Money Counter - iPhone",
+            "link": "https://miniappsiiwork.doo.ee/safe-drops-mobile/index.html"
+          },
+          {
+            "name": "Top Dev Tools for Building Reusable UI Components with AI | by Mike Chen | Bits and Pieces",
+            "link": "https://blog.bitsrc.io/top-dev-tools-for-building-reusable-ui-components-with-ai-f4b7d6f0ba28"
+          },
+          {
+            "name": "replit/ iOS_Apps",
+            "link": "https://python-gallery-hub-2-imarfanc.replit.app/"
+          }
+        ]
+      },
+      {
+        "name": "Ai",
+        "links": [
+          {
+            "name": "DeepClaude",
+            "link": "https://deepclaude.com/chat"
+          },
+          {
+            "name": "Opennote",
+            "link": "https://opennote.me/space"
+          },
+          {
+            "name": "Lambda Chat",
+            "link": "https://lambda.chat/"
+          },
+          {
+            "name": "deepseek/ chat",
+            "link": "https://chat.deepseek.com/"
+          },
+          {
+            "name": "DeepSeek R1 (free) | OpenRouter",
+            "link": "https://openrouter.ai/deepseek/deepseek-r1:free"
+          },
+          {
+            "name": "gemini",
+            "link": "https://gemini.google.com/app"
+          },
+          {
+            "name": "Grok",
+            "link": "https://grok.com/"
+          },
+          {
+            "name": "t3.chat",
+            "link": "https://t3.chat/chat"
+          },
+          {
+            "name": "proxy | operator",
+            "link": "https://proxy.convergence.ai/"
+          },
+          {
+            "name": "Kimi.ai - 会推理解析，能深度思考的AI助手",
+            "link": "https://kimi.ai/"
+          },
+          {
+            "name": "Claude",
+            "link": "https://claude.ai/"
+          },
+          {
+            "name": "ollama.com/search?o=newest",
+            "link": "https://ollama.com/search?o=newest"
+          },
+          {
+            "name": "App - Napkin AI",
+            "link": "https://app.napkin.ai/"
+          },
+          {
+            "name": "perplexity",
+            "link": "https://www.perplexity.ai/"
+          },
+          {
+            "name": "meta_Ai",
+            "link": "https://www.meta.ai/"
+          },
+          {
+            "name": "Duck AI Chat",
+            "link": "https://duckduckgo.com/?q=DuckDuckGo+AI+Chat&ia=chat"
+          },
+          {
+            "name": "Scira",
+            "link": "https://scira.app/"
+          },
+          {
+            "name": "MagicX Bot",
+            "link": "https://app.aimagicx.com/magicxbot"
+          },
+          {
+            "name": "Cerebras Inference",
+            "link": "https://inference.cerebras.ai/"
+          },
+          {
+            "name": "Groq is Fast AI Inference",
+            "link": "https://chat.groq.com/"
+          },
+          {
+            "name": "Mercury Coder",
+            "link": "https://chat.inceptionlabs.ai/"
+          },
+          {
+            "name": "chat.qwenlm.ai/",
+            "link": "https://chat.qwenlm.ai/"
+          },
+          {
+            "name": "Ai2 ScholarQA",
+            "link": "https://scholarqa.allen.ai/"
+          },
+          {
+            "name": "chatGPT",
+            "link": "https://chatgpt.com/"
+          },
+          {
+            "name": "HuggingChat",
+            "link": "https://huggingface.co/chat/"
+          },
+          {
+            "name": "DeepSeek chat V3 & R1 | free",
+            "link": "https://www.yeschat.ai/features/deepseek"
+          }
+        ]
+      },
+      {
+        "name": "Ai-chats",
+        "links": [
+          {
+            "name": "perplexity/ chat/ yt-styles",
+            "link": "https://www.perplexity.ai/search/yt-styles-AYxuLxLkTBm.LOyMi_YqUg"
+          }
+        ]
+      },
+      {
+        "name": "Ai-gen",
+        "links": [
+          {
+            "name": "suno/",
+            "link": "https://suno.com/"
+          },
+          {
+            "name": "udio/",
+            "link": "https://www.udio.com/"
+          },
+          {
+            "name": "notebooklm",
+            "link": "https://notebooklm.google.com/"
+          },
+          {
+            "name": "ideogram.ai/t/explore",
+            "link": "https://ideogram.ai/t/explore"
+          },
+          {
+            "name": "midjourney/top",
+            "link": "https://www.midjourney.com/explore?tab=top"
+          },
+          {
+            "name": "Uizard",
+            "link": "https://app.uizard.io/prototypes"
+          },
+          {
+            "name": "Sora",
+            "link": "https://sora.com/explore/featured"
+          },
+          {
+            "name": "Zyphra Playground",
+            "link": "https://maia.zyphra.com/chat"
+          },
+          {
+            "name": "freepik/ video-generator",
+            "link": "https://www.freepik.com/pikaso/ai-video-generator"
+          }
+        ]
+      },
+      {
+        "name": "Ai-tools",
+        "links": [
+          {
+            "name": "studio.ottomator.ai/",
+            "link": "https://studio.ottomator.ai/"
+          },
+          {
+            "name": "gamma.app/",
+            "link": "https://gamma.app/"
+          },
+          {
+            "name": "openAi/ Operator",
+            "link": "https://operator.chatgpt.com/"
+          },
+          {
+            "name": "operator/ browserbase",
+            "link": "https://operator.browserbase.com/"
+          }
+        ]
+      },
+      {
+        "name": "dev",
+        "links": [
+          {
+            "name": "anthropic/ billing",
+            "link": "https://console.anthropic.com/settings/billing"
+          },
+          {
+            "name": "deepseek/ Api usage",
+            "link": "https://platform.deepseek.com/usage"
+          },
+          {
+            "name": "github-trending/ weekly",
+            "link": "https://github-trending.today/?since=weekly"
+          },
+          {
+            "name": "github/ trending",
+            "link": "https://github.com/trending"
+          },
+          {
+            "name": "github/ deepseek-ai/ awesome-deepseek-integration",
+            "link": "https://github.com/deepseek-ai/awesome-deepseek-integration"
+          },
+          {
+            "name": "groqlabs/ appgen",
+            "link": "https://appgen.groqlabs.com/"
+          },
+          {
+            "name": "editor.do",
+            "link": "https://editor.do/app"
+          },
+          {
+            "name": "windsurf/ Plan",
+            "link": "https://codeium.com/plan"
+          },
+          {
+            "name": "mobbin",
+            "link": "https://mobbin.com/"
+          },
+          {
+            "name": "tiiny.host/manage",
+            "link": "https://tiiny.host/manage"
+          },
+          {
+            "name": "cursor/ settings",
+            "link": "https://www.cursor.com/settings"
+          },
+          {
+            "name": "replit/ usage",
+            "link": "https://replit.com/usage"
+          },
+          {
+            "name": "forum/ keyboardmaestro/ latest",
+            "link": "https://forum.keyboardmaestro.com/latest"
+          },
+          {
+            "name": "replit/ deployments",
+            "link": "https://replit.com/my-deployments"
+          },
+          {
+            "name": "replit/ repls",
+            "link": "https://replit.com/repls"
+          },
+          {
+            "name": "codesandbox.io/ dashboard/recent",
+            "link": "https://codesandbox.io/dashboard/recent"
+          },
+          {
+            "name": "dashboard | Supabase",
+            "link": "https://supabase.com/dashboard/projects"
+          },
+          {
+            "name": "purecode.ai",
+            "link": "https://purecode.ai/"
+          },
+          {
+            "name": "React Components",
+            "link": "https://reactcomponents.com/"
+          },
+          {
+            "name": "val.town",
+            "link": "https://www.val.town/dashboard"
+          },
+          {
+            "name": "neocities/dashboard",
+            "link": "https://neocities.org/dashboard"
+          },
+          {
+            "name": "deepseek-artifacts",
+            "link": "https://deepseek-artifacts.vercel.app/"
+          },
+          {
+            "name": "diff checker",
+            "link": "https://diffcheck.io"
+          },
+          {
+            "name": "google cloud console",
+            "link": "https://console.cloud.google.com/apis/dashboard"
+          },
+          {
+            "name": "bolt.new",
+            "link": "https://bolt.new/"
+          },
+          {
+            "name": "cerebrascoder",
+            "link": "https://cerebrascoder.com/"
+          },
+          {
+            "name": "lovable",
+            "link": "https://lovable.dev"
+          },
+          {
+            "name": "Databutton (Full Stack Apps)",
+            "link": "https://databutton.com/home"
+          },
+          {
+            "name": "google/ Api/ maps/ docs/ js",
+            "link": "https://developers.google.com/maps/documentation/javascript/overview"
+          },
+          {
+            "name": "youtube api key 2",
+            "link": "https://console.cloud.google.com/apis/credentials/key/ba0620af-4571-43b2-a00d-9e6408e14c06?project=hazel-stream-433009-f4&inv=1&invt=Abk4aA"
+          },
+          {
+            "name": "websim.ai",
+            "link": "https://websim.ai"
+          },
+          {
+            "name": "openai/ billing",
+            "link": "https://platform.openai.com/settings/organization/billing/overview"
+          },
+          {
+            "name": "Tempo Labs",
+            "link": "https://www.tempolabs.ai/"
+          },
+          {
+            "name": "Create - free-to-use AI app builder",
+            "link": "https://www.create.xyz/"
+          },
+          {
+            "name": "pythonAnywhere",
+            "link": "https://www.pythonanywhere.com/user/arfanc/webapps/"
+          },
+          {
+            "name": "vals/ All",
+            "link": "https://www.val.town/u/arfan"
+          }
+        ]
+      },
+      {
+        "name": "tools",
+        "links": [
+          {
+            "name": "justwrite/ *NOTES",
+            "link": "https://www.justwrite.page/"
+          },
+          {
+            "name": "w3schools/ colors/ colors_picker",
+            "link": "https://www.w3schools.com/colors/colors_picker.asp"
+          },
+          {
+            "name": "arfan Quartz",
+            "link": "https://quartzordinarytest-01.replit.app/"
+          },
+          {
+            "name": "vectal.ai",
+            "link": "https://www.vectal.ai/"
+          },
+          {
+            "name": "neo/ onetab-links",
+            "link": "https://arfanc.neocities.org/tests/onetab-links/"
+          },
+          {
+            "name": "replit/ miniApp-basicbookmarks",
+            "link": "https://replit.com/@imarfanc/miniApp-basicbookmarks"
+          },
+          {
+            "name": "Tweek Calendar — Minimal To Do list and Weekly Task Planner App",
+            "link": "https://tweek.so/"
+          },
+          {
+            "name": "replit/ mini_Apps",
+            "link": "https://flask-mini-apps-imarfanc.replit.app/"
+          },
+          {
+            "name": "cubby",
+            "link": "https://app.cubby.nyc/home"
+          },
+          {
+            "name": "ticktick/ webapp",
+            "link": "https://ticktick.com/webapp#q/today/tasks"
+          },
+          {
+            "name": "dropbox/ cgshaq",
+            "link": "https://www.dropbox.com/scl/fo/s4elylca2eiqakkxt4lic/ACRa33t1pm5btj7aSZMvmPY?rlkey=d5xcxwkrjqvmhy63dadwz8s1x&st=rc0nrese&dl=0"
+          },
+          {
+            "name": "dropbox/ imarfanc",
+            "link": "https://www.dropbox.com/scl/fo/xm6eqvz7hhusa0xdrlvmb/ANXuayexwa4SKFIqx8MqOPE?rlkey=1ga6m53dyub937tuc9wyho9ez&st=i4mtpo89&dl=0"
+          },
+          {
+            "name": "companieslogos",
+            "link": "https://companieslogo.com/"
+          },
+          {
+            "name": "excalidraw",
+            "link": "https://excalidraw.com/"
+          },
+          {
+            "name": "subscription-tracker",
+            "link": "https://subscription-tracker-imarfanc.replit.app"
+          },
+          {
+            "name": "youTube Video_Library",
+            "link": "https://arfanc.neocities.org/TOOLS/youTube_Video_Library"
+          },
+          {
+            "name": "onrender/ ontab-links-2",
+            "link": "https://ontab-links-2.onrender.com/"
+          },
+          {
+            "name": "liner",
+            "link": "https://getliner.com/workspace/activity"
+          },
+          {
+            "name": "milanote",
+            "link": "https://app.milanote.com/1NovIS1UvoUoXQ/home"
+          },
+          {
+            "name": "Eraser",
+            "link": "https://app.eraser.io/all"
+          },
+          {
+            "name": "Spike (email,notes)",
+            "link": "https://spikenow.com/web/"
+          },
+          {
+            "name": "val/ arfan/ fileviewer",
+            "link": "https://arfan-fileviewer.web.val.run/"
+          }
+        ]
+      },
+      {
+        "name": "work",
+        "links": [
+          {
+            "name": "PDI CStore Essentials Help Center",
+            "link": "https://help.cstorepro.com/en/"
+          },
+          {
+            "name": "cstorepro/ TASKS",
+            "link": "https://secure.cstorepro.com/EmagineNETCOSM/Content/Tasks/TaskDashboard.aspx"
+          },
+          {
+            "name": "mypepsicoview",
+            "link": "https://www.mypepsicoview.com/"
+          },
+          {
+            "name": "cstorepro/ daily_Reports",
+            "link": "https://secure.cstorepro.com/EmagineNETCOSM/Content/Daily/DayCalendarPrimeRegister.aspx"
+          },
+          {
+            "name": "highfill Order",
+            "link": "https://highfill.neocities.org/order/"
+          },
+          {
+            "name": "square/ TIME_CARDS",
+            "link": "https://app.squareup.com/dashboard/shifts/timecards"
+          },
+          {
+            "name": "square/ DASHBOARD",
+            "link": "https://app.squareup.com/dashboard/"
+          },
+          {
+            "name": "val/ hm_links",
+            "link": "https://arfan-hm_links.web.val.run"
+          },
+          {
+            "name": "neocities/ highfill",
+            "link": "https://highfill.neocities.org/"
+          },
+          {
+            "name": "fnbank/pay",
+            "link": "https://my.fnbank.net/pay/multiple/people"
+          },
+          {
+            "name": "laborCost_CSV",
+            "link": "https://arfanc.neocities.org/TOOLS/laborCost_CSV"
+          }
+        ]
+      },
+      {
+        "name": "media",
+        "links": [
+          {
+            "name": "Medium: Read and write stories.",
+            "link": "https://medium.com/"
+          },
+          {
+            "name": "Medium Library",
+            "link": "https://medium.com/me/lists"
+          },
+          {
+            "name": "audible/library",
+            "link": "https://www.audible.com/library/titles"
+          },
+          {
+            "name": "amctheatres/ fayetteville",
+            "link": "https://www.amctheatres.com/movie-theatres/fayetteville/amc-fiesta-square-12"
+          },
+          {
+            "name": "anime-planet/all",
+            "link": "https://www.anime-planet.com/anime/all"
+          },
+          {
+            "name": "youtube music",
+            "link": "https://music.youtube.com/"
+          },
+          {
+            "name": "inoreader/liliputing",
+            "link": "https://www.inoreader.com/feed/https%3A%2F%2Fliliputing.com%2Ffeed%2F"
+          },
+          {
+            "name": "youtube",
+            "link": "https://youtube.com/"
+          },
+          {
+            "name": "perplexity/discover",
+            "link": "https://www.perplexity.ai/discover"
+          },
+          {
+            "name": "custom_ytchannels",
+            "link": "https://arfan-custom_ytchannels.web.val.run"
+          }
+        ]
+      },
+      {
+        "name": "email",
+        "links": [
+          {
+            "name": "gmail/ 2_aazad.hoon2 ALL",
+            "link": "https://mail.google.com/mail/u/2/#all"
+          },
+          {
+            "name": "gmail/ 1_cgshaq ... ALL",
+            "link": "https://mail.google.com/mail/u/1/#all"
+          },
+          {
+            "name": "gmail/ 3_tosfiac ALL",
+            "link": "https://mail.google.com/mail/u/3/#all"
+          },
+          {
+            "name": "gmail/ 5_ shepherdoil.dbw ALL",
+            "link": "https://mail.google.com/mail/u/5/#all"
+          },
+          {
+            "name": "gmail/ 4_ highfillmart ALL",
+            "link": "https://mail.google.com/mail/u/4/#all"
+          },
+          {
+            "name": "gmail/ 0_imarfanc ALL",
+            "link": "https://mail.google.com/mail/u/0/#all"
+          }
+        ]
+      },
+      {
+        "name": "shopping",
+        "links": [
+          {
+            "name": "bestbuy/ gaming_desktops",
+            "link": "https://www.bestbuy.com/site/pc-gaming/gaming-desktops/pcmcat287600050002.c?id=pcmcat287600050002&sp=-displaydate%20skuidsaas"
+          },
+          {
+            "name": "bestbuy/ trade-in",
+            "link": "https://www.bestbuy.com/trade-in"
+          },
+          {
+            "name": "amazon/ order-history",
+            "link": "https://www.amazon.com/gp/css/order-history"
+          },
+          {
+            "name": "paypal",
+            "link": "https://www.paypal.com/"
+          },
+          {
+            "name": "rocketmoney",
+            "link": "https://app.rocketmoney.com/"
+          },
+          {
+            "name": "samsclub/ order_history",
+            "link": "https://www.samsclub.com/order/history"
+          },
+          {
+            "name": "amazon/auto-deliveries (last day 25th)",
+            "link": "https://www.amazon.com/auto-deliveries"
+          },
+          {
+            "name": "keepa/ Manage",
+            "link": "https://keepa.com/#!manage"
+          },
+          {
+            "name": "bestbuy/ all_laptops",
+            "link": "https://www.bestbuy.com/site/laptop-computers/all-laptops/pcmcat138500050001.c?id=pcmcat138500050001&sp=-displaydate%20skuidsaas"
+          },
+          {
+            "name": "bestbuy/ All_desktops",
+            "link": "https://www.bestbuy.com/site/desktop-computers/all-desktops/pcmcat143400050013.c?id=pcmcat143400050013&sp=-displaydate%20skuidsaas"
+          }
+        ]
+      },
+      {
+        "name": "personal",
+        "links": [
+          {
+            "name": "fatsecret",
+            "link": "https://www.fatsecret.com/Diary.aspx?pa=fj"
+          },
+          {
+            "name": "gmail/0_imarfanc INBOX",
+            "link": "https://mail.google.com/mail/u/0/#inbox"
+          }
+        ]
+      },
+      {
+        "name": "temp",
+        "links": [
+          {
+            "name": "cerebrascoder/ 42660",
+            "link": "https://cerebrascoder.com/p/42660"
+          },
+          {
+            "name": "SAMSUNG-Portable-External-SSD",
+            "link": "https://www.amazon.com/SAMSUNG-Portable-External-MU-PH8T0S-AM/dp/B0CMDGGJTZ"
+          },
+          {
+            "name": "meta prompting",
+            "link": "https://gist.github.com/disler/29ff18823670098c26fa370ad802fa96"
+          },
+          {
+            "name": "tiacrypto",
+            "link": "https://indicators.tiacrypto.com/subscription/purchase"
+          }
+        ]
+      },
+      {
+        "name": "simple-web-app",
+        "links": [
+          {
+            "name": "Breathe Meditation",
+            "link": "https://raulabakarov.github.io/BreathMeditationWebsite/"
+          }
+        ]
+      },
+      {
+        "name": "investing",
+        "links": [
+          {
+            "name": "8marketcap",
+            "link": "https://8marketcap.com/"
+          },
+          {
+            "name": "patreon/ investAnswers",
+            "link": "https://www.patreon.com/c/InvestAnswers/posts"
+          },
+          {
+            "name": "tradingview",
+            "link": "https://www.tradingview.com"
+          },
+          {
+            "name": "positions | Charles Schwab",
+            "link": "https://client.schwab.com/app/accounts/positions/"
+          }
+        ]
+      },
+      {
+        "name": "govt",
+        "links": [
+          {
+            "name": "pikepass",
+            "link": "https://pikepass.com/ppo/"
+          }
+        ]
+      },
+      {
+        "name": "email-threads",
+        "links": [
+          {
+            "name": "gmail/2_highfill fwbank",
+            "link": "https://mail.google.com/mail/u/2/#search/fwbank"
+          },
+          {
+            "name": "Gmail",
+            "link": "https://mail.google.com/mail/u/4/#search/seneca"
+          },
+          {
+            "name": "Gmail adeq",
+            "link": "https://mail.google.com/mail/u/4/#search/adeq"
+          },
+          {
+            "name": "arkansas.gov",
+            "link": "https://mail.google.com/mail/u/4/#search/arkansas.gov"
+          },
+          {
+            "name": "Gmail red-bull",
+            "link": "https://mail.google.com/mail/u/4/#search/redbull"
+          },
+          {
+            "name": "gmail/ 4/ thecoleorganization",
+            "link": "https://mail.google.com/mail/u/4/#search/thecoleorganization.com"
+          },
+          {
+            "name": "gmail/ 4/ dericks",
+            "link": "https://mail.google.com/mail/u/4/#search/dericks"
+          },
+          {
+            "name": "gmail/4_highfill harrellsagency",
+            "link": "https://mail.google.com/mail/u/4/#search/harrellsagency"
+          }
+        ]
+      },
+      {
+        "name": "finance",
+        "links": [
+          {
+            "name": "sheets/ MSTR Arbitrage",
+            "link": "https://docs.google.com/spreadsheets/d/1ezetj7KEyOGIIEI-AMg6UvrpVyBWcFNuLVx9XlwrHpY"
+          }
+        ]
+      }
+    ]
+  }
+]
