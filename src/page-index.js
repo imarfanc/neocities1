@@ -1,5 +1,6 @@
-import { loadCatalog } from './catalog.js';
-import { browserState, updateUrl, pageModel, pageHref, renderTree, setFolderState, folderControls } from './tree.js';
+import { setupLauncher } from '../_shared/launcher.js';
+import { loadCatalog } from '../_shared/catalog.js';
+import { browserState, updateUrl, pageModel, pageHref, renderTree, setFolderState, folderControls } from '../_shared/tree.js';
 
 const search = document.querySelector('input');
 const main = document.querySelector('main');
@@ -21,6 +22,7 @@ async function load() {
   const catalog = await loadCatalog();
   const { paths } = catalog;
   entries = catalog.entries;
+  for (const id of ['agent', 'ide']) setupLauncher(document.getElementById(id), id, catalog.launchers);
   const state = browserState(paths, url, true);
   const apps = document.querySelector('#apps');
   apps.hidden = !entries.size && !state.apps;
@@ -81,4 +83,7 @@ async function load() {
   }
   render();
 }
-if (location.protocol !== 'file:') load().catch(console.error);
+if (location.protocol !== 'file:') load().catch(error => {
+  console.error(error);
+  main.textContent = 'Could not load the page list. Check ./serve.py and reload.';
+});

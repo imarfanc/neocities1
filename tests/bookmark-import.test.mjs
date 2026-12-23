@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { collectionFor, parseLinks, visiblePages } from '../arfanc/ARCHIVE/25.7/collections.js';
+import { collectionFor, parseLinks, visiblePages } from '../ACCOUNTS/arfanc/ARCHIVE/25.7/collections.js';
 
 test('both bundled collections render every link and use their original storage keys', () => {
   for (const [query, prefix] of [['collection=main', 'link-viewer-local-'], ['', 'archived-link-viewer-']]) {
     const collection = collectionFor(new URLSearchParams(query));
     assert.equal(collection.prefix, prefix);
-    const file = new URL(`../arfanc/ARCHIVE/_shared/data/${collection.folder}/links.json`, import.meta.url);
+    const file = new URL(`../ACCOUNTS/arfanc/ARCHIVE/_shared/data/${collection.folder}/links.json`, import.meta.url);
     const pages = parseLinks(readFileSync(file, 'utf8'));
     const links = data => data.flatMap(p => p.sections.flatMap(s => s.links));
     assert.equal(links(visiblePages(pages, 'all')).length, links(pages).length);

@@ -9,9 +9,14 @@ export async function loadCatalog() {
   const entries = new Map();
   // Older preview servers only return paths.
   if (Array.isArray(data)) return { paths: data, icons: {}, entries };
-  const { paths, icons, manifests } = data;
+  const { paths, icons = {}, manifests = [] } = data;
   if (manifests.length) {
-    await import('../arfanc/_shared/vendor/js-yaml/js-yaml.min.js');
+    try {
+      await import('./vendor/js-yaml/js-yaml.min.js');
+    } catch (error) {
+      console.warn('App metadata unavailable:', error);
+      return { paths, icons, entries, launchers: data.launchers };
+    }
     await Promise.all(manifests.map(async path => {
       try {
         const result = await fetch(new URL(pageHref(path), root));
@@ -30,5 +35,5 @@ export async function loadCatalog() {
       } catch (error) { console.warn('Skipping app manifest:', path, error); }
     }));
   }
-  return { paths, icons, entries };
+  return { paths, icons, entries, launchers: data.launchers };
 }

@@ -310,9 +310,15 @@
                 let expandedSubcategories = {};
                 let showSettings = false;
                 let disabledLinks = {};
-                const localLinksUrl = "/arfanc/ARCHIVE/_shared/data/km-launcher/links.txt";
+                // Resolve against the actual page, not <base href="/">, on preview and on Neocities.
+                const localLinksUrl = new URL("../_shared/data/km-launcher/links.txt", location.href).pathname;
                 const savedLinksUrl = localStorage.getItem("kmLauncherLocalLinksUrl");
-                let externalLinksUrl = !savedLinksUrl || savedLinksUrl === "/arfanc/_shared/data/km-launcher/links.txt" || savedLinksUrl === "https://arfanc.neocities.org/ASSETS/links.txt"
+                const oldDefaults = [
+                    "/arfanc/ARCHIVE/_shared/data/km-launcher/links.txt",
+                    "/arfanc/_shared/data/km-launcher/links.txt",
+                    "https://arfanc.neocities.org/ASSETS/links.txt",
+                ];
+                let externalLinksUrl = !savedLinksUrl || oldDefaults.includes(savedLinksUrl)
                     ? localLinksUrl : savedLinksUrl;
                 let visitedLinks =
                     JSON.parse(localStorage.getItem("visitedLinks")) || {};

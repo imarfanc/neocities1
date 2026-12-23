@@ -1,5 +1,5 @@
-import { loadCatalog } from './catalog.js';
-import { browserState, updateUrl, pageModel, pageHref, folder, renderTree, folderControls } from './tree.js';
+import { loadCatalog } from '../_shared/catalog.js';
+import { browserState, updateUrl, pageModel, pageHref, pageLabel, displayPath, selectedPage, folder, renderTree, folderControls } from '../_shared/tree.js';
 
 const frame = document.querySelector('iframe');
 const message = document.querySelector('[role="status"]');
@@ -56,7 +56,7 @@ const icons = list && new IntersectionObserver(entries => {
 function makeRow(path, i) {
   const row = document.createElement('button');
   row.dataset.pageIndex = i;
-  row.textContent = catalog.entries.get(path)?.title ?? path.split('/').pop();
+  row.textContent = catalog.entries.get(path)?.title ?? pageLabel(path);
   row.title = path;
   row.onclick = () => { show(i); drawer(false); };
   if (catalog.icons[path]) icons.observe(row);
@@ -89,7 +89,7 @@ function show(i) {
   const path = pages[index];
   const position = `${index + 1} / ${pages.length}`;
   document.querySelector('nav span').textContent = path.split('/').pop();
-  document.querySelector('nav small').textContent = `${position} · ${folder(path)}`;
+  document.querySelector('nav small').textContent = `${position} · ${folder(displayPath(path))}`;
   document.title = `${path} · ${position}`;
   url.searchParams.set('page', path);
   history.replaceState(null, '', url);
@@ -140,7 +140,7 @@ async function start() {
       history.replaceState(null, '', url);
     }
   }
-  const initialPage = url.searchParams.get('page');
+  const initialPage = selectedPage(all, url.searchParams.get('page'));
   if (search) {
     treeToggle.onclick = () => {
       state.view = state.view === 'tree' ? 'list' : 'tree';

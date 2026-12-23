@@ -1,6 +1,15 @@
 const order = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 export const folder = path => path.substring(0, path.lastIndexOf('/')) || '.';
-export const rootOf = path => path.includes('/') ? path.split('/')[0] : '.';
+// Hide the container in labels and filters, never in URLs or catalog keys.
+const prefix = 'ACCOUNTS/';
+export const displayPath = path => path.startsWith(prefix) ? path.slice(prefix.length) : path;
+export const rootOf = path => folder(displayPath(path)) === '.' ? '.' : displayPath(path).split('/')[0];
+export function selectedPage(paths, page) {
+  if (!page || paths.includes(page)) return page;
+  const moved = prefix + page;
+  return paths.includes(moved) ? moved : page;
+}
+export const pageLabel = path => path.split('/').pop();
 export const pageHref = path => './' + path.split('/').map(encodeURIComponent).join('/');
 
 // Preferences are optional: browsing still works with storage disabled.
@@ -48,7 +57,7 @@ export function pageModel(paths, { root, view, query, apps }, entries = new Map(
   if (view === 'list') {
     const groups = new Map();
     for (const path of matches) {
-      const name = folder(path);
+      const name = folder(displayPath(path));
       if (!groups.has(name)) groups.set(name, []);
       groups.get(name).push(path);
     }
@@ -60,7 +69,7 @@ export function pageModel(paths, { root, view, query, apps }, entries = new Map(
   const tree = node();
   for (const path of matches) {
     let current = tree;
-    for (const name of path.split('/').slice(0, -1)) {
+    for (const name of displayPath(path).split('/').slice(0, -1)) {
       if (!current.children.has(name)) current.children.set(name, node());
       current = current.children.get(name);
       current.count++;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { browserState, pageHref, pageModel, updateUrl } from '../src/tree.js';
+import { browserState, pageHref, pageModel, selectedPage, updateUrl } from '../_shared/tree.js';
 
 const paths = [
   'a/index.html', 'b/index.html', 'a/test10.html', 'a/test2.html',
@@ -55,4 +55,18 @@ test('Apps only scopes results and searches manifest titles across viewer links'
   assert.equal(state.apps, true);
   assert.deepEqual(pageModel(paths, state, entries).pages, ['a/index.html']);
   assert.deepEqual(pageModel(paths, { ...state, query: '' }, entries).pages, ['a/index.html']);
+});
+
+test('account roots and old bookmarks keep canonical URLs and manifest keys', () => {
+  const app = 'ACCOUNTS/arfanc/APPS/example/index.html';
+  const moved = [app, 'ACCOUNTS/highfill/index.html', 'src/neocities-dashboard.html'];
+  const state = browserState(moved, new URL('http://localhost/?root=arfanc&view=tree&apps=1'));
+  assert.deepEqual(state.roots, ['arfanc', 'highfill', 'src']);
+  const model = pageModel(moved, state, new Map([[app, { title: 'Sample' }]]));
+  assert.deepEqual(model.pages, [app]);
+  assert.equal(model.tree.folders[0].name, 'arfanc');
+  assert.equal(selectedPage(moved, 'arfanc/APPS/example/index.html'), app);
+  assert.equal(selectedPage(moved, app), app);
+  assert.deepEqual(pageModel(moved, { ...state, view: 'list', root: 'highfill', apps: false }).pages,
+    ['ACCOUNTS/highfill/index.html']);
 });

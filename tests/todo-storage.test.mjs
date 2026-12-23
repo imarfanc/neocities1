@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore, parseLists, key } from '../arfanc/APPS/26.12.22/style-test1/todo1/src/js/storage.js';
+import { createStore, parseLists, key } from '../ACCOUNTS/arfanc/APPS/26.12.22/style-test1/todo1/src/js/storage.js';
 
 function memory() {
   const items = new Map();
