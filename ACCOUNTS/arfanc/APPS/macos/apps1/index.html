@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mac Apps</title>
+  <link rel="icon" href="svgs/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../../_shared/vendor/js-yaml/js-yaml.min.js" defer></script>
+  <script src="apps.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Apps on my Mac</h1>
+      <p id="summary"></p>
+      <div class="controls">
+        <div class="search">
+          <label for="search">Search apps and tools</label>
+          <input id="search" type="search" placeholder="Name, cask or description" autocomplete="off">
+        </div>
+        <fieldset>
+          <legend>View</legend>
+          <label><input type="radio" name="view" value="cards" checked><span>Cards</span></label>
+          <label><input type="radio" name="view" value="icons"><span>Icons</span></label>
+          <label><input type="radio" name="view" value="list"><span>List</span></label>
+          <label><input type="radio" name="view" value="sidebar"><span>Sidebar</span></label>
+        </fieldset>
+      </div>
+      <nav aria-label="Categories"></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to load the list.</noscript>
+    <p id="message" role="status">Loading the list…</p>
+    <div id="browse">
+      <div id="groups" data-view="cards"></div>
+      <aside id="detail" aria-label="Selected item" hidden></aside>
+    </div>
+    <section id="reinstall" hidden>
+      <h2>Reinstall with Homebrew</h2>
+      <p>Run these in Terminal, in order. The casks command covers only apps found on this Mac that Homebrew can still install. Setapp, App Store and downloaded apps need their own installers, and so do most entries under CLI tools.</p>
+      <div id="commands"></div>
+    </section>
+    <footer>Built-in macOS apps, uninstallers and link handlers are left out. This page is a snapshot. Edit the YAML files in <code>data/</code>, or run <code>scripts/update.py</code> to refresh them. Cask icons and categories come from <a href="https://github.com/alielsokary/CaskFlow">CaskFlow</a>.</footer>
+  </main>
+</body>
+</html>

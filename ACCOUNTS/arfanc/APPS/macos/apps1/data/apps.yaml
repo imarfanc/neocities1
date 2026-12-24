@@ -1,0 +1,327 @@
+# Apps installed without a Homebrew cask.
+# Edit freely. scripts/update.py refreshes measured fields but keeps your changes to
+# name, description, homepage, categories, icon and note, plus any fields you add.
+# Add `manual: true` to an entry to stop updates to it. Comments are not kept.
+
+- name: Agent Runway
+  source: Direct download
+  app: Agent Runway.app
+  bundle_id: net.maherfamily.AgentRunway
+  app_version: 2.25.1
+  app_build: '122'
+  app_updated_on: 2026-12-22
+  icon: icons/agent-runway.png
+
+- name: ArfanAlarm1
+  source: My own build
+  app: ArfanAlarm1.app
+  bundle_id: io.github.imarfanc.arfanalarm1
+  app_version: 0.5.0
+  app_build: 0.5.0
+  app_updated_on: 2026-12-02
+  icon: icons/arfanalarm1.png
+
+- name: ArfanEdit1
+  source: My own build
+  app: ArfanEdit1.app
+  bundle_id: io.github.imarfanc.arfanedit1
+  app_version: 0.4.4
+  app_build: 0.4.4
+  app_updated_on: 2026-12-03
+  icon: icons/arfanedit1.png
+
+- name: ArfanGit1
+  source: My own build
+  app: ArfanGit1.app
+  bundle_id: io.github.imarfanc.arfangit1
+  app_version: 0.1.0
+  app_build: 0.1.0
+  app_updated_on: 2026-12-03
+  icon: icons/arfangit1.png
+
+- name: ArfanHome1
+  source: My own build
+  app: ArfanHome1.app
+  bundle_id: io.github.imarfanc.arfanhome1
+  app_version: 0.7.0
+  app_build: 0.7.0
+  app_updated_on: 2026-12-03
+  icon: icons/arfanhome1.png
+
+- name: ArfanKeys1
+  source: My own build
+  app: ArfanKeys1.app
+  bundle_id: io.github.imarfanc.arfankeys1
+  app_version: 0.4.0
+  app_build: 0.4.0
+  app_updated_on: 2026-10-29
+  icon: icons/arfankeys1.png
+
+- name: ArfanMenu3
+  source: My own build
+  app: ArfanMenu3.app
+  bundle_id: io.github.imarfanc.arfanmenu3
+  app_version: 1.20.0
+  app_build: 1.20.0
+  app_updated_on: 2026-12-02
+  icon: icons/arfanmenu3.png
+
+- name: ArfanPlayer1
+  source: My own build
+  app: ArfanPlayer1.app
+  bundle_id: io.github.imarfanc.arfanplayer1
+  app_version: 0.1.0
+  app_build: 0.1.0
+  app_updated_on: 2026-12-03
+  icon: icons/arfanplayer1.png
+
+- name: ArfanTerminal1
+  source: My own build
+  app: ArfanTerminal1.app
+  bundle_id: io.github.imarfanc.arfanterminal1
+  app_version: 0.2.1
+  app_build: 0.2.1
+  app_updated_on: 2026-12-02
+  icon: icons/arfanterminal1.png
+
+- name: ArfanView1
+  source: My own build
+  app: ArfanView1.app
+  bundle_id: io.github.imarfanc.arfanview1
+  app_version: 1.7.1
+  app_build: 1.7.1
+  app_updated_on: 2026-10-20
+  icon: icons/arfanview1.png
+
+- name: ArfanVoice1
+  source: My own build
+  app: ArfanVoice1.app
+  bundle_id: io.github.imarfanc.arfanvoice1
+  app_version: 1.0.0
+  app_build: 1.0.0
+  app_updated_on: 2026-10-20
+  icon: icons/arfanvoice1.png
+
+- name: ArtCraft Launcher
+  source: Direct download
+  categories:
+    - Design & Graphics
+    - Utilities
+  app: ArtCraft Launcher.app
+  bundle_id: ai.storyteller.artcraft-launcher
+  app_version: 0.19.2
+  app_build: 0.19.2
+  app_updated_on: 2026-11-11
+  icon: icons/artcraft-launcher.png
+
+- name: BatteryCam
+  source: App Store
+  app: BatteryCam.app
+  bundle_id: com.security.BatteryCam
+  app_version: 6.1.21
+  app_build: '261023190001'
+  app_updated_on: 2026-10-31
+  icon: icons/batterycam.png
+
+- name: Bear
+  source: App Store
+  app: Bear.app
+  bundle_id: net.shinyfrog.bear
+  app_version: 3.0.7
+  app_build: '15245'
+  app_updated_on: 2026-12-13
+  icon: icons/bear.png
+
+- name: BeeRoll
+  source: Setapp
+  app: BeeRoll.app
+  bundle_id: com.macpaw.beeroll-setapp
+  app_version: 1.1.1
+  app_build: '10'
+  app_updated_on: 2026-12-02
+  icon: icons/beeroll.png
+
+- name: BetterZip
+  source: Setapp
+  app: BetterZip.app
+  bundle_id: com.macitbetter.betterzip-setapp
+  app_version: 6.2.1
+  app_build: '261217.2'
+  app_updated_on: 2026-12-17
+  icon: icons/betterzip.png
+
+- name: bitchat
+  source: App Store
+  app: bitchat.app
+  bundle_id: chat.bitchat
+  app_version: 2.1.3
+  app_build: '1'
+  app_updated_on: 2026-12-07
+  icon: icons/bitchat.png
+
+- name: Blink
+  source: App Store
+  app: Blink.app
+  bundle_id: com.immediasemi.ios.blink
+  app_version: '64.0'
+  app_build: '2612082231'
+  app_updated_on: 2026-12-13
+  icon: icons/blink.png
+
+- name: Burnstate
+  source: Setapp
+  app: Burnstate.app
+  bundle_id: dev.burnstate.Burnstate-setapp
+  app_version: 1.2.1
+  app_build: 1.2.1
+  app_updated_on: 2026-12-15
+  icon: icons/burnstate.png
+
+- name: ChatGPT
+  source: Direct download
+  categories:
+    - Developer Tools
+    - AI & LLMs
+  app: ChatGPT.app
+  bundle_id: com.openai.codex
+  app_version: 26.1218.51550
+  app_build: '48034'
+  app_updated_on: 2026-12-23
+  icon: icons/chatgpt.png
+
+- name: CleanMyMac
+  source: Setapp
+  app: CleanMyMac.app
+  bundle_id: com.macpaw.CleanMyMac-setapp
+  app_version: 5.8.0
+  app_build: 50800.0.2612221314
+  app_updated_on: 2026-12-22
+  icon: icons/cleanmymac.png
+
+- name: CleanShot X
+  source: Setapp
+  app: CleanShot X.app
+  bundle_id: com.getcleanshot.app-setapp
+  app_version: 5.0.5
+  app_build: 5.0.5
+  app_updated_on: 2026-12-10
+  icon: icons/cleanshot-x.png
+
+- name: Downie
+  source: Setapp
+  app: Downie.app
+  bundle_id: com.charliemonroe.Downie-setapp
+  app_version: 4.13.8
+  app_build: '5321'
+  app_updated_on: 2026-12-11
+  icon: icons/downie.png
+
+- name: eero
+  source: App Store
+  app: EeroProduction.app
+  bundle_id: com.eero.eero-ios
+  app_version: 26.13.0
+  app_build: '54862'
+  app_updated_on: 2026-10-31
+  icon: icons/eeroproduction.png
+
+- name: EufyLife
+  source: App Store
+  app: EufyLife.app
+  bundle_id: com.oceanwing.z.smarthome
+  app_version: 3.3.12
+  app_build: '316'
+  app_updated_on: 2026-10-31
+  icon: icons/eufylife.png
+
+- name: Keynote
+  source: App Store
+  app: Keynote Creator Studio.app
+  bundle_id: com.apple.Keynote
+  app_version: '15.3'
+  app_build: 7050.0.24
+  app_updated_on: 2026-09-11
+  icon: icons/keynote-creator-studio.png
+
+- name: MenuBark
+  source: Direct download
+  app: MenuBark.app
+  bundle_id: com.menubark.MenuBark
+  app_version: 0.1.0
+  app_build: '1'
+  app_updated_on: 2026-11-11
+  icon: icons/menubark.png
+
+- name: MoneyWiz 2026
+  source: Setapp
+  app: MoneyWiz 2026.app
+  bundle_id: com.moneywiz.personalfinance-setapp
+  app_version: 2026.50.1
+  app_build: '470'
+  app_updated_on: 2026-12-14
+  icon: icons/moneywiz-2026.png
+
+- name: Movist Pro
+  source: Setapp
+  app: Movist Pro.app
+  bundle_id: com.movist.movist-setapp
+  app_version: 2.21.2
+  app_build: '278'
+  app_updated_on: 2026-11-30
+  icon: icons/movist-pro.png
+
+- name: Ollama
+  source: Direct download
+  categories:
+    - Developer Tools
+    - Productivity
+    - AI & LLMs
+  app: Ollama.app
+  bundle_id: com.electron.ollama
+  app_version: 0.40.25
+  app_build: 0.40.25
+  app_updated_on: 2026-12-19
+  icon: icons/ollama.png
+
+- name: Paste
+  source: Setapp
+  app: Paste.app
+  bundle_id: com.wiheads.paste-setapp
+  app_version: 7.2.1
+  app_build: '29959969'
+  app_updated_on: 2026-12-18
+  icon: icons/paste.png
+
+- name: Pi Roam
+  source: Direct download
+  categories:
+    - Productivity
+    - AI & LLMs
+    - Developer Tools
+  app: Pi Roam.app
+  bundle_id: com.earendil.pi-roam
+  app_version: 1.10.0
+  app_build: '202612211633'
+  app_updated_on: 2026-12-21
+  icon: icons/pi-roam.png
+
+- name: Rex
+  source: Direct download
+  categories:
+    - Developer Tools
+    - Utilities
+  app: Rex.app
+  bundle_id: com.superlogical.rex
+  app_version: 1.0.1
+  app_build: '2429'
+  app_updated_on: 2026-12-17
+  icon: icons/rex.png
+
+- name: Shiori
+  source: Direct download
+  app: shiori.app
+  bundle_id: com.shiori.app
+  app_version: 1.7.0
+  app_build: 1.7.0
+  app_updated_on: 2026-11-05
+  icon: icons/shiori.png

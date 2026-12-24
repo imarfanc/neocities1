@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How PATH works</title>
+  <link rel="icon" href="svgs/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap split">
+    <div>
+      <h1>How your Mac finds a command</h1>
+      <p>When you type <code>git</code>, the shell doesn’t search the whole disk. It looks through a short list of folders, in order, and runs the first match. That list is called <strong>PATH</strong>.</p>
+    </div>
+    <svg class="art " viewBox="0 0 400 388" role="img" aria-label="A cabinet with four drawers, one per folder. The search for git passes the first two drawers and finds it in the third, /usr/bin. The last drawer is never opened.">
+<ellipse cx="225" cy="372" rx="160" ry="9" fill="#02302d" opacity=".45"/>
+<rect x="92" y="18" width="266" height="350" rx="14" fill="#0b8a7e"/>
+<path d="M330 18h14q14 0 14 14v322q0 14-14 14h-14Z" fill="#06695f"/>
+<path d="M106 18h238q14 0 14 14H92q0-14 14-14Z" fill="#3fb8aa"/>
+<rect x="104" y="44" width="222" height="66" rx="8" fill="#12a194"/><path d="M104 102h222q0 8-8 8H112q-8 0-8-8Z" fill="#087468"/><rect x="116" y="62" width="174" height="28" rx="5" fill="#dff7f3"/><path d="M301 76h14" stroke="#04453f" stroke-width="6" stroke-linecap="round"/><text x="126" y="81" class="mono dark">~/.local/bin</text>
+<rect x="104" y="124" width="222" height="66" rx="8" fill="#12a194"/><path d="M104 182h222q0 8-8 8H112q-8 0-8-8Z" fill="#087468"/><rect x="116" y="142" width="174" height="28" rx="5" fill="#dff7f3"/><path d="M301 156h14" stroke="#04453f" stroke-width="6" stroke-linecap="round"/><text x="126" y="161" class="mono dark">/opt/homebrew/bin</text>
+<path d="M104 208h222l14 14H90Z" fill="#033f3b"/><g transform="rotate(-4 250 204)"><path d="M196 182h96q6 0 6 6v30H190v-30q0-6 6-6Z" fill="#fff"/><path d="M190 198h108" stroke="#ff8a5c" stroke-width="3"/><text x="244" y="212" class="mono dark" text-anchor="middle">git</text></g>
+<rect x="84" y="218" width="262" height="60" rx="8" fill="#ff9468"/><path d="M84 270h262q0 8-8 8H92q-8 0-8-8Z" fill="#d9663a"/><rect x="104" y="232" width="172" height="28" rx="5" fill="#fff"/><path d="M296 246h30" stroke="#7d2f12" stroke-width="7" stroke-linecap="round"/><text x="114" y="251" class="mono dark">/usr/bin</text>
+<rect x="104" y="284" width="222" height="66" rx="8" fill="#12a194"/><path d="M104 342h222q0 8-8 8H112q-8 0-8-8Z" fill="#087468"/><rect x="116" y="302" width="174" height="28" rx="5" fill="#dff7f3"/><path d="M301 316h14" stroke="#04453f" stroke-width="6" stroke-linecap="round"/><text x="126" y="321" class="mono dark">/bin</text>
+<g class="walk"><path d="M46 62v152"/><path d="M46 214h26m-8-7 8 7-8 7"/><circle cx="46" cy="76" r="15"/><circle cx="46" cy="156" r="15"/></g><path d="m41 71 10 10m0-10-10 10M41 151l10 10m0-10-10 10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
+  </div>
+</header>
+<main class="wrap">
+  <section>
+    <h2>Try a search</h2>
+    <p>Choose a command and watch the shell look for it. This is a small example, not your real PATH.</p>
+    <div id="commands" role="group" aria-label="Command"></div>
+    <label class="check"><input type="checkbox" id="last"> Put <code>/opt/homebrew/bin</code> last</label>
+    <p id="result" role="status"></p>
+    <ol id="folders"></ol>
+    <noscript>Enable JavaScript for the search and the PATH reader. The rest of the page works without it.</noscript>
+  </section>
+  <section class="split">
+    <div>
+      <h2>PATH is one line of text</h2>
+      <p>It’s an <strong>environment variable</strong>: a named piece of text that your shell passes to the programs it starts. The folders are separated by colons.</p>
+      <p>Order matters. If two folders have a command with the same name, the earlier folder wins. The later copy still exists, but you’d have to type its full location to run it.</p>
+      <p>The shell looks only directly inside each folder, not in folders within it. The file must also be marked as executable, meaning it’s allowed to run.</p>
+    </div>
+    <svg class="art " viewBox="0 0 400 176" role="img" aria-label="The text /opt/homebrew/bin:/usr/bin:/bin with its three folders and two colons marked.">
+<rect class="panel" x="4" y="46" width="392" height="50" rx="12"/><rect class="brew" x="24" y="55" width="180" height="32" rx="6"/><rect class="apple" x="219" y="55" width="92" height="32" rx="6"/><rect class="apple" x="326" y="55" width="50" height="32" rx="6"/><text x="114" y="77" class="mono on" text-anchor="middle">/opt/homebrew/bin</text><text x="265" y="77" class="mono on" text-anchor="middle">/usr/bin</text><text x="351" y="77" class="mono on" text-anchor="middle">/bin</text><text x="211.5" y="77" class="mono big" text-anchor="middle">:</text><text x="318.5" y="77" class="mono big" text-anchor="middle">:</text><path class="wire" d="M211 46V30h108v16M265 30V22"/><text x="265" y="15" text-anchor="middle">colons separate folders</text><path class="wire" d="M114 92v26"/><text x="114" y="138" class="strong" text-anchor="middle">1</text><text x="114" y="158" text-anchor="middle">searched first</text><path class="wire" d="M265 92v26"/><text x="265" y="138" class="strong" text-anchor="middle">2</text><text x="265" y="158" text-anchor="middle">then</text><path class="wire" d="M351 92v26"/><text x="351" y="138" class="strong" text-anchor="middle">3</text><text x="351" y="158" text-anchor="middle">last</text>
+</svg>
+  </section>
+  <section class="split">
+    <div>
+      <h2>Where the folders are</h2>
+      <p>Everything on a Mac sits under one top folder, written <code>/</code>. A command is usually just a file in one of these places, and <strong>bin</strong> is short for binary, an old word for a program.</p>
+      <ul class="legend"><li class="apple">Apple’s, protected by macOS</li><li class="brew">Homebrew’s</li><li class="you">Yours</li></ul>
+      <p>System Integrity Protection stops you and other software from changing Apple’s folders. That’s why added tools go somewhere else.</p>
+    </div>
+    <svg class="art " viewBox="0 0 400 350" role="img" aria-label="Folder tree. Inside the top folder are bin, sbin, usr, opt/homebrew/bin and Users/you/.local/bin. Inside usr are bin, sbin and local/bin.">
+<path class="wire" d="M20 38V328"/>
+<path class="wire" d="M54 152V252"/>
+<path class="plain" d="M8 15q0-3 3-3h7l3 4h9q3 0 3 3v12q0 3-3 3H11q-3 0-3-3Z"/>
+<text x="42" y="29" class="mono">/</text>
+<text x="396" y="29" class="note" text-anchor="end">top of the disk</text>
+<path class="wire" d="M20 62h18"/>
+<path class="apple" d="M42 53q0-3 3-3h7l3 4h9q3 0 3 3v12q0 3-3 3H45q-3 0-3-3Z"/>
+<text x="76" y="67" class="mono">bin</text>
+<text x="396" y="67" class="note" text-anchor="end">essential commands</text>
+<path class="wire" d="M20 100h18"/>
+<path class="apple" d="M42 91q0-3 3-3h7l3 4h9q3 0 3 3v12q0 3-3 3H45q-3 0-3-3Z"/>
+<text x="76" y="105" class="mono">sbin</text>
+<text x="396" y="105" class="note" text-anchor="end">essential admin tools</text>
+<path class="wire" d="M20 138h18"/>
+<path class="plain" d="M42 129q0-3 3-3h7l3 4h9q3 0 3 3v12q0 3-3 3H45q-3 0-3-3Z"/>
+<text x="76" y="143" class="mono">usr</text>
+<path class="wire" d="M54 176h18"/>
+<path class="apple" d="M76 167q0-3 3-3h7l3 4h9q3 0 3 3v12q0 3-3 3H79q-3 0-3-3Z"/>
+<text x="110" y="181" class="mono">bin</text>
+<text x="396" y="181" class="note" text-anchor="end">most macOS commands</text>
+<path class="wire" d="M54 214h18"/>
+<path class="apple" d="M76 205q0-3 3-3h7l3 4h9q3 0 3 3v12q0 3-3 3H79q-3 0-3-3Z"/>
+<text x="110" y="219" class="mono">sbin</text>
+<text x="396" y="219" class="note" text-anchor="end">more admin tools</text>
+<path class="wire" d="M54 252h18"/>
+<path class="you" d="M76 243q0-3 3-3h7l3 4h9q3 0 3 3v12q0 3-3 3H79q-3 0-3-3Z"/>
+<text x="110" y="257" class="mono">local/bin</text>
+<text x="396" y="257" class="note" text-anchor="end">tools you add</text>
+<path class="wire" d="M20 290h18"/>
+<path class="brew" d="M42 281q0-3 3-3h7l3 4h9q3 0 3 3v12q0 3-3 3H45q-3 0-3-3Z"/>
+<text x="76" y="295" class="mono">opt/homebrew/bin</text>
+<text x="396" y="295" class="note" text-anchor="end">Homebrew</text>
+<path class="wire" d="M20 328h18"/>
+<path class="you" d="M42 319q0-3 3-3h7l3 4h9q3 0 3 3v12q0 3-3 3H45q-3 0-3-3Z"/>
+<text x="76" y="333" class="mono">Users/you/.local/bin</text>
+<text x="396" y="333" class="note" text-anchor="end">just for you</text>
+</svg>
+  </section>
+  <section>
+    <h2>What each folder is for</h2>
+    <table><thead><tr><th>Folder</th><th>What’s inside</th><th>Who adds to it</th></tr></thead><tbody>
+<tr><th><code>/bin</code></th><td>Essential commands: <code>ls</code>, <code>cp</code>, <code>cat</code>, <code>zsh</code>.</td><td>Apple</td></tr>
+<tr><th><code>/usr/bin</code></th><td>Most commands that come with macOS: <code>git</code>, <code>curl</code>, <code>ssh</code>, <code>python3</code>. There are over 900.</td><td>Apple</td></tr>
+<tr><th><code>/sbin</code></th><td>Essential system administration: <code>ping</code>, <code>mount</code>. The s is for system.</td><td>Apple</td></tr>
+<tr><th><code>/usr/sbin</code></th><td>More administration tools: <code>diskutil</code>, <code>softwareupdate</code>.</td><td>Apple</td></tr>
+<tr><th><code>/usr/local/bin</code></th><td>Tools you add yourself. Apps such as Ollama put a link here. On Intel Macs, Homebrew uses it too.</td><td>You and installers</td></tr>
+<tr><th><code>/opt/homebrew/bin</code></th><td>Homebrew’s commands on Apple silicon Macs: <code>brew</code>, <code>gh</code>, <code>bat</code>.</td><td>Homebrew</td></tr>
+<tr><th><code>~/.local/bin</code></th><td>Tools for your user account only, such as <code>claude</code> and <code>uv</code>. <code>~</code> means your home folder.</td><td>You</td></tr>
+</tbody></table>
+  </section>
+  <section class="split">
+    <div>
+      <h2>PATH is the last place it looks</h2>
+      <p>zsh, the standard Mac shell, checks a few other things first. That’s why <code>cd</code> works without a search: it’s part of the shell itself.</p>
+      <p>A name with a slash skips PATH completely. To run a script in the folder you’re in, type <code>./backup.sh</code>. The dot means “this folder”, which normally isn’t in PATH. That stops a stray file named <code>ls</code> from running by accident.</p>
+    </div>
+    <svg class="art " viewBox="0 0 400 416" role="img" aria-label="Five questions in order: contains a slash, alias, function, built in, PATH folder. Yes runs it, no moves to the next. After the last no comes command not found.">
+<rect class="panel" x="20" y="6" width="360" height="54" rx="12"/><text x="38" y="30" class="strong">Does it contain a slash?</text><text x="38" y="49" class="note">./backup.sh runs that exact file</text>
+<text x="362" y="39" class="small" text-anchor="end">yes: run it</text>
+<path class="wire" d="M200 62v16m-5-6 5 6 5-6"/><text x="212" y="77" class="small">no</text>
+<rect class="panel" x="20" y="82" width="360" height="54" rx="12"/><text x="38" y="106" class="strong">Is it an alias?</text><text x="38" y="125" class="note">a nickname you set</text>
+<text x="362" y="115" class="small" text-anchor="end">yes: run it</text>
+<path class="wire" d="M200 138v16m-5-6 5 6 5-6"/><text x="212" y="153" class="small">no</text>
+<rect class="panel" x="20" y="158" width="360" height="54" rx="12"/><text x="38" y="182" class="strong">Is it a function?</text><text x="38" y="201" class="note">a small script in your shell</text>
+<text x="362" y="191" class="small" text-anchor="end">yes: run it</text>
+<path class="wire" d="M200 214v16m-5-6 5 6 5-6"/><text x="212" y="229" class="small">no</text>
+<rect class="panel" x="20" y="234" width="360" height="54" rx="12"/><text x="38" y="258" class="strong">Is it built in?</text><text x="38" y="277" class="note">cd, echo, export</text>
+<text x="362" y="267" class="small" text-anchor="end">yes: run it</text>
+<path class="wire" d="M200 290v16m-5-6 5 6 5-6"/><text x="212" y="305" class="small">no</text>
+<rect class="hot" x="20" y="310" width="360" height="54" rx="12"/><text x="38" y="334" class="strong dark">Is it in a PATH folder?</text><text x="38" y="353" class="dark">git, ls, python3</text>
+<text x="362" y="343" class="small dark" text-anchor="end">yes: run it</text>
+<path class="wire" d="M200 366v16m-5-6 5 6 5-6"/><text x="212" y="381" class="small">no</text>
+<text x="200" y="404" class="mono strong" text-anchor="middle">command not found</text>
+</svg>
+  </section>
+  <section class="split">
+    <div>
+      <h2>Where your PATH comes from</h2>
+      <p>PATH is rebuilt each time you open a Terminal window. A macOS tool called <code>path_helper</code> reads the first two places. Then your own settings files run and can add folders.</p>
+      <p>Installers often add a line to <code>.zprofile</code> or <code>.zshrc</code>. That’s why a new command may not work until you open a new window.</p>
+      <p>Apps opened from the Dock don’t read these files, so a command can work in Terminal and be missing inside an app.</p>
+    </div>
+    <svg class="art " viewBox="0 0 400 354" role="img" aria-label="PATH is built from /etc/paths, then /etc/paths.d, then your .zprofile, then your .zshrc.">
+<rect class="panel" x="20" y="6" width="360" height="52" rx="12"/><path class="apple" d="M36 18h15l7 7v21H36Z"/><text x="74" y="29" class="mono strong">/etc/paths</text><text x="74" y="48" class="note">macOS’s basic list</text><path class="wire" d="M200 60v16m-5-6 5 6 5-6"/>
+<rect class="panel" x="20" y="80" width="360" height="52" rx="12"/><path class="apple" d="M36 92h15l7 7v21H36Z"/><text x="74" y="103" class="mono strong">/etc/paths.d</text><text x="74" y="122" class="note">extra files, one per tool</text><path class="wire" d="M200 134v16m-5-6 5 6 5-6"/>
+<rect class="panel" x="20" y="154" width="360" height="52" rx="12"/><path class="you" d="M36 166h15l7 7v21H36Z"/><text x="74" y="177" class="mono strong">~/.zprofile</text><text x="74" y="196" class="note">your additions at login</text><path class="wire" d="M200 208v16m-5-6 5 6 5-6"/>
+<rect class="panel" x="20" y="228" width="360" height="52" rx="12"/><path class="you" d="M36 240h15l7 7v21H36Z"/><text x="74" y="251" class="mono strong">~/.zshrc</text><text x="74" y="270" class="note">your additions in every new shell</text><path class="wire" d="M200 282v16m-5-6 5 6 5-6"/>
+<rect class="hot" x="20" y="302" width="360" height="46" rx="12"/><text x="200" y="331" class="strong dark" text-anchor="middle">PATH is ready</text>
+</svg>
+  </section>
+  <section class="split">
+    <div>
+      <h2>Many commands are links</h2>
+      <p>Homebrew keeps each program in its own folder, called the Cellar. It then puts a <strong>symbolic link</strong>, a small pointer file, in <code>/opt/homebrew/bin</code>.</p>
+      <p>So one PATH folder can offer many tools, and an upgrade only has to change where the link points. If the real file is deleted, the link stays but stops working.</p>
+    </div>
+    <svg class="art " viewBox="0 0 400 216" role="img" aria-label="The link /opt/homebrew/bin/gh points to the real program at Cellar/gh/2.108.0/bin/gh.">
+<text x="20" y="20" class="strong">In PATH: a link</text><rect class="panel" x="20" y="30" width="360" height="50" rx="12"/><path class="wire" d="M50 60l10-10m-5-6 4-4a7 7 0 0 1 10 10l-4 4m-6 6-4 4a7 7 0 0 1-10-10l4-4"/><text x="88" y="60" class="mono">/opt/homebrew/bin/gh</text><path class="wire" d="M200 86v36m-5-6 5 6 5-6"/><text x="214" y="109" class="note">points to</text><text x="20" y="148" class="strong">In the Cellar: the real program</text><rect class="brew" x="20" y="158" width="360" height="50" rx="12"/><text x="38" y="188" class="mono on">…/Cellar/gh/2.108.0/bin/gh</text>
+</svg>
+  </section>
+  <section>
+    <h2>Inspect your PATH</h2>
+    <p>These commands only read. Paste them into Terminal.</p>
+    <div class="cmds"><div class="cmd"><h3>See PATH, one folder per line</h3><pre>print -l $path</pre><p>zsh keeps <code>$path</code> as a list version of <code>$PATH</code>.</p></div>
+<div class="cmd"><h3>Same thing in any shell</h3><pre>echo "$PATH" | tr ':' '\n'</pre><p>Swaps each colon for a new line.</p></div>
+<div class="cmd"><h3>Find every copy of a command</h3><pre>which -a python3</pre><p>The first line is the one that runs.</p></div>
+<div class="cmd"><h3>Ask what a name really is</h3><pre>type cd git ls</pre><p>Shows aliases, functions and built-ins as well as files.</p></div>
+<div class="cmd"><h3>Follow a link</h3><pre>ls -l /opt/homebrew/bin/gh</pre><p>The arrow shows the real file.</p></div>
+<div class="cmd"><h3>See where macOS starts</h3><pre>cat /etc/paths /etc/paths.d/*</pre><p>The lists used before your own settings.</p></div>
+<div class="cmd"><h3>Find your own changes</h3><pre>grep -n PATH ~/.zprofile ~/.zshrc</pre><p>A “No such file” message just means you don’t have that file.</p></div>
+</div>
+  </section>
+  <section>
+    <h2>Read your PATH</h2>
+    <p>Run <code>echo "$PATH"</code>, then paste the result here to see what each folder is. It stays on this page and isn’t saved or sent anywhere.</p>
+    <label for="paste">Your PATH</label>
+    <textarea id="paste" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off">/opt/homebrew/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin</textarea>
+    <p id="summary" role="status"></p>
+    <ol id="read"></ol>
+  </section>
+  <section>
+    <h2>Change it safely</h2>
+    <p>Always keep <code>$PATH</code> in the new value. Without it, you replace the whole list and even <code>ls</code> stops working.</p>
+    <div class="cmds"><div class="cmd"><h3>For this window only</h3><pre>export PATH="$HOME/bin:$PATH"</pre><p>Puts your folder first. It’s gone when you close the window, so this is a safe way to try things.</p></div>
+<div class="cmd"><h3>For every new window</h3><pre>echo 'export PATH="$HOME/bin:$PATH"' >> ~/.zshrc</pre><p>Adds the line to the end of your settings file. Run it once, then open a new window.</p></div>
+<div class="cmd"><h3>If commands stop working</h3><pre>export PATH=/usr/bin:/bin:/usr/sbin:/sbin</pre><p>Restores the basics in this window so you can fix the file.</p></div>
+</div>
+  </section>
+  <section>
+    <h2>When something goes wrong</h2>
+    <table><thead><tr><th>What you see</th><th>Likely reason</th><th>What to do</th></tr></thead><tbody>
+      <tr><th>command not found</th><td>It isn’t installed, its folder isn’t in PATH, or the name is misspelled.</td><td>Check the spelling, then look for the tool’s folder in your PATH.</td></tr>
+      <tr><th>The wrong version runs</th><td>An earlier folder has another copy.</td><td>Run <code>which -a</code> with the name, then move the folder you want earlier.</td></tr>
+      <tr><th>permission denied</th><td>The file was found but isn’t marked as executable.</td><td>If you trust it, run <code>chmod +x</code> with the file’s location.</td></tr>
+      <tr><th>It worked, then vanished</th><td>PATH was changed only in that window.</td><td>Add the line to <code>~/.zshrc</code>.</td></tr>
+      <tr><th>PATH lists a missing folder</th><td>A tool was removed, or macOS lists a folder it isn’t using.</td><td>Nothing. The shell skips it.</td></tr>
+    </tbody></table>
+  </section>
+</main>
+</body>
+</html>

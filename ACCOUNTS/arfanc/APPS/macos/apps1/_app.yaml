@@ -1,0 +1,16 @@
+schema_version: 1
+name: apps1
+title: Mac Apps
+description: A searchable list of the apps, Homebrew casks, Homebrew formulae and command-line tools installed on a Mac, with reinstall commands.
+version: 1.3.0
+status: experimental
+created: '2026-12-24'
+entry: index.html
+icon: svgs/icon.svg
+category: productivity
+storage:
+  type: localStorage
+  key: arfanc-macos-apps1-view-v1
+  version: 1
+tags: [macos, apps, homebrew, inventory]
+features: [search, yaml-data, app-details, category-tabs, multiple-views, reinstall-commands, syntax-highlighting, automatic-dark-mode]

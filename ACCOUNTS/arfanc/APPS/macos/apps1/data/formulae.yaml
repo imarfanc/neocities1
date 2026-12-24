@@ -1,0 +1,233 @@
+# Homebrew formulae installed on request. Dependencies are left out.
+# Edit freely. scripts/update.py refreshes measured fields but keeps your changes to
+# name, description, homepage, categories, icon and note, plus any fields you add.
+# Add `manual: true` to an entry to stop updates to it. Comments are not kept.
+# download_url, sha256 and download_size (bytes) describe latest_version.
+
+- name: bat
+  description: Clone of cat(1) with syntax highlighting and Git integration
+  token: bat
+  full_token: bat
+  tap: homebrew/core
+  homepage: https://github.com/sharkdp/bat
+  license: Apache-2.0 OR MIT
+  installed_version: 0.27.0
+  installed_from: bottle
+  installed_on: 2026-10-15
+  updated_on: 2026-12-10
+  latest_version: 0.27.0
+  download_url: https://ghcr.io/v2/homebrew/core/bat/blobs/sha256:b9e2ba9ad4eb0b63c21c56ffeb7cb28806c7beb14c992d5148de42cc674f783a
+  sha256: b9e2ba9ad4eb0b63c21c56ffeb7cb28806c7beb14c992d5148de42cc674f783a
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 3554200
+
+- name: cmake
+  description: Cross-platform make
+  token: cmake
+  full_token: cmake
+  tap: homebrew/core
+  homepage: https://www.cmake.org/
+  license: BSD-3-Clause
+  installed_version: 4.5.2
+  installed_from: bottle
+  installed_on: 2026-10-18
+  updated_on: 2026-12-24
+  latest_version: 4.5.2
+  download_url: https://ghcr.io/v2/homebrew/core/cmake/blobs/sha256:71d414bdfdafb704d85276f634f10edc1defbac7aaf565f73af42e0efc605f0b
+  sha256: 71d414bdfdafb704d85276f634f10edc1defbac7aaf565f73af42e0efc605f0b
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 21138717
+
+- name: fd
+  description: Simple, fast and user-friendly alternative to find
+  token: fd
+  full_token: fd
+  tap: homebrew/core
+  homepage: https://github.com/sharkdp/fd
+  license: Apache-2.0 OR MIT
+  installed_version: 10.5.2
+  installed_from: bottle
+  installed_on: 2026-10-15
+  updated_on: 2026-11-20
+  latest_version: 10.5.2
+  download_url: https://ghcr.io/v2/homebrew/core/fd/blobs/sha256:e03e492b6c6ace144f79e6397b91fff0138b0657fb4c2332ddabe1fda3da5912
+  sha256: e03e492b6c6ace144f79e6397b91fff0138b0657fb4c2332ddabe1fda3da5912
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 1356573
+
+- name: figlet
+  description: Banner-like program prints strings as ASCII art
+  token: figlet
+  full_token: figlet
+  tap: homebrew/core
+  homepage: https://www.figlet.org/
+  license: BSD-3-Clause
+  installed_version: 2.2.5
+  installed_from: bottle
+  installed_on: 2026-10-15
+  updated_on: 2026-10-15
+  latest_version: 2.2.5
+  download_url: https://ghcr.io/v2/homebrew/core/figlet/blobs/sha256:72fa2c07819d283584cf383862122ea5ada67c0a53fc72c123506f097961fe3f
+  sha256: 72fa2c07819d283584cf383862122ea5ada67c0a53fc72c123506f097961fe3f
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 5210969
+
+- name: fzf
+  description: Command-line fuzzy finder written in Go
+  token: fzf
+  full_token: fzf
+  tap: homebrew/core
+  homepage: https://junegunn.github.io/fzf/
+  license: MIT
+  installed_version: 0.76.0
+  installed_from: bottle
+  installed_on: 2026-10-15
+  updated_on: 2026-12-14
+  latest_version: 0.76.0
+  download_url: https://ghcr.io/v2/homebrew/core/fzf/blobs/sha256:adcce72e6db2c6f34ae0cb1bdb0e6a9e0c98a00cacc9c392dc6c098f8525e19d
+  sha256: adcce72e6db2c6f34ae0cb1bdb0e6a9e0c98a00cacc9c392dc6c098f8525e19d
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 2314820
+
+- name: gh
+  description: GitHub command-line tool
+  token: gh
+  full_token: gh
+  tap: homebrew/core
+  homepage: https://cli.github.com/
+  license: MIT
+  installed_version: 2.108.0
+  installed_from: bottle
+  installed_on: 2026-10-15
+  updated_on: 2026-12-24
+  latest_version: 2.108.0
+  download_url: https://ghcr.io/v2/homebrew/core/gh/blobs/sha256:c1015d52b02ed1917ca2a944b0769e1d047fec657105abc17837dba49dd8761c
+  sha256: c1015d52b02ed1917ca2a944b0769e1d047fec657105abc17837dba49dd8761c
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 14042785
+
+- name: lazygit
+  description: Simple terminal UI for git commands
+  token: lazygit
+  full_token: lazygit
+  tap: homebrew/core
+  homepage: https://github.com/jesseduffield/lazygit/
+  license: MIT
+  installed_version: 0.68.0
+  installed_from: bottle
+  installed_on: 2026-10-24
+  updated_on: 2026-12-14
+  latest_version: 0.68.0
+  download_url: https://ghcr.io/v2/homebrew/core/lazygit/blobs/sha256:d59e2ae6ae9767aa001289d7a46da58ba8c5619eee9a7671c0a5f40ac6d84fbf
+  sha256: d59e2ae6ae9767aa001289d7a46da58ba8c5619eee9a7671c0a5f40ac6d84fbf
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 7318379
+
+- name: libgit2
+  description: C library of Git core methods that is re-entrant and linkable
+  token: libgit2
+  full_token: libgit2
+  tap: homebrew/core
+  homepage: https://libgit2.org/
+  license: GPL-2.0-only WITH GCC-exception-2.0
+  installed_version: 1.9.8
+  installed_from: bottle
+  installed_on: 2026-12-24
+  updated_on: 2026-12-24
+  latest_version: 1.9.8
+  download_url: https://ghcr.io/v2/homebrew/core/libgit2/blobs/sha256:d5fe3f0b3f14178fa9edb7601e53a6cd234c9401457b8cd4ea0b7e90cfb6aab4
+  sha256: d5fe3f0b3f14178fa9edb7601e53a6cd234c9401457b8cd4ea0b7e90cfb6aab4
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 1977643
+
+- name: llvm
+  description: Next-gen compiler infrastructure
+  token: llvm
+  full_token: llvm
+  tap: homebrew/core
+  homepage: https://llvm.org/
+  license: Apache-2.0 WITH LLVM-exception
+  installed_version: 23.1.8
+  installed_from: bottle
+  installed_on: 2026-10-18
+  updated_on: 2026-12-24
+  latest_version: 23.1.8
+  download_url: https://ghcr.io/v2/homebrew/core/llvm/blobs/sha256:a20be28c43c1ceb0ce2424c8b2b663cf9ae903d354ad42c9abbe96e02c95efa7
+  sha256: a20be28c43c1ceb0ce2424c8b2b663cf9ae903d354ad42c9abbe96e02c95efa7
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 422107095
+
+- name: lsd
+  description: Clone of ls with colorful output, file type icons, and more
+  token: lsd
+  full_token: lsd
+  tap: homebrew/core
+  homepage: https://github.com/lsd-rs/lsd
+  license: Apache-2.0
+  installed_version: 1.2.0
+  installed_from: bottle
+  installed_on: 2026-10-15
+  updated_on: 2026-10-15
+  latest_version: 1.2.0
+  download_url: https://ghcr.io/v2/homebrew/core/lsd/blobs/sha256:066c1545d71731ed4eb1c2c3126d35d4428638f2e4fdba532a4d5e305978a065
+  sha256: 066c1545d71731ed4eb1c2c3126d35d4428638f2e4fdba532a4d5e305978a065
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 1311180
+
+- name: python@3.15
+  description: Interpreted, interactive, object-oriented programming language
+  token: python@3.15
+  full_token: python@3.15
+  tap: homebrew/core
+  homepage: https://www.python.org/
+  license: Python-2.0
+  installed_version: 3.15.3
+  installed_from: bottle
+  installed_on: 2026-10-18
+  updated_on: 2026-12-10
+  latest_version: 3.15.3
+  download_url: https://ghcr.io/v2/homebrew/core/python/3.15/blobs/sha256:86d6bbd17eb5adac6a7443e179832314db6da71d381e137159b98390710baa17
+  sha256: 86d6bbd17eb5adac6a7443e179832314db6da71d381e137159b98390710baa17
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 20235128
+
+- name: tree
+  description: Display directories as trees (with optional color/HTML output)
+  token: tree
+  full_token: tree
+  tap: homebrew/core
+  homepage: https://oldmanprogrammer.net/source.php?dir=projects/tree
+  license: GPL-2.0-or-later
+  installed_version: 2.3.2
+  installed_from: bottle
+  installed_on: 2026-10-15
+  updated_on: 2026-10-15
+  latest_version: 2.3.2
+  download_url: https://ghcr.io/v2/homebrew/core/tree/blobs/sha256:b4315cb4d8e57c6128bd214e206bce3cdebe241ef6eeacae49514d5180664752
+  sha256: b4315cb4d8e57c6128bd214e206bce3cdebe241ef6eeacae49514d5180664752
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 66632

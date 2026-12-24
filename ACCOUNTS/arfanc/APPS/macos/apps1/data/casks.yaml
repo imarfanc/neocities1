@@ -1,0 +1,688 @@
+# Homebrew casks. installed_on is when Homebrew last installed or upgraded the cask.
+# Edit freely. scripts/update.py refreshes measured fields but keeps your changes to
+# name, description, homepage, categories, icon and note, plus any fields you add.
+# Add `manual: true` to an entry to stop updates to it. Comments are not kept.
+# download_url, sha256 and download_size (bytes) describe latest_version.
+
+- name: Ardia
+  description: Chromium-based web browser with a vertical tab sidebar
+  categories:
+    - Browsers
+  token: ardia
+  full_token: ardia
+  tap: homebrew/cask
+  homepage: https://ardia.dev/
+  app_found: true
+  app: Ardia.app
+  bundle_id: com.ardia.browser
+  app_version: 0.2.52
+  app_build: '166'
+  app_updated_on: 2026-12-19
+  installed_version: 0.2.52
+  installed_from: homebrew/cask
+  installed_on: 2026-12-24
+  latest_version: 0.2.52
+  download_url: https://github.com/ardia-browser/ardia/releases/download/v0.2.52/Ardia-0.2.52.dmg
+  sha256: d1c8fdf247f2cb2b271c9e1f393707863df1bdc388365a7f9e8b259bc4287d35
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 196062895
+  icon: icons/ardia.png
+
+- name: CaskHub
+  description: Native GUI for Homebrew casks
+  categories:
+    - Utilities
+    - Productivity
+  token: caskhub
+  full_token: caskhub
+  tap: homebrew/cask
+  homepage: https://caskhub.app/
+  app_found: true
+  app: CaskHub.app
+  bundle_id: com.mag.caskhub
+  app_version: 0.10.2
+  app_build: '1138'
+  app_updated_on: 2026-12-07
+  installed_version: 0.10.2
+  installed_from: homebrew/cask
+  installed_on: 2026-12-10
+  latest_version: 0.10.2
+  download_url: https://github.com/alielsokary/CaskHub/releases/download/0.10.2/CaskHub-0.10.2.zip
+  sha256: 40f062cd8bffec9102f4d74ca3bc8a56491149577bc21357839f0fa3bf978798
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 8741757
+  icon: icons/caskhub.png
+
+- name: Claude
+  description: Anthropic's official Claude AI desktop app
+  categories:
+    - Productivity
+    - AI & LLMs
+  token: claude
+  full_token: claude
+  tap: homebrew/cask
+  homepage: https://claude.com/download
+  app_found: true
+  app: Claude.app
+  bundle_id: com.anthropic.claudefordesktop
+  app_version: 19.56994.1
+  app_build: 19.56994.1
+  app_updated_on: 2026-12-15
+  installed_version: 19.9903.1,f254c3e77c997354f53c20415f7be138de1bcb8e
+  installed_from: homebrew/cask
+  installed_on: 2026-12-15
+  latest_version: 19.56994.1,2725f49e33ce3f892f8eaae5d66e86c1209260b5
+  download_url: https://downloads.claude.ai/releases/darwin/universal/19.56994.1/Claude-2725f49e33ce3f892f8eaae5d66e86c1209260b5.zip
+  sha256: 078c6bf89f18f7174b26f31be14d6e5671c6d6ffc8ff56f40f096a74af9126d2
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 415996499
+  icon: icons/claude.png
+
+- name: Claude Duet
+  description: Anthropic's AI agent desktop app
+  categories:
+    - Productivity
+    - AI & LLMs
+  token: claude-duet
+  full_token: claude-duet
+  tap: homebrew/cask
+  homepage: https://claude.com/product/claude-duet
+  app_found: true
+  app: Claude Duet.app
+  bundle_id: com.anthropic.aibo.macOS
+  app_version: '1.261222'
+  app_build: '51208940362'
+  app_updated_on: 2026-12-24
+  installed_version: 1.261222,51208940362
+  installed_from: homebrew/cask
+  installed_on: 2026-12-24
+  latest_version: 1.261222,51208940362
+  download_url: https://downloads.claude.ai/claude-duet/mac/builds/51208940362/AiboMac-1.261222.zip
+  sha256: 33b590c1c13667381c9bb254223666a8da3df15f247846adf1e4457df8aa5a91
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 176942917
+  icon: icons/claude-duet.png
+
+- name: CodexBar
+  description: Menu bar usage monitor for Codex and Claude
+  categories:
+    - Menu Bar
+    - AI & LLMs
+  token: codexbar
+  full_token: steipete/tap/codexbar
+  tap: steipete/tap
+  homepage: https://codexbar.app/
+  app_found: true
+  app: CodexBar.app
+  bundle_id: com.steipete.codexbar
+  app_version: 0.88.2
+  app_build: '183'
+  app_updated_on: 2026-12-24
+  installed_version: 0.88.2
+  installed_from: steipete/tap
+  installed_on: 2026-12-24
+  latest_version: 0.88.2
+  download_url: https://github.com/steipete/CodexBar/releases/download/v0.88.2/CodexBar-macos-universal-0.88.2.zip
+  sha256: 622b28e0951f545a27e5f3f4586cc5a1539b5e312970ad10f1243a973f428cc6
+  auto_updates: false
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 88342745
+  icon: icons/codexbar.png
+
+- name: cursor
+  token: cursor
+  tap: homebrew/cask
+  app_found: false
+  installed_version: 3.34.23,33714e40ca193af7d35bce37ea8f21bc8f26ec32
+  installed_from: homebrew/cask
+  installed_on: 2026-12-14
+  renamed_to: grok-build-app
+  note: Old name for grok-build-app.
+  icon: icons/cursor.png
+
+- name: Eagle
+  description: Organise all your reference images in one place
+  categories:
+    - Design & Graphics
+    - Productivity
+  token: ogdesign-eagle
+  full_token: ogdesign-eagle
+  tap: homebrew/cask
+  homepage: https://eagle.cool/
+  app_found: true
+  app: Eagle.app
+  bundle_id: tw.ogdesign.eagle
+  app_version: 4.0.0
+  app_build: 4.0.0
+  app_updated_on: 2026-04-01
+  installed_version: 4.0,23
+  installed_from: homebrew/cask
+  installed_on: 2026-10-15
+  latest_version: 4.0,23
+  download_url: https://r2-app.eagle.cool/releases/Eagle-4.0-arm64-build23.dmg
+  sha256: 899cf880a15a17bb1fe54939110ec56a6a9f8af4a321de0d55c1670c6bee5377
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 126875078
+  icon: icons/ogdesign-eagle.png
+
+- name: FluidVoice
+  description: Offline voice-to-text dictation app with AI enhancement
+  categories:
+    - Productivity
+    - AI & LLMs
+  token: fluidvoice
+  full_token: fluidvoice
+  tap: homebrew/cask
+  homepage: https://altic.dev/fluid
+  app_found: false
+  installed_version: 1.6.11
+  installed_from: homebrew/cask
+  installed_on: 2026-10-16
+  latest_version: 1.6.15
+  download_url: https://github.com/altic-dev/FluidVoice/releases/download/v1.6.15/Fluid-oss-1.6.15.dmg
+  sha256: 4abc0e150f6b6f80279bac6c1a64fa523ebc0e3bcbb1c692621a4b6b5853da19
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 82594095
+  icon: icons/fluidvoice.png
+
+- name: GitHub Desktop
+  description: Desktop client for GitHub repositories
+  categories:
+    - Developer Tools
+  token: github@beta
+  full_token: github@beta
+  tap: homebrew/cask
+  homepage: https://desktop.github.com/
+  app_found: true
+  app: GitHub Desktop.app
+  bundle_id: com.github.GitHubClient
+  app_version: 4.0.2-beta1
+  app_build: 4.0.2-beta1
+  app_updated_on: 2026-12-17
+  installed_version: 3.6.8-beta2-3e41d65d
+  installed_from: homebrew/cask
+  installed_on: 2026-10-15
+  latest_version: 4.0.2-beta1-b96a8734
+  download_url: https://desktop.githubusercontent.com/releases/4.0.2-beta1-b96a8734/GitHubDesktop-arm64.zip
+  sha256: b1b4257fb8ab805fd6e274339e4ffd4b94027b53e7636498b55c0b045595ae66
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 282614852
+  icon: icons/github-beta.png
+
+- name: Google Chrome
+  description: Web browser
+  categories:
+    - Browsers
+  token: google-chrome
+  full_token: google-chrome
+  tap: homebrew/cask
+  homepage: https://www.google.com/chrome/
+  app_found: true
+  app: Google Chrome.app
+  bundle_id: com.google.Chrome
+  app_version: 159.0.8154.113
+  app_build: '8154.113'
+  app_updated_on: 2026-11-11
+  installed_version: 159.0.8154.113
+  installed_from: homebrew/cask
+  installed_on: 2026-11-20
+  latest_version: 159.0.8154.113
+  download_url: https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 291133112
+  icon: icons/google-chrome.png
+
+- name: Grok Bot
+  description: AI teammates that work across your apps and tools
+  categories:
+    - Productivity
+    - AI & LLMs
+  token: grok-bot
+  full_token: grok-bot
+  tap: homebrew/cask
+  homepage: https://x.ai/bot
+  app_found: true
+  app: Grok Bot.app
+  bundle_id: com.anysphere.sand
+  app_version: 1.15.0
+  app_build: 1.15.0
+  app_updated_on: 2026-12-24
+  installed_version: 1.15.0
+  installed_from: homebrew/cask
+  installed_on: 2026-12-24
+  latest_version: 1.15.0
+  download_url: https://downloads.cursor.com/sand/stable/darwin-arm64/1.15.0/Grok_Bot_1.15.0.dmg
+  sha256: 714b65011c20faf743fa5aeaf6f1c7c80afcff7400d44382816142b570f25d4f
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 181531678
+  icon: icons/grok-bot.png
+
+- name: Grok Build
+  description: Write, edit, and chat about your code with AI
+  categories:
+    - Developer Tools
+    - AI & LLMs
+  token: grok-build-app
+  full_token: grok-build-app
+  tap: homebrew/cask
+  homepage: https://www.cursor.com/
+  app_found: true
+  app: Grok Build.app
+  bundle_id: com.todesktop.230313mzl4w4u92
+  app_version: 3.36.4
+  app_build: 3.36.4
+  app_updated_on: 2026-12-23
+  installed_version: 3.34.23,33714e40ca193af7d35bce37ea8f21bc8f26ec32
+  installed_from: homebrew/cask
+  installed_on: 2026-12-14
+  latest_version: 3.36.4,5bc9968f8fd296fb222e9752a5194c9ae05aa76c
+  download_url: https://downloads.cursor.com/production/5bc9968f8fd296fb222e9752a5194c9ae05aa76c/darwin/arm64/Cursor-darwin-arm64.zip
+  sha256: 3d21af7ddfd734833bc7df6d70936db3027f716f4927b2f005fcef5147b8b846
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 253656060
+  icon: icons/grok-build-app.png
+
+- name: Helium
+  description: Chromium-based web browser
+  categories:
+    - Browsers
+  token: helium-browser
+  full_token: helium-browser
+  tap: homebrew/cask
+  homepage: https://helium.computer/
+  app_found: false
+  installed_version: 0.19.3.1
+  installed_from: homebrew/cask
+  installed_on: 2026-10-16
+  latest_version: 0.23.4.1
+  download_url: https://github.com/imputnet/helium-macos/releases/download/0.23.4.1/helium_0.23.4.1_arm64-macos.dmg
+  sha256: 58cfa73de95d0a0ee843680797baa93819bd82e33dff40a266162f550ef85337
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 111513841
+  icon: icons/helium-browser.png
+
+- name: Homebrew
+  description: Homebrew's official GUI
+  categories:
+    - Utilities
+    - Developer Tools
+  token: homebrew-app
+  full_token: homebrew-app
+  tap: homebrew/cask
+  homepage: https://github.com/Homebrew/BrewUI
+  app_found: true
+  app: Homebrew.app
+  bundle_id: sh.brew.app
+  app_version: 0.7.0
+  app_build: '1359'
+  app_updated_on: 2026-12-08
+  installed_version: 0.7.0
+  installed_from: homebrew/cask
+  installed_on: 2026-12-10
+  latest_version: 0.7.0
+  download_url: https://github.com/Homebrew/BrewUI/releases/download/v0.7.0/Homebrew-0.7.0.zip
+  sha256: ec69d617632697feb490b01ac5ca5961fdee7b44b84c771a669ad49d9b79dd10
+  auto_updates: false
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 5603615
+  icon: icons/homebrew-app.png
+
+- name: JDownloader2
+  description: Download manager
+  categories:
+    - Utilities
+  token: jdownloader
+  full_token: jdownloader
+  tap: homebrew/cask
+  homepage: https://jdownloader.org/
+  app_found: true
+  app: JDownloader2.app
+  bundle_id: org.jdownloader.launcher
+  app_version: 2.0.250317
+  app_build: '20250317163754'
+  app_updated_on: 2026-10-24
+  installed_version: latest
+  installed_from: homebrew/cask
+  installed_on: 2026-10-24
+  latest_version: latest
+  download_url: https://installer.jdownloader.org/homebrew/latest/JDownloader2Setup_macos-aarch64_v21.dmg
+  auto_updates: false
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 59892133
+  icon: icons/jdownloader.png
+
+- name: LibreWolf
+  description: Web browser
+  categories:
+    - Browsers
+    - Security & Privacy
+  token: librewolf
+  full_token: librewolf
+  tap: homebrew/cask
+  homepage: https://librewolf.net/
+  app_found: false
+  installed_version: 158.0,1
+  installed_from: homebrew/cask
+  installed_on: 2026-10-15
+  latest_version: 162.0.1,1
+  download_url: https://dl.librewolf.net/librewolf/162.0.1-1/librewolf-162.0.1-1-macos-arm64-package.dmg
+  sha256: c9318e4501b371585ca6f927acbb7ba6fd55d9168e25803929ddad0df52e51e1
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 136947663
+  icon: icons/librewolf.png
+
+- name: OmniWM
+  description: Tiling window manager
+  categories:
+    - Utilities
+    - Productivity
+  token: omniwm@canary
+  full_token: omniwm@canary
+  tap: homebrew/cask
+  homepage: https://omniwm.app/
+  app_found: true
+  app: OmniWM.app
+  bundle_id: com.barut.OmniWM
+  app_version: 0.9.5
+  app_build: '91'
+  app_updated_on: 2026-12-24
+  installed_version: 20261220-0412-50579250468-1
+  installed_from: homebrew/cask
+  installed_on: 2026-12-24
+  latest_version: 20261220-0412-50579250468-1
+  download_url: https://github.com/OmniNull/OmniWM/releases/download/canary-20261220-0412-50579250468-1/OmniWM-canary-canary-20261220-0412-50579250468-1.zip
+  sha256: f2289ccbbc6476395717ab835abcd7193c9b44a653462b0a1fbda31dbdfbe5f6
+  auto_updates: false
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 31085704
+  icon: icons/omniwm-canary.png
+
+- name: Roblox
+  description: Online multiplayer game platform
+  categories:
+    - Games
+  token: roblox
+  full_token: roblox
+  tap: homebrew/cask
+  homepage: https://www.roblox.com/
+  app_found: true
+  app: Roblox.app
+  bundle_id: com.roblox.RobloxPlayer
+  app_version: 0.751.0.7511587
+  app_build: '7511587'
+  app_updated_on: 2026-12-24
+  installed_version: 0.751.0.7511587,946bb971ab374656
+  installed_from: homebrew/cask
+  installed_on: 2026-12-24
+  latest_version: 0.751.0.7511587,946bb971ab374656
+  download_url: https://setup.rbxcdn.com/mac/arm64/version-946bb971ab374656-RobloxPlayer.zip
+  sha256: 97bc653b6e7d6fc1ce1826a1c4b3eaa82416781d76eafaa298aac4cee168c702
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 157837225
+  icon: icons/roblox.png
+
+- name: Search
+  description: Browser with nothing in the way
+  categories:
+    - Browsers
+  token: search
+  full_token: driceroland/tap/search
+  tap: driceroland/tap
+  homepage: https://officecommun.com/search
+  app_found: true
+  app: Search.app
+  bundle_id: com.officecommun.search
+  app_version: 1.0.30
+  app_build: '202612211712'
+  app_updated_on: 2026-12-24
+  installed_version: 1.0.30
+  installed_from: driceroland/tap
+  installed_on: 2026-12-24
+  latest_version: 1.0.30
+  download_url: https://github.com/driceroland/Search/releases/download/v1.0.30/Search.dmg
+  sha256: c3cf7e085b304add7950a6b5d1848653e68d2475a7e2a9bc9c9eac013fe88875
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 11063014
+  icon: icons/search.png
+
+- name: Setapp
+  description: Collection of apps available by subscription
+  categories:
+    - Utilities
+  token: setapp
+  full_token: setapp
+  tap: homebrew/cask
+  homepage: https://setapp.com/
+  app_found: true
+  app: Setapp.app
+  bundle_id: com.setapp.DesktopClient
+  app_version: 4.0.5
+  app_build: '171'
+  app_updated_on: 2026-12-18
+  installed_version: 3.57.0,160,1791889728
+  installed_from: homebrew/cask
+  installed_on: 2026-10-15
+  latest_version: 4.0.5,171,1797517373
+  download_url: https://dl.devmate.com/com.setapp.DesktopClient/171/1797517373/Setapp-171.zip
+  sha256: 389a2c90ccd681609be0af0a91bab0613619bc54ceff70fb1420c8f1fdc0d789
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 139860641
+  icon: icons/setapp.png
+
+- name: T3 Code (Nightly)
+  description: Minimal GUI for AI code agents
+  categories:
+    - Developer Tools
+    - AI & LLMs
+  token: t3-code@nightly
+  full_token: t3-code@nightly
+  tap: homebrew/cask
+  homepage: https://t3.codes/
+  app_found: true
+  app: T3 Code (Nightly).app
+  bundle_id: com.t3tools.t3code
+  app_version: 0.1.18-nightly.20261223.6701
+  app_build: 0.1.18-nightly.20261223.6701
+  app_updated_on: 2026-12-24
+  installed_version: 0.1.18-nightly.20261223.6701
+  installed_from: homebrew/cask
+  installed_on: 2026-12-24
+  latest_version: 0.1.18-nightly.20261223.6701
+  download_url: https://github.com/pingdotgg/t3code/releases/download/v0.1.18-nightly.20261223.6701/T3-Code-0.1.18-nightly.20261223.6701-arm64.dmg
+  sha256: cc7eec9357c4acd8ccf2516987176a6111df3076de81b28b504db3cac6ef6e97
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 257515773
+  icon: icons/t3-code-nightly.png
+
+- name: Textus
+  description: Writing environment for Markdown with AI writing tools
+  categories:
+    - Productivity
+    - AI & LLMs
+  token: textus
+  full_token: textus
+  tap: homebrew/cask
+  homepage: https://textus.md/
+  app_found: true
+  app: Textus.app
+  bundle_id: com.catvinci.textus
+  app_version: 1.5.1
+  app_build: 1.5.1
+  app_updated_on: 2026-12-24
+  installed_version: 1.5.1
+  installed_from: homebrew/cask
+  installed_on: 2026-12-24
+  latest_version: 1.5.1
+  download_url: https://github.com/CatVinci-Studio/Textus/releases/download/v1.5.1/Textus_1.5.1_aarch64.dmg
+  sha256: 6ce1fb31dedc67c632229006d4d8a8490acf425ec5a9120e16e708630e794777
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 14497371
+  icon: icons/textus.png
+
+- name: VirtualBuddy
+  description: Virtualization tool
+  categories:
+    - Developer Tools
+  token: virtualbuddy@beta
+  full_token: virtualbuddy@beta
+  tap: homebrew/cask
+  homepage: https://github.com/insidegui/VirtualBuddy
+  app_found: true
+  app: VirtualBuddy.app
+  bundle_id: codes.rambo.VirtualBuddy
+  app_version: '2.3'
+  app_build: '454'
+  app_updated_on: 2026-12-24
+  installed_version: 2.3,454
+  installed_from: homebrew/cask
+  installed_on: 2026-12-24
+  latest_version: 2.3,454
+  download_url: https://su.virtualbuddy.app/beta/VirtualBuddy_v2.3-454.dmg
+  sha256: 2a531a4ae2c1d725f643d9a75dca2f41ef304da6d1dd9cadb95c6c46e6a82113
+  auto_updates: false
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 25264527
+  icon: icons/virtualbuddy-beta.png
+
+- name: WhatsApp
+  description: Native desktop client for WhatsApp
+  categories:
+    - Communication
+  token: whatsapp@beta
+  full_token: whatsapp@beta
+  tap: homebrew/cask
+  homepage: https://www.whatsapp.com/
+  app_found: true
+  app: WhatsApp.app
+  bundle_id: net.whatsapp.WhatsApp
+  app_version: 26.46.21
+  app_build: '1118946944'
+  app_updated_on: 2026-11-20
+  installed_version: 26.35.23
+  installed_from: homebrew/cask
+  installed_on: 2026-10-15
+  latest_version: 26.35.23
+  download_url: https://web.whatsapp.com/desktop/mac_native/release/?version=2.26.35.23&extension=zip&configuration=Beta&branch=master
+  sha256: 42ca0a2724fc566d67826b243d575325daff670fd047ec042e0dad7065b8cebb
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: discontinued, 2026-12-23
+  icon: icons/whatsapp-beta.png
+
+- name: ZapFast
+  description: Native WhatsApp client
+  categories:
+    - Communication
+    - Utilities
+  token: zapfast
+  full_token: crmne/tap/zapfast
+  tap: crmne/tap
+  homepage: https://zapfast.rocks
+  app_found: true
+  app: ZapFast.app
+  bundle_id: me.paolino.fastsapp
+  app_version: 0.22.2
+  app_build: 0.22.2
+  app_updated_on: 2026-12-24
+  installed_version: 0.22.2
+  installed_from: crmne/tap
+  installed_on: 2026-12-24
+  latest_version: 0.22.2
+  download_url: https://github.com/crmne/zapfast/releases/download/v0.22.2/zapfast-v0.22.2-macos-universal.dmg
+  sha256: bfa8401d46996f92211e3ccfa9f149a0ace6c1ee4f4bd1d7283c9716fe3256b3
+  auto_updates: false
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 77278468
+  icon: icons/zapfast.png
+
+- name: Zed Preview
+  description: Multiplayer code editor
+  categories:
+    - Developer Tools
+    - AI & LLMs
+  token: zed@preview
+  full_token: zed@preview
+  tap: homebrew/cask
+  homepage: https://zed.dev/
+  app_found: true
+  app: Zed Preview.app
+  bundle_id: dev.zed.Zed-Preview
+  app_version: 1.34.0
+  app_build: '20261216.153857'
+  app_updated_on: 2026-12-24
+  installed_version: 1.34.0
+  installed_from: homebrew/cask
+  installed_on: 2026-12-24
+  latest_version: 1.34.0
+  download_url: https://zed.dev/api/releases/preview/1.34.0/Zed-aarch64.dmg
+  sha256: 1ebdc527bbfccf5d8a7d523dfd75c7629772ef60c197f9d6dcd695d62ab939f7
+  auto_updates: true
+  outdated: false
+  deprecated: false
+  disabled: false
+  download_size: 96760967
+  icon: icons/zed-preview.png

@@ -28,26 +28,54 @@ const guideData = {
       title: 'Connect a backup drive',
       content: `
         <ul>
-          <li>Plug the Mac into power. Connect a dedicated external drive. Apple recommends at least <strong>twice the Mac’s storage capacity</strong> for Time Machine.</li>
-          <li>Open <strong>Apple menu → System Settings → General → Time Machine</strong>.</li>
-          <li>If the disk isn’t configured, choose Add Backup Disk (+), select the external drive and choose Set Up Disk. Check its name and capacity. <strong>Stop if asked to erase a drive with files you need.</strong></li>
+          <li>Plug the Mac into power. Connect a dedicated external drive with enough free space for everything you need to keep.</li>
+          <li>Check its name and capacity. <strong>Stop if asked to erase a drive with files you need.</strong></li>
           <li>If you encrypt the backup, store the backup password separately. You’ll need it to restore.</li>
+        </ul>`,
+    },
+    {
+      id: 'app-data',
+      title: 'Save app settings and local app data',
+      content: `
+        <ul>
+          <li>Go through your apps and note which ones keep data <strong>only on this Mac</strong>. Check whether sync is on in each app. If it’s off, erasing the Mac deletes that data.</li>
+          <li>Use the app’s own export or backup option if it has one. Save the file to the external drive, not just this Mac.</li>
+          <li>No export option? Quit the app, then copy its data. In Finder, choose Go → Go to Folder and look in <strong>~/Library/Application Support</strong>, <strong>~/Library/Containers</strong>, <strong>~/Library/Group Containers</strong> and <strong>~/Library/Preferences</strong>. Copied data may not work in a new setup, so also save anything important in a readable form.</li>
+          <li>Note any settings, shortcuts and license details you’d have to enter again.</li>
         </ul>
-        <a href="https://support.apple.com/en-us/104984">Set up Time Machine</a>`,
+        <aside class="note">
+          <h3>Reminders for this Mac</h3>
+          <ul>
+            <li><strong>Paste:</strong> cloud sync is off. Save the items you want to keep.</li>
+            <li><strong>Arfan Menu 3:</strong> save its paste items and stats.</li>
+            <li><strong>Shortcut app:</strong> save the key stats to a GitHub repo, then check on GitHub that they arrived.</li>
+          </ul>
+          <p><strong>Check before uploading.</strong> Clipboard history can include passwords and private text, so keep it off GitHub. Use a private repo for the stats.</p>
+        </aside>`,
     },
     {
       id: 'copy',
-      title: 'Run a Time Machine backup',
+      title: 'Copy your files to the drive',
       content: `
         <ul>
-          <li>Save your work. Check Time Machine’s <strong>Options</strong> to make sure important folders aren’t excluded.</li>
-          <li>Choose <strong>Back Up Now</strong> from the Time Machine menu in the menu bar, or let the automatic backup finish. Keep the disk connected until it’s done.</li>
-          <li>Using another backup method? Make a separate copy of everything you need on external storage. A manual file copy won’t recreate your user account or settings.</li>
+          <li>Save your work. Make a separate copy of <strong>everything you need</strong> on external storage.</li>
+          <li>Keep the disk connected until it’s done.</li>
+          <li>A manual file copy won’t recreate your user account or settings.</li>
         </ul>
+        <aside class="note">
+          <h3>Done so far · December 24, 2026</h3>
+          <p>A manual backup of selected files is on the external drive, in <strong>26.5/26.12.24</strong>. It isn’t a complete Mac backup.</p>
+          <ul>
+            <li><strong>Desktop and Downloads:</strong> contents moved to the drive, not copied. The local folders were empty afterward.</li>
+            <li><strong>Documents:</strong> the three items other than GitHub were copied, then deleted from this Mac.</li>
+            <li><strong>GitHub:</strong> left out on purpose and still in local Documents. Before erasing, push or copy any work that isn’t stored elsewhere.</li>
+          </ul>
+          <p><strong>Not recorded as backed up:</strong> Photos, local mail, app data and other user accounts. Check whether you need them.</p>
+        </aside>
         <a href="https://support.apple.com/en-us/102307">Mac backup options</a>
         <aside class="helpers">
           <h3>Optional folder helpers</h3>
-          <p>For extra copies of ordinary files, not a replacement for Time Machine. Review the scripts first. Nothing runs here. Choose your own source and destination in Terminal.</p>
+          <p>For extra copies of ordinary files, not a complete Mac backup. Review the scripts first. Nothing runs here. Choose your own source and destination in Terminal.</p>
           <a href="helpers/README.md" target="_blank" rel="noopener">Instructions and limits</a>
           <a href="helpers/inventory.zsh.txt" download="inventory.zsh">Inventory ↓</a>
           <a href="helpers/copy-folder.zsh.txt" download="copy-folder.zsh">Copy folder ↓</a>
@@ -59,11 +87,14 @@ const guideData = {
       title: 'Verify your backup and eject the drive',
       content: `
         <ul>
-          <li>Check the latest successful backup date and time on the external disk. Don’t rely on a local snapshot stored on this Mac.</li>
+          <li>Check the latest successful backup date and time on the external disk.</li>
           <li>Browse the backup for recent and irreplaceable files. Test restoring a disposable sample and open it, or open files directly from a manual copy. <strong>If anything is missing or unreadable, stop.</strong></li>
           <li>In Finder, eject the backup disk and unplug it. Print both checklists or open this guide on another device. Erasing the Mac removes browser progress, too.</li>
         </ul>
-        <a href="https://support.apple.com/guide/mac-help/restore-files-mh11422/mac">Restore items with Time Machine</a>`,
+        <aside class="note">
+          <h3>Still to verify</h3>
+          <p>The December 24 files were seen on the drive, but no test of opening them is recorded. The moved and deleted items are no longer in their original folders on this Mac, so <strong>the drive may hold the only copy</strong>. Open samples from all three folders, and consider a second copy before erasing.</p>
+        </aside>`,
     },
   ],
   setup: [

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YAML and JSON</title>
+  <link rel="icon" href="svgs/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="render.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>YAML and JSON, part by part</h1>
+      <p>Both formats store the same thing: names, values and groups of them. They just punctuate it differently.</p>
+      <nav id="examples" aria-label="Examples"></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section aria-labelledby="example-title">
+      <h2 id="example-title"></h2>
+      <p id="example-note"></p>
+      <div id="parts" role="group" aria-label="Show a part"></div>
+      <p id="explain" role="status"></p>
+      <div class="panes">
+        <div><h3>YAML</h3><pre id="yaml"></pre></div>
+        <div><h3>JSON</h3><pre id="json"></pre></div>
+      </div>
+      <noscript>Enable JavaScript for the interactive examples. The reference below works without it.</noscript>
+    </section>
+
+    <section aria-labelledby="terms">
+      <h2 id="terms">Terms</h2>
+      <table>
+        <thead><tr><th>Term</th><th>What it means</th><th>Also called</th></tr></thead>
+        <tbody>
+          <tr><th>Key</th><td>The name you look something up by. In <code>city: Paris</code>, the key is <code>city</code>.</td><td>Name, property, field</td></tr>
+          <tr><th>Value</th><td>What the key holds: <code>Paris</code>. A value can also be a whole object or list.</td><td>Data</td></tr>
+          <tr><th>Entry</th><td>One key together with its value. People also say “entry” for one record in a list, such as one app in a list of apps.</td><td>Key–value pair; <em>member</em> in JSON</td></tr>
+          <tr><th>Object</th><td>A group of entries. Each key should appear only once.</td><td><em>Object</em> in JSON, <em>mapping</em> in YAML; also map, dictionary</td></tr>
+          <tr><th>List</th><td>Values in order, without keys.</td><td><em>Array</em> in JSON, <em>sequence</em> in YAML</td></tr>
+          <tr><th>Item</th><td>One value in a list. You find it by position, usually counting from 0.</td><td>Element</td></tr>
+          <tr><th>Scalar</th><td>A single value that holds nothing else: text, a number, true or false, or null.</td><td>Primitive value</td></tr>
+          <tr><th>String</th><td>Text. JSON always puts it in double quotes. YAML usually doesn’t need quotes.</td><td>Text value</td></tr>
+          <tr><th>Boolean</th><td><code>true</code> or <code>false</code>.</td><td>Yes/no value, flag</td></tr>
+          <tr><th>Null</th><td>Deliberately no value. This isn’t the same as empty text or 0.</td><td><code>~</code> or nothing after the colon in YAML</td></tr>
+          <tr><th>Nesting</th><td>Putting an object or list inside another one.</td><td>Hierarchy</td></tr>
+          <tr><th>Level</th><td>How deep something is. Each object or list you step into adds one.</td><td>Depth</td></tr>
+          <tr><th>Parent, child</th><td>The parent is the object or list around something. The things inside it are its children. Children of the same parent are siblings.</td><td>Container, contents</td></tr>
+          <tr><th>Path</th><td>The route to a value, such as <code>library.shelves[0].label</code>.</td><td>Address</td></tr>
+          <tr><th>Root</th><td>The outermost value. Everything else is inside it.</td><td>Top level</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="same">
+      <h2 id="same">What’s the same</h2>
+      <ul>
+        <li>Both are plain text, and both store data rather than instructions.</li>
+        <li>Both build everything from objects, lists and scalars.</li>
+        <li>Both have text, numbers, true/false and null.</li>
+        <li>Both can nest objects and lists inside each other.</li>
+        <li>Capital letters matter: <code>Name</code> and <code>name</code> are different keys.</li>
+        <li>List order matters. Don’t rely on the order of keys in an object.</li>
+        <li>YAML 1.2 was designed so that JSON is also valid YAML. Most JSON can be pasted into a YAML file. The reverse isn’t true.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="different">
+      <h2 id="different">What’s different</h2>
+      <table class="compare">
+        <thead><tr><th>Topic</th><th>YAML</th><th>JSON</th></tr></thead>
+        <tbody>
+          <tr><th>Nesting</th><td><pre>author:
+  last: Herbert</pre>Indent with spaces. Tabs aren’t allowed for indentation.</td><td><pre>{"author": {"last": "Herbert"}}</pre>Braces and brackets. Indentation is only for people.</td></tr>
+          <tr><th>Lists</th><td><pre>- red
+- blue</pre>A dash and a space start each item.</td><td><pre>["red", "blue"]</pre>Brackets around, commas between.</td></tr>
+          <tr><th>Quotes</th><td><pre>title: Dune</pre>Optional for most text and keys. Single or double both work.</td><td><pre>{"title": "Dune"}</pre>Double quotes are required for all keys and text.</td></tr>
+          <tr><th>Commas</th><td><pre>a: 1
+b: 2</pre>A new line separates entries.</td><td><pre>{"a": 1, "b": 2}</pre>Commas go between entries, never after the last one.</td></tr>
+          <tr><th>Comments</th><td><pre># Check this later
+year: 1965</pre>Start with <code>#</code>.</td><td>Not supported. Some tools accept JSONC, a variation that allows them.</td></tr>
+          <tr><th>Long text</th><td><pre>note: |
+  First line
+  Second line</pre><code>|</code> keeps line breaks. <code>&gt;</code> joins lines into a paragraph.</td><td><pre>{"note": "First line\nSecond line\n"}</pre>Line breaks are written as <code>\n</code>.</td></tr>
+          <tr><th>Reuse</th><td><pre>home: &amp;place
+  city: Paris
+work: *place</pre><code>&amp;</code> names a value and <code>*</code> repeats it.</td><td>Not supported. Repeat the value.</td></tr>
+          <tr><th>Dates</th><td><pre>day: 2026-12-24</pre>Some tools read this as a date, others as text.</td><td><pre>{"day": "2026-12-24"}</pre>No date type. Dates are text.</td></tr>
+          <tr><th>Often used for</th><td>Files people edit, such as settings.</td><td>Data that programs exchange, such as web APIs.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="mistakes">
+      <h2 id="mistakes">Easy mistakes</h2>
+      <table class="compare">
+        <thead><tr><th>Format</th><th>Problem</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><th>YAML</th><td><pre>title:Dune</pre>With no space after the colon, this is one piece of text.</td><td><pre>title: Dune</pre></td></tr>
+          <tr><th>YAML</th><td><pre>version: 1.10</pre>Read as the number 1.1, so the zero is lost.</td><td><pre>version: "1.10"</pre></td></tr>
+          <tr><th>YAML</th><td><pre>country: NO</pre>Older YAML 1.1 tools read this as false.</td><td><pre>country: "NO"</pre></td></tr>
+          <tr><th>YAML</th><td><pre>author:
+last: Herbert</pre>Without indentation, <code>last</code> is a sibling of <code>author</code>, not its child.</td><td><pre>author:
+  last: Herbert</pre></td></tr>
+          <tr><th>JSON</th><td><pre>{"a": 1, "b": 2,}</pre>A comma after the last entry is an error.</td><td><pre>{"a": 1, "b": 2}</pre></td></tr>
+          <tr><th>JSON</th><td><pre>{'title': 'Dune'}</pre>Single quotes are an error.</td><td><pre>{"title": "Dune"}</pre></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

@@ -37,7 +37,7 @@
     <path fill="url(#silk)" d="M61 199c117-88 219 39 283-62v72Z"/>
     <path fill="#161923" d="M173 28h41v5q0 5-5 5h-31q-5 0-5-5Z"/>
     <g stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
-      <path d="M156 110a38 38 0 1 1 8 25M144 99l12 12 12-12M194 88v23l14 9"/>
+      <path d="M156 110a38 38 0 1 1 8 25M144 99l12 12 12-12"/>
     </g>
   </g>
   <path fill="url(#edge)" d="M19 201h349v3q-4 7-22 7H41q-18 0-22-7Z"/>

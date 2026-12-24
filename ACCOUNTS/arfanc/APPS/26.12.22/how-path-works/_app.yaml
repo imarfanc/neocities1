@@ -1,0 +1,12 @@
+schema_version: 1
+name: how-path-works
+title: How PATH works
+description: An illustrated guide to PATH on macOS and Unix, with a command lookup simulator, a folder map and a PATH reader.
+version: 1.0.0
+status: experimental
+created: '2026-12-24'
+entry: index.html
+icon: svgs/icon.svg
+category: education
+tags: [path, shell, macos, unix, terminal]
+features: [lookup-simulator, path-reader, svg-diagrams, syntax-highlighting, automatic-dark-mode]

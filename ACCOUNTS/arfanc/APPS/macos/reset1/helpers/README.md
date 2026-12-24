@@ -1,9 +1,9 @@
 # Optional Phase 1 helpers for macOS
 
-These are independent, manual zsh scripts for an extra copy of a **folder of ordinary local files**. They are not Time Machine, a complete Mac backup, a restore test, or permission to erase. Nothing on the page executes them. No administrator privileges, installation, or network service is required.
+These are independent, manual zsh scripts for an extra copy of a **folder of ordinary local files**. They are not a complete Mac backup, a restore test, or permission to erase. Nothing on the page executes them. No administrator privileges, installation, or network service is required.
 
 1. Download only the scripts you want. Open them in a text editor and review them. The repository stores them as `.zsh.txt` so they are served as plain text. The download links suggest `.zsh`; use the actual filename in Terminal.
-2. Save work, close apps, and download any cloud-only files. Pick a stable source folder and a trusted, mounted, separate external volume with enough space, preferably encrypted APFS. Do not use the Time Machine volume. Check the mount and paths yourself. Do not use a system folder, entire home directory or active library.
+2. Save work, close apps, and download any cloud-only files. Pick a stable source folder and a trusted, mounted, separate external volume with enough space, preferably encrypted APFS. Do not use a volume managed by backup software. Check the mount and paths yourself. Do not use a system folder, entire home directory or active library.
 3. In Terminal, replace the example paths below. Always quote paths. Use `/bin/zsh -f`, never `sudo`. Each command needs two paths. The inventory and copy require a **new folder name** under an existing parent outside the source. They refuse existing targets and do not merge, remove or rotate backups. Verification reads an **existing copy**.
 
 ```sh

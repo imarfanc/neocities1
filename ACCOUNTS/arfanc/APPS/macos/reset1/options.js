@@ -6,4 +6,5 @@ const options = {
   verified: 'December 23, 2026',
   defaultDark: matchMedia('(prefers-color-scheme: dark)').matches,
   defaultCompact: false,
+  defaultSidebar: false,
 };

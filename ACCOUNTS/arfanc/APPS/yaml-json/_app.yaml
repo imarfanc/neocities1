@@ -1,0 +1,12 @@
+schema_version: 1
+name: yaml-json
+title: YAML and JSON
+description: An interactive guide to YAML and JSON terms, with matching examples from flat to deeply nested, and the similarities and differences between the formats.
+version: 1.0.0
+status: experimental
+created: '2026-12-24'
+entry: index.html
+icon: svgs/icon.svg
+category: education
+tags: [yaml, json, data, reference]
+features: [interactive-examples, linked-highlighting, glossary, format-comparison, automatic-dark-mode]

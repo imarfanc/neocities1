@@ -1,0 +1,444 @@
+# Command-line tools found on PATH. Homebrew formulae are in formulae.yaml.
+# Edit freely. scripts/update.py refreshes measured fields but keeps your changes to
+# name, description, homepage, categories, icon and note, plus any fields you add.
+# Add `manual: true` to an entry to stop updates to it. Comments are not kept.
+
+- name: Ardia CLI
+  description: Controls the Ardia browser
+  categories:
+    - Installed with apps
+  command: ardia
+  version: 0.11.0
+  installed_from: Ardia.app
+  path: ~/.local/bin/ardia
+
+- name: Atuin
+  description: Searchable shell history
+  categories:
+    - Terminal and system
+  command: atuin
+  version: 18.23.0
+  installed_from: Its own installer
+  path: ~/.atuin/bin/atuin
+
+- name: bash
+  description: Older shell, still used by many scripts
+  categories:
+    - Built into macOS
+  command: bash
+  version: 3.2.57
+  installed_from: macOS
+  path: /bin/bash
+
+- name: Bun
+  description: JavaScript runtime, bundler and package manager
+  categories:
+    - Languages and packages
+  command: bun
+  also:
+    - bunx
+  version: 1.5.0
+  installed_from: Vite+
+  path: ~/.local/share/vite-plus/bin/bun
+
+- name: caffeinate
+  description: Keeps the Mac awake
+  categories:
+    - Built into macOS
+  command: caffeinate
+  installed_from: macOS
+  path: /usr/bin/caffeinate
+
+- name: clang
+  description: C, C++ and Objective-C compiler
+  categories:
+    - Built into macOS
+  command: clang
+  also:
+    - gcc
+  version: 21.0.0
+  installed_from: Xcode Command Line Tools
+  path: /usr/bin/clang
+
+- name: Claude Code
+  description: Anthropic’s coding agent for the terminal
+  categories:
+    - AI tools
+  command: claude
+  version: 2.1.358
+  installed_from: Its own installer
+  path: ~/.local/bin/claude
+
+- name: Codex CLI
+  description: OpenAI’s coding agent for the terminal
+  categories:
+    - AI tools
+  command: codex
+  also:
+    - codex-code-mode-host
+  version: 0.180.0
+  installed_from: Its own installer
+  path: ~/.local/bin/codex
+
+- name: CodexBar CLI
+  description: Shows usage limits for AI coding tools
+  categories:
+    - AI tools
+  command: codexbar
+  version: 0.88.2
+  installed_from: CodexBar.app
+  path: /opt/homebrew/bin/codexbar
+
+- name: curl
+  description: Transfers data to and from URLs
+  categories:
+    - Built into macOS
+  command: curl
+  version: 8.14.1
+  installed_from: macOS
+  path: /usr/bin/curl
+
+- name: Deno
+  description: JavaScript and TypeScript runtime
+  categories:
+    - Languages and packages
+  command: deno
+  version: 2.9.7
+  installed_from: Its own installer
+  path: ~/.deno/bin/deno
+
+- name: diskutil
+  description: Manages disks and volumes
+  categories:
+    - Built into macOS
+  command: diskutil
+  installed_from: macOS
+  path: /usr/sbin/diskutil
+
+- name: git
+  description: Version control
+  categories:
+    - Built into macOS
+  command: git
+  version: 2.54.0
+  installed_from: Xcode Command Line Tools
+  path: /usr/bin/git
+
+- name: GitHub Desktop CLI
+  description: Opens repositories in GitHub Desktop
+  categories:
+    - Installed with apps
+  command: github
+  version: 4.0.2-beta1
+  installed_from: GitHub Desktop.app
+  path: /opt/homebrew/bin/github
+
+- name: Grok Build
+  description: Opens the Grok Build editor from Terminal. Cursor is its older name.
+  categories:
+    - AI tools
+  command: grok-build
+  also:
+    - cursor
+  version: 3.36.4
+  installed_from: Grok Build.app
+  path: /opt/homebrew/bin/grok-build
+
+- name: Homebrew
+  description: Package manager for tools and apps
+  categories:
+    - Terminal and system
+  command: brew
+  version: 7.0.22
+  installed_from: Its own installer
+  path: /opt/homebrew/bin/brew
+
+- name: jq
+  description: Filters and formats JSON
+  categories:
+    - Built into macOS
+  command: jq
+  version: 1.7.1-apple
+  installed_from: macOS
+  path: /usr/bin/jq
+
+- name: make
+  description: Runs build steps from a Makefile
+  categories:
+    - Built into macOS
+  command: make
+  version: '3.81'
+  installed_from: Xcode Command Line Tools
+  path: /usr/bin/make
+
+- name: networkQuality
+  description: Tests internet speed
+  categories:
+    - Built into macOS
+  command: networkQuality
+  installed_from: macOS
+  path: /usr/bin/networkQuality
+
+- name: Node.js
+  description: Runs JavaScript outside the browser
+  categories:
+    - Languages and packages
+  command: node
+  version: 26.15.1
+  installed_from: Vite+
+  path: ~/.local/share/vite-plus/bin/node
+
+- name: npm
+  description: Node.js package manager
+  categories:
+    - Languages and packages
+  command: npm
+  also:
+    - npx
+  version: 11.21.3
+  installed_from: Vite+
+  path: ~/.local/share/vite-plus/bin/npm
+
+- name: Ollama
+  description: Runs AI models on this Mac
+  categories:
+    - AI tools
+  command: ollama
+  version: 0.40.25
+  installed_from: Ollama.app
+  path: /usr/local/bin/ollama
+
+- name: OmniWM CLI
+  description: Controls the OmniWM window manager
+  categories:
+    - Installed with apps
+  command: omniwmctl
+  version: 0.9.5
+  installed_from: OmniWM.app
+  path: /opt/homebrew/bin/omniwmctl
+
+- name: OpenCode
+  description: Open-source coding agent for the terminal
+  categories:
+    - AI tools
+  command: opencode
+  also:
+    - opencode2
+  version: 2.3.2
+  installed_from: Its own installer
+  path: ~/.opencode/bin/opencode
+
+- name: osascript
+  description: Runs AppleScript and JavaScript for Automation
+  categories:
+    - Built into macOS
+  command: osascript
+  installed_from: macOS
+  path: /usr/bin/osascript
+
+- name: perl
+  description: Scripting language
+  categories:
+    - Built into macOS
+  command: perl
+  version: 5.34.1
+  installed_from: macOS
+  path: /usr/bin/perl
+
+- name: Pi
+  description: Coding agent for the terminal
+  categories:
+    - AI tools
+  command: pi
+  version: 1.3.0
+  installed_from: Its own installer
+  path: ~/.local/bin/pi
+
+- name: pnpm
+  description: Fast, space-saving Node.js package manager
+  categories:
+    - Languages and packages
+  command: pnpm
+  also:
+    - pn
+    - pnpx
+    - pnx
+  version: 12.21.0
+  installed_from: Its own installer
+  path: ~/Library/pnpm/bin/pnpm
+
+- name: python3
+  description: Apple’s copy of Python, older than the Homebrew one
+  categories:
+    - Built into macOS
+  command: python3
+  version: 3.9.6
+  installed_from: Xcode Command Line Tools
+  path: /usr/bin/python3
+
+- name: raea
+  description: Renders video, motion graphics and games from code
+  categories:
+    - Terminal and system
+  command: raea
+  installed_from: Its own installer
+  path: ~/.local/bin/raea
+
+- name: Rex CLI
+  description: Controls Rex terminal sessions
+  categories:
+    - Installed with apps
+  command: rex
+  version: 1.0.1
+  installed_from: Rex Server.app
+  path: ~/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex
+
+- name: rsync
+  description: Copies and syncs files
+  categories:
+    - Built into macOS
+  command: rsync
+  installed_from: macOS
+  path: /usr/bin/rsync
+
+- name: ruby
+  description: Scripting language
+  categories:
+    - Built into macOS
+  command: ruby
+  version: 2.6.10
+  installed_from: macOS
+  path: /usr/bin/ruby
+
+- name: shortcuts
+  description: Runs shortcuts from the Shortcuts app
+  categories:
+    - Built into macOS
+  command: shortcuts
+  installed_from: macOS
+  path: /usr/bin/shortcuts
+
+- name: sips
+  description: Resizes and converts images
+  categories:
+    - Built into macOS
+  command: sips
+  installed_from: macOS
+  path: /usr/bin/sips
+
+- name: softwareupdate
+  description: Checks for and installs macOS updates
+  categories:
+    - Built into macOS
+  command: softwareupdate
+  installed_from: macOS
+  path: /usr/sbin/softwareupdate
+
+- name: sqlite3
+  description: Opens and queries SQLite databases
+  categories:
+    - Built into macOS
+  command: sqlite3
+  version: 3.54.0
+  installed_from: macOS
+  path: /usr/bin/sqlite3
+
+- name: ssh
+  description: Secure login to other computers
+  categories:
+    - Built into macOS
+  command: ssh
+  also:
+    - scp
+    - sftp
+  version: '10.6'
+  installed_from: macOS
+  path: /usr/bin/ssh
+
+- name: swift
+  description: Swift compiler and package tools
+  categories:
+    - Built into macOS
+  command: swift
+  version: 6.4.4
+  installed_from: Xcode Command Line Tools
+  path: /usr/bin/swift
+
+- name: uv
+  description: Python package and version manager
+  categories:
+    - Languages and packages
+  command: uv
+  also:
+    - uvx
+  version: 0.13.1
+  installed_from: Its own installer
+  path: ~/.local/bin/uv
+
+- name: Val Town CLI
+  description: Edits and syncs Val Town projects
+  categories:
+    - Languages and packages
+  command: vt
+  version: 0.1.59
+  installed_from: Deno
+  path: ~/.deno/bin/vt
+
+- name: vim
+  description: Text editor
+  categories:
+    - Built into macOS
+  command: vim
+  version: '9.1'
+  installed_from: macOS
+  path: /usr/bin/vim
+
+- name: VirtualBuddy CLI
+  description: Manages VirtualBuddy virtual machines
+  categories:
+    - Installed with apps
+  command: vctool
+  version: '2.3'
+  installed_from: VirtualBuddy.app
+  path: /opt/homebrew/bin/vctool
+
+- name: Vite+
+  description: Web development toolchain that also manages Node.js
+  categories:
+    - Languages and packages
+  command: vp
+  also:
+    - vpr
+    - vpx
+  version: 1.10.0
+  installed_from: Its own installer
+  path: ~/.local/share/vite-plus/bin/vp
+
+- name: Yarn
+  description: Node.js package manager
+  categories:
+    - Languages and packages
+  command: yarn
+  also:
+    - yarnpkg
+  version: 4.19.0
+  installed_from: Vite+
+  path: ~/.local/share/vite-plus/bin/yarn
+
+- name: Zed CLI
+  description: Opens files in Zed Preview
+  categories:
+    - Installed with apps
+  command: zed-preview
+  version: 1.34.0
+  installed_from: Zed Preview.app
+  path: /opt/homebrew/bin/zed-preview
+
+- name: zsh
+  description: The default macOS shell
+  categories:
+    - Built into macOS
+  command: zsh
+  version: '5.9'
+  installed_from: macOS
+  path: /bin/zsh
