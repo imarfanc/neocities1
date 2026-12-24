@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArfanMenu3 prompts</title>
+  <link rel="icon" href="svgs/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker">ArfanMenu3 · saved prompts</p>
+    <h1>Two prompts for later</h1>
+    <p class="lead">Paste one at a time into a coding agent. They assume the project is at <code>~/Documents/GitHub/t1/macos-apps1/arfanmenu3</code>.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<section>
+  <h2>1. Add VSRustium to App Palette</h2>
+  <div class="prompt">In ~/Documents/GitHub/t1/macos-apps1/arfanmenu3, read the README section on App Palette. Add a preset for VSRustium (bundle id com.rokartur.vsrustium) in Resources/AppPalettePresets/ with the same actions as the Cursor preset: New File, New Window, Quick Open, Command Palette, Toggle Sidebar, Hide and Quit. Check that each shortcut works in VSRustium. Then rebuild and reinstall ArfanMenu3, tell me how to apply the preset if VSRustium is already in App Palette, and tell me what changed.</div>
+  <p><button type="button" data-copy>Copy prompt 1</button></p>
+</section>
+
+<section>
+  <h2>2. Make ArfanMenu3 easier for agents to change</h2>
+  <div class="prompt">In ~/Documents/GitHub/t1/macos-apps1/arfanmenu3, make the app easier for agents to modify. Today changing a setting such as which apps App Palette is on for needs clicking through the window. Propose a safe, documented way to read and change settings without the UI, for example a command-line option or a settings file the app validates and reloads. Do not include secrets or clipboard history in it, and keep a backup before any change. Show me the plan first. After I agree, build it, add a short section to the README for agents, then rebuild and reinstall the app and tell me what changed.</div>
+  <p><button type="button" data-copy>Copy prompt 2</button></p>
+</section>
+</main>
+<footer class="wrap">
+  <p>Experimental page. Local only; not published.</p>
+</footer>
+</body>
+</html>

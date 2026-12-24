@@ -1,0 +1,16 @@
+schema_version: 1
+name: vsix-terminal-guide
+title: Extensions from the terminal
+description: How VSRustium was downloaded, checked and installed on a Mac, and how local VSIX extensions were added from the terminal.
+version: 1.0.0
+status: experimental
+created: '2026-12-24'
+entry: index.html
+icon: svgs/icon.svg
+category: education
+storage:
+  type: localStorage
+  key: arfanc-vsix-terminal-guide-v1
+  version: 1
+tags: [vsrustium, vscode, vsix, extensions, terminal, macos]
+features: [copy-commands, setup-checklist, automatic-dark-mode]

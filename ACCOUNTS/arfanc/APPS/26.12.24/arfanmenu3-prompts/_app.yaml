@@ -1,0 +1,12 @@
+schema_version: 1
+name: arfanmenu3-prompts
+title: ArfanMenu3 prompts
+description: Two saved prompts for ArfanMenu3, to add a VSRustium App Palette preset and to make the app easier for agents to change.
+version: 1.0.0
+status: experimental
+created: '2026-12-24'
+entry: index.html
+icon: svgs/icon.svg
+category: productivity
+tags: [arfanmenu3, prompts, vsrustium, agents, macos]
+features: [copy-prompts, automatic-dark-mode]

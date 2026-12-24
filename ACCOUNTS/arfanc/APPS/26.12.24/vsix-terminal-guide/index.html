@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Extensions from the terminal</title>
+  <link rel="icon" href="svgs/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker">macOS · VSRustium · extensions</p>
+    <h1>Install VSRustium and add your extensions from the terminal</h1>
+    <p class="lead">What was done on this Mac on 2026-12-24. VSRustium is VS Code rebuilt in Rust. A <code>.vsix</code> file is a packaged extension, and the editor's own <code>code</code> tool can install it.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="progress" id="progress" role="status"></p>
+
+<section>
+  <h2>1. Install the editor</h2>
+  <ol class="steps">
+    <li>
+      <label class="step"><input type="checkbox" data-step="download"> <span><strong>Download.</strong> This is the Apple silicon build.</span></label>
+      <div class="cmd"><code>cd ~/Downloads</code><button type="button" data-copy>Copy</button></div>
+      <div class="cmd"><code>curl -fL -O https://github.com/rokartur/vsrustium/releases/download/v1.148.0-insider/VSRustium-1.148.0-insider-darwin-arm64.zip</code><button type="button" data-copy>Copy</button></div>
+    </li>
+    <li>
+      <label class="step"><input type="checkbox" data-step="checksum"> <span><strong>Check the file.</strong> The command must print <code>OK</code>. Stop if it does not.</span></label>
+      <div class="cmd"><code>echo "63ab618eedf76b3501da580cae3e02bfbed1bc8eff078b8f249159a26dd4bf58  VSRustium-1.148.0-insider-darwin-arm64.zip" | shasum -a 256 -c</code><button type="button" data-copy>Copy</button></div>
+    </li>
+    <li>
+      <label class="step"><input type="checkbox" data-step="verify"> <span><strong>Unpack and verify.</strong> macOS should say <code>accepted</code> and <code>Notarized Developer ID</code>. Here the developer was Artur Rok (N529W98U62).</span></label>
+      <div class="cmd"><code>d=$(mktemp -d)</code><button type="button" data-copy>Copy</button></div>
+      <div class="cmd"><code>ditto -x -k VSRustium-1.148.0-insider-darwin-arm64.zip "$d"</code><button type="button" data-copy>Copy</button></div>
+      <div class="cmd"><code>spctl -a -vv "$d/VSRustium.app"</code><button type="button" data-copy>Copy</button></div>
+    </li>
+    <li>
+      <label class="step"><input type="checkbox" data-step="install"> <span><strong>Install and open.</strong> Use the same terminal window, so <code>$d</code> is still set. The first line does nothing if the app is already installed.</span></label>
+      <div class="cmd"><code>[ ! -e /Applications/VSRustium.app ] &amp;&amp; ditto "$d/VSRustium.app" /Applications/VSRustium.app</code><button type="button" data-copy>Copy</button></div>
+      <div class="cmd"><code>open /Applications/VSRustium.app</code><button type="button" data-copy>Copy</button></div>
+    </li>
+  </ol>
+  <p class="note">The version and checksum are for the 1.148.0-insider release. The app updates itself, and a newer download will have a different checksum.</p>
+</section>
+
+<section>
+  <h2>2. Add the extensions</h2>
+  <p>The editor ships its command-line tool inside the app, so nothing needs adding to <code>PATH</code>.</p>
+  <ol class="steps">
+    <li>
+      <label class="step"><input type="checkbox" data-step="icons"> <span><strong>Add the icon pack.</strong> This is icons 2, version 0.2.1.</span></label>
+      <div class="cmd"><code>/Applications/VSRustium.app/Contents/Resources/app/bin/code --install-extension ~/Documents/GitHub/apps1/vscode1/icons2/release/icons2-0.2.1.vsix</code><button type="button" data-copy>Copy</button></div>
+    </li>
+    <li>
+      <label class="step"><input type="checkbox" data-step="theme"> <span><strong>Turn the icons on.</strong> Installing does not select them. In the editor, open <strong>View → Command Palette</strong>, run <strong>Preferences: File Icon Theme</strong> and choose <strong>icons 2</strong>.</span></label>
+    </li>
+    <li>
+      <label class="step"><input type="checkbox" data-step="reveal"> <span><strong>Add Reveal Changed File.</strong> Version 0.5.0. <code>--force</code> replaces an older copy.</span></label>
+      <div class="cmd"><code>/Applications/VSRustium.app/Contents/Resources/app/bin/code --install-extension ~/Documents/GitHub/apps1/vscode1/reveal-changed-file/release/reveal-changed-file-0.5.0.vsix --force</code><button type="button" data-copy>Copy</button></div>
+    </li>
+    <li>
+      <label class="step"><input type="checkbox" data-step="reload"> <span><strong>Reload.</strong> Run <strong>Reload Window</strong> from the Command Palette.</span></label>
+    </li>
+  </ol>
+</section>
+
+<section>
+  <h2>3. The folder key</h2>
+  <p>Reveal Changed File 0.5.0 adds <strong>Shift+Space</strong> in the Explorer. Select a folder, then press once to open it, twice to expand everything inside, and three times to collapse it all.</p>
+  <p class="small">It skips inside <code>.git</code> and <code>node_modules</code>, stops at 200 folders, and borrows the clipboard to learn which folder is selected.</p>
+</section>
+</main>
+<footer class="wrap">
+  <p>Experimental page. Local only; not published.</p>
+</footer>
+</body>
+</html>
