@@ -89,6 +89,15 @@
   installed_from: CodexBar.app
   path: /opt/homebrew/bin/codexbar
 
+- name: Cua Driver
+  description: Lets AI agents see and operate Mac app windows
+  categories:
+    - Installed with apps
+  command: cua-driver
+  version: 0.85.0
+  installed_from: CuaDriver.app
+  path: ~/.local/bin/cua-driver
+
 - name: curl
   description: Transfers data to and from URLs
   categories:

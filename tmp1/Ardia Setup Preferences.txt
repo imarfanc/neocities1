@@ -1,0 +1,24 @@
+Ardia setup preferences
+
+Appearance and layout
+- Tabs and address bar in the left sidebar; sidebar does not auto-hide
+- Green theme; automatic appearance; Glass style and Liquid Glass app icon
+- Thin page frame (4 px)
+- Command bar below the address bar
+- Website color shown in the tab bar
+
+Tabs
+- Command-T opens the New Tab page
+- New tabs appear at the bottom
+- Control-Tab cycles through tabs in order
+- Inactive tabs are kept until closed
+- Tabs are shared across windows
+- Links from other apps open in a new tab
+
+General
+- Search engine: DuckDuckGo
+- Open Ardia at login
+- Keep windows and tabs when Ardia quits
+
+Agents
+- Command Line plugin installed

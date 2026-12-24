@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cua Driver guide</title>
+  <link rel="icon" href="svgs/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker">macOS · agents · Cua Driver</p>
+    <h1>Cua Driver: what it is, how to set it up, how to use it</h1>
+    <p class="lead">Cua Driver lets an AI agent read the windows of Mac apps and act on their controls, such as clicking a button or typing into a field. It works in the background where macOS allows, and it shows a separate agent cursor so you can see what it is doing. This page was written from the installed build, version 0.85.0, and from the official install page. Check the commands against <code>cua-driver --version</code> on your own Mac before you rely on them.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <h2>1. What it is</h2>
+  <p>Cua Driver is a macOS app, <code>CuaDriver.app</code>, with a command-line tool, <code>cua-driver</code>. The app runs a small background service. Agents talk to that service through MCP, a standard for connecting tools to AI clients, or through the <code>cua-driver</code> command.</p>
+  <ul>
+    <li><strong>Observe:</strong> read a window's accessibility tree (its controls and their names) and optionally a screenshot.</li>
+    <li><strong>Act:</strong> click, type and press keys on controls, by the token the read returned.</li>
+    <li><strong>Verify:</strong> read the window again and check that the result is what you asked for.</li>
+  </ul>
+  <p>For web pages in a browser, the project also has browser tools. Use those for page content, and use Cua Driver for the window and its controls.</p>
+</section>
+
+<section>
+  <h2>2. This Mac, as checked on 2026-12-24</h2>
+  <table>
+    <tbody>
+      <tr><th scope="row">Version</th><td><code>cua-driver 0.85.0</code>, bundle version 0.85.0, identifier <code>com.trycua.driver</code></td></tr>
+      <tr><th scope="row">App</th><td><code>/Applications/CuaDriver.app</code></td></tr>
+      <tr><th scope="row">Command</th><td><code>~/.local/bin/cua-driver</code>, a symlink into the app</td></tr>
+      <tr><th scope="row">Permissions</th><td>Accessibility on, Screen Recording on, test screenshot worked</td></tr>
+      <tr><th scope="row">Agent skill</th><td>Installed for Claude Code, at <code>~/.claude/skills/cua-driver</code></td></tr>
+      <tr><th scope="row">Tools</th><td>52 MCP tools in this build (from <code>cua-driver list-tools</code>)</td></tr>
+    </tbody>
+  </table>
+  <p class="note">A Homebrew cask named <code>cuadriver</code> listed version 0.30.4 when it was searched. This Mac has 0.85.0 from the app. Treat the cask version as a different release line until you check it yourself.</p>
+</section>
+
+<section>
+  <h2>3. Set it up</h2>
+  <p>Work through these in order. Each command is copyable. Read the installer before you run it, because it downloads and installs software.</p>
+  <p class="progress" id="progress" role="status"></p>
+
+  <ol class="steps">
+    <li>
+      <label class="step"><input type="checkbox" data-step="install"> <span><strong>Install.</strong> Requires macOS 14 or later, on Apple Silicon or Intel. The installer puts <code>CuaDriver.app</code> in <code>/Applications</code> and needs no administrator access.</span></label>
+      <div class="cmd"><code>/bin/bash -c "$(curl -fsSL https://cua.ai/driver/install.sh)"</code><button type="button" data-copy>Copy</button></div>
+    </li>
+    <li>
+      <label class="step"><input type="checkbox" data-step="permissions"> <span><strong>Grant permissions.</strong> macOS shows two prompts, Accessibility and Screen &amp; System Audio Recording. Choose Open System Settings and switch on both. If you choose Deny, the driver cannot see or drive your desktop. If macOS offers to quit and reopen CuaDriver, accept it, because a changed grant is only picked up after a full relaunch.</span></label>
+      <div class="cmd"><code>cua-driver permissions grant</code><button type="button" data-copy>Copy</button></div>
+    </li>
+    <li>
+      <label class="step"><input type="checkbox" data-step="check"> <span><strong>Check.</strong> Confirm both permissions show on. Then confirm the daemon runs and can list your apps. An empty app list means the driver cannot reach the desktop.</span></label>
+      <div class="cmd"><code>cua-driver permissions status</code><button type="button" data-copy>Copy</button></div>
+      <div class="cmd"><code>cua-driver status</code><button type="button" data-copy>Copy</button></div>
+      <div class="cmd"><code>cua-driver call list_apps '{}'</code><button type="button" data-copy>Copy</button></div>
+      <p class="small">Also run <code>cua-driver doctor</code> and read the whole report. A zero exit code does not prove the desktop is ready.</p>
+    </li>
+    <li>
+      <label class="step"><input type="checkbox" data-step="skill"> <span><strong>Install the agent skill.</strong> The skill is a set of instructions that tells an agent how to use the driver safely. <code>skills status</code> shows which agents have a link.</span></label>
+      <div class="cmd"><code>cua-driver skills install</code><button type="button" data-copy>Copy</button></div>
+      <div class="cmd"><code>cua-driver skills status</code><button type="button" data-copy>Copy</button></div>
+    </li>
+    <li>
+      <label class="step"><input type="checkbox" data-step="connect"> <span><strong>Connect an agent.</strong> For Claude Code, <code>mcp-config</code> prints a command. Run the printed command yourself, because it adds a server to your Claude Code settings. The README also lists <code>--client codex</code> for Codex.</span></label>
+      <div class="cmd"><code>cua-driver mcp-config --client claude</code><button type="button" data-copy>Copy</button></div>
+      <p class="small">The printed command has the form <code>claude mcp add-json --scope user cua-driver '{"args":["mcp"],"command":"&lt;path to cua-driver&gt;"}'</code>. The server it starts runs <code>cua-driver mcp</code>.</p>
+    </li>
+  </ol>
+</section>
+
+<section>
+  <h2>4. Use it</h2>
+  <p>An agent works in the same loop each time: pick the app, read its window, act on a control, then read again to check.</p>
+  <ol class="flow">
+    <li><strong>Pick the app.</strong> The <code>apps</code> tool lists apps and windows, selects one by PID, or launches one by name. <code>cua-driver call list_apps '{}'</code> does the listing from a shell.</li>
+    <li><strong>Read the window.</strong> The <code>computer</code> tool returns a numbered list of controls and a single-use view. Narrow the read with a query, so the tree stays small.</li>
+    <li><strong>Act by token.</strong> Use the control's token from the read, not a guessed number. Batch the steps you already know in one call.</li>
+    <li><strong>Verify.</strong> Read the window again and check the value on screen. Do not repeat a one-time action just because the result is unclear. Read first.</li>
+  </ol>
+  <p>Each multi-step run needs one explicit session label on every call. The skill's rules say that a session does not grant permission and does not pick a target, but it does keep element tokens and screenshots scoped to that session. Calls from the shell without a label end when the call ends.</p>
+  <div class="cmd"><code>cua-driver call set_agent_cursor_enabled '{"session":"calc-demo","enabled":true}'</code><button type="button" data-copy>Copy</button></div>
+  <div class="cmd"><code>cua-driver call get_agent_cursor_state '{"session":"calc-demo"}'</code><button type="button" data-copy>Copy</button></div>
+</section>
+
+<section>
+  <h2>5. What the tests showed</h2>
+  <p>In a session on 2026-12-24 the driver was used for these tasks, all in apps that were already open or launched for the test:</p>
+  <ul>
+    <li><strong>TextEdit.</strong> The agent typed <em>Haiku timing test</em> and <em>Haiku timing test two</em> into new documents. The driver's shortcut list had no New Document command, so each new window was created with one AppleScript call to TextEdit first. Cua Driver then read the window and typed into it.</li>
+    <li><strong>Calculator, 48 × 57.</strong> The agent turned on the visible cursor and clicked each button. The result was 2,736.</li>
+    <li><strong>Calculator, an eight-number sum.</strong> The agent clicked the buttons by name, without raising the window itself. The first pass entered one extra digit, 9,988,776,655 instead of 998,877,665, and gave 12,352,303,013. The display showed the mistake, the agent cleared the calculator and entered the whole sum again. The correct total was 3,362,404,023. Whether focus stayed put was not measured.</li>
+  </ul>
+  <p class="lesson"><strong>Lesson.</strong> Read the display back before you press equals. A batch of clicks can be correct in the tool and still wrong in the app. The check is cheap, so do it at every checkpoint.</p>
+</section>
+
+<section>
+  <h2>6. Background, foreground and the agent cursor</h2>
+  <ul>
+    <li><strong>Background is the default.</strong> The local help says the default delivery is background. Some apps accept only foreground input, and launching an app can bring its window forward. The <code>--foreground</code> option of <code>cua-driver mcp</code> allows focus changes and foreground input, and should be used only when you have decided that is acceptable.</li>
+    <li><strong>The agent cursor is an overlay.</strong> It is not your pointer. Turn it on or off per session with <code>set_agent_cursor_enabled</code>.</li>
+    <li><strong>Run tests on a spare desktop or in a VM</strong> if an action could change something you care about. The official quickstart gives this advice for recipes that use foreground input.</li>
+    <li><strong>Permissions belong to you.</strong> Approve the macOS prompts yourself. Do not let an agent approve its own access.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. Command reference</h2>
+  <table>
+    <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>cua-driver --version</code></td><td>Print the installed version.</td></tr>
+      <tr><td><code>cua-driver status</code></td><td>Report whether the daemon is running.</td></tr>
+      <tr><td><code>cua-driver doctor</code></td><td>Full install and readiness report.</td></tr>
+      <tr><td><code>cua-driver permissions status</code></td><td>Show Accessibility and Screen Recording. Does not ask for anything.</td></tr>
+      <tr><td><code>cua-driver permissions grant</code></td><td>Opens a guide through the two System Settings switches.</td></tr>
+      <tr><td><code>cua-driver list-tools</code></td><td>List the MCP tools in this build.</td></tr>
+      <tr><td><code>cua-driver describe &lt;tool&gt;</code></td><td>Show a tool's description and input schema.</td></tr>
+      <tr><td><code>cua-driver call &lt;tool&gt; '{...}'</code></td><td>Run one tool with a JSON argument.</td></tr>
+      <tr><td><code>cua-driver mcp</code></td><td>Run the stdio MCP server. <code>--pid</code> limits it to one process, and <code>--text-only</code> stops it sending images.</td></tr>
+      <tr><td><code>cua-driver mcp-config --client &lt;name&gt;</code></td><td>Print the command that connects a client.</td></tr>
+      <tr><td><code>cua-driver skills install</code> / <code>status</code></td><td>Install the agent skill and show the links.</td></tr>
+      <tr><td><code>cua-driver update</code> / <code>update --apply</code></td><td>Check for a newer release, or download and install it through the official installer.</td></tr>
+      <tr><td><code>cua-driver telemetry</code></td><td>Show or change product telemetry. It is on by default. <code>disable</code> turns it off and keeps the installation ID.</td></tr>
+      <tr><td><code>cua-driver stop</code></td><td>Stop the daemon. Use it only when you own the running service.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>8. Sources and what was not checked</h2>
+  <ul>
+    <li>Official install and quickstart: <a href="https://cua.ai/docs/cua-driver/guide/getting-started/installation">cua.ai/docs/cua-driver/guide/getting-started/installation</a></li>
+    <li>Project README: <a href="https://raw.githubusercontent.com/trycua/cua/main/libs/cua-driver/README.md">trycua/cua libs/cua-driver/README.md</a></li>
+    <li>Homebrew cask listing: <a href="https://formulae.brew.sh/cask/cuadriver">formulae.brew.sh/cask/cuadriver</a></li>
+  </ul>
+  <p class="small">Checked on this Mac: version, app bundle, symlink, permissions, skill pack, MCP config output, the tool count, and the help text of <code>mcp</code> and <code>update</code>. Not checked: uninstall steps (not in the sources above), the permission modes described in the README, and the Windows and Linux notes. The install command was copied from the fetched quickstart page and was not run for this guide.</p>
+</section>
+
+</main>
+<footer class="wrap">
+  <p>Experimental page. Local only; not published.</p>
+</footer>
+</body>
+</html>

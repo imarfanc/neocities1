@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skills, MCP and plugins</title>
+  <link rel="icon" href="svgs/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Guide · checked 2026-12-24</p>
+    <h1>Skills, MCP and plugins</h1>
+    <p class="lede">Three extension points, three tools: <strong>Claude Code</strong>, <strong>Codex</strong> and <strong>Grok Build</strong>. Each one reads instructions, loads reusable skills, connects outside tools over MCP, and packages everything as plugins. This guide shows what each tool supports, where it differs, and how to set it up.</p>
+    <nav aria-label="Sections">
+      <a href="#layers">The four layers</a>
+      <a href="#compare">Compare</a>
+      <a href="#setup">Set up</a>
+      <a href="#write">Write a skill</a>
+      <a href="#gaps">Gaps</a>
+      <a href="#sources">Sources</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="layers">
+  <h2>The four layers</h2>
+  <p class="intro">These terms overlap in everyday talk. Keeping them apart makes the setup steps clearer.</p>
+  <div class="cards">
+    <article class="card">
+      <h3>Instructions</h3>
+      <p>A standing file the agent reads at the start of a session: project rules, commands to run, conventions. It is not a tool and does not run anything.</p>
+      <p class="tag">Claude Code: <code>CLAUDE.md</code> · Codex: <code>AGENTS.md</code> · Grok: reads <code>CLAUDE.md</code> and <code>.claude/rules/</code></p>
+    </article>
+    <article class="card">
+      <h3>Skills</h3>
+      <p>A folder with a <code>SKILL.md</code> file: a named, reusable workflow. The agent sees the name and description first and loads the full instructions only when it needs them. Skills can bundle scripts and reference files.</p>
+      <p class="tag">Open format: <a href="https://agentskills.io" rel="noopener">Agent Skills</a>, used by all three tools</p>
+    </article>
+    <article class="card">
+      <h3>MCP servers</h3>
+      <p>The <a href="https://modelcontextprotocol.io/specification/latest" rel="noopener">Model Context Protocol</a> is how an agent reaches outside systems: issue trackers, browsers, documentation, databases. A server offers tools, resources and prompts. Each tool runs with your permissions, so review what you connect.</p>
+      <p class="tag">Transports named in the docs: stdio (local process) and HTTP (remote)</p>
+    </article>
+    <article class="card">
+      <h3>Plugins</h3>
+      <p>The package. A plugin bundles some of the above (skills, MCP servers, hooks, agents) behind one install. Plugins come from a marketplace, which is a catalog, or straight from a git repository. A plugin can run code, so read it before you install.</p>
+      <p class="tag">Installing a plugin is the riskiest of the four steps.</p>
+    </article>
+  </div>
+</section>
+
+<section id="compare">
+  <h2>Compare the three tools</h2>
+  <p class="intro">Rows marked with a dagger (†) are not stated on the pages read for this guide. See <a href="#gaps">Gaps</a>.</p>
+  <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0">
+    <table>
+      <thead>
+        <tr><th scope="col">Topic</th><th scope="col">Claude Code</th><th scope="col">Codex</th><th scope="col">Grok Build</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Instructions file</th><td><code>CLAUDE.md</code></td><td><code>AGENTS.md</code>, global at <code>~/.codex/AGENTS.md</code>, closer files win</td><td>Reads <code>CLAUDE.md</code>, <code>Claude.md</code>, <code>CLAUDE.local.md</code>, <code>.claude/rules/</code></td></tr>
+        <tr><th scope="row">Project skills</th><td><code>.claude/skills/&lt;name&gt;/SKILL.md</code></td><td><code>.agents/skills/&lt;name&gt;/SKILL.md</code>, scanned from the working directory up to the repo root</td><td><code>./.grok/skills/</code>, walked up to the repo root</td></tr>
+        <tr><th scope="row">Personal skills</th><td><code>~/.claude/skills/</code></td><td><code>~/.agents/skills/</code></td><td><code>~/.grok/skills/</code> and <code>~/.agents/skills/</code></td></tr>
+        <tr><th scope="row">Other skill locations</th><td>Nested folders, <code>--add-dir</code> folders, plugin <code>skills/</code>, legacy <code>.claude/commands/</code></td><td>Admin <code>/etc/codex/skills</code>, bundled system skills (for example <code>skill-creator</code>)</td><td>Plugin <code>skills/</code> folders, and extra paths set in <code>[skills] paths</code></td></tr>
+        <tr><th scope="row">Required skill fields</th><td><code>description</code> is the one recommended field; the rest are optional</td><td><code>name</code> and <code>description</code></td><td>Optional; <code>name</code> and <code>description</code> default to folder name and first paragraph</td></tr>
+        <tr><th scope="row">Invoke a skill</th><td><code>/skill-name</code>, or Claude uses it when relevant</td><td><code>$skill-name</code> or <code>/skills</code>; the model can pick it when the name matches</td><td><code>/skill-name</code> for user-invocable skills</td></tr>
+        <tr><th scope="row">Add an MCP server</th><td><code>claude mcp add --transport http &lt;name&gt; &lt;url&gt;</code> or <code>claude mcp add --transport stdio &lt;name&gt; -- &lt;cmd&gt;</code></td><td><code>codex mcp add &lt;name&gt; -- &lt;cmd&gt;</code>, or <code>codex mcp add &lt;name&gt; --url &lt;url&gt;</code></td><td><code>grok mcp add &lt;name&gt; -- &lt;cmd&gt;</code>, or <code>grok mcp add --transport http &lt;name&gt; &lt;url&gt;</code></td></tr>
+        <tr><th scope="row">MCP config file</th><td><code>.mcp.json</code> (project, committed), user and local scopes in <code>~/.claude.json</code></td><td><code>[mcp_servers.&lt;name&gt;]</code> in <code>~/.codex/config.toml</code>, or a trusted project's <code>.codex/config.toml</code></td><td><code>[mcp_servers.&lt;name&gt;]</code> in <code>~/.grok/config.toml</code>, or project <code>.grok/config.toml</code>; also reads <code>.mcp.json</code></td></tr>
+        <tr><th scope="row">Scopes</th><td>Local (default), project, user; the same name is not merged across scopes</td><td>User and trusted project config</td><td>User and project; a project server with the same name replaces the user one</td></tr>
+        <tr><th scope="row">Transports</th><td>HTTP (recommended for remote), stdio; SSE is deprecated; WebSocket only through JSON config</td><td>STDIO and streamable HTTP</td><td>stdio and HTTP; SSE not mentioned</td></tr>
+        <tr><th scope="row">Check MCP servers</th><td><code>claude mcp list</code>, <code>claude mcp get &lt;name&gt;</code>, and <code>/mcp</code> in a session</td><td><code>codex mcp list</code>, and <code>/mcp</code> in the TUI</td><td><code>grok mcp list</code>, <code>grok mcp doctor [name]</code></td></tr>
+        <tr><th scope="row">Sign in to an MCP server</th><td><code>/mcp</code> flow or <code>claude mcp login &lt;name&gt;</code></td><td><code>codex mcp login &lt;name&gt;</code>, with <code>--no-browser</code> option</td><td>OAuth is automatic for HTTP servers; tokens kept in <code>~/.grok/mcp_credentials.json</code></td></tr>
+        <tr><th scope="row">Plugin contents</th><td>Skills, agents, hooks, MCP servers</td><td>Skills, MCP servers, apps, hooks</td><td>Skills, agents, hooks, MCP servers, LSP servers</td></tr>
+        <tr><th scope="row">Plugin manifest</th><td><code>.claude-plugin/plugin.json</code></td><td>Root <code>plugin.json</code> (portable) or <code>.codex-plugin/plugin.json</code> (compatibility)</td><td>Not stated †</td></tr>
+        <tr><th scope="row">Install a plugin</th><td><code>/plugin install &lt;name&gt;@&lt;marketplace&gt;</code>, or <code>claude plugin install</code> in a shell</td><td>Plugin browser: run <code>codex</code>, then <code>/plugins</code>. The desktop app has a Plugins tab</td><td><code>grok plugin install</code> exists; argument syntax not stated †. TUI: <code>/plugins</code></td></tr>
+        <tr><th scope="row">Add a marketplace</th><td><code>/plugin marketplace add owner/repo</code>; sources can be GitHub, git URL, local path, or hosted JSON</td><td><code>codex plugin marketplace add owner/repo</code>; git URL or local path also work</td><td><code>grok plugin marketplace add</code> exists; syntax not stated †. Sources set in <code>~/.grok/config.toml</code></td></tr>
+        <tr><th scope="row">Inspect what loaded</th><td><code>/plugin</code> panel, <code>claude plugin list</code>, <code>/skills</code></td><td><code>/skills</code>, <code>/mcp</code></td><td><code>grok inspect</code> shows rules, skills, plugins, hooks and MCP servers</td></tr>
+        <tr><th scope="row">Plugin trust</th><td>Plugins run with your user privileges; read the install pane first</td><td>Plugin hooks are not trusted until you review them</td><td>Not stated †</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <h3>How they differ, in short</h3>
+    <ul>
+      <li><strong>Where skills live.</strong> Claude Code and Grok Build use <code>.claude</code> and <code>.grok</code> folders. Codex uses <code>.agents/skills</code>, the same folder name that the Agent Skills format uses across tools.</li>
+      <li><strong>Where MCP config lives.</strong> Claude Code commits a <code>.mcp.json</code> file for the team. Codex and Grok Build keep MCP servers in TOML tables, and Grok also reads <code>.mcp.json</code> for compatibility.</li>
+      <li><strong>How plugins are installed.</strong> Claude Code has the most documented install commands. Codex installs through an in-app browser (<code>/plugins</code>). Grok's plugin commands are listed, but their exact syntax is not on the pages read.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="setup">
+  <h2>Set up each tool</h2>
+  <p class="intro">Each step is optional beyond the first. Commands come from the official docs. Nothing here has been run on your machine.</p>
+
+  <div class="tabs" role="tablist" aria-label="Choose a tool">
+    <button role="tab" id="tab-claude" aria-controls="panel-claude" aria-selected="true" data-tab="claude">Claude Code</button>
+    <button role="tab" id="tab-codex" aria-controls="panel-codex" aria-selected="false" tabindex="-1" data-tab="codex">Codex</button>
+    <button role="tab" id="tab-grok" aria-controls="panel-grok" aria-selected="false" tabindex="-1" data-tab="grok">Grok Build</button>
+  </div>
+
+  <div role="tabpanel" id="panel-claude" aria-labelledby="tab-claude" data-panel="claude">
+    <ol class="steps">
+      <li>
+        <h3>Write the instructions</h3>
+        <p>Put project rules in <code>CLAUDE.md</code> at the repo root, and commit it.</p>
+      </li>
+      <li>
+        <h3>Add an MCP server</h3>
+        <p>Remote server, using HTTP (the recommended transport):</p>
+        <pre><code>claude mcp add --transport http notion https://mcp.notion.com/mcp</code></pre>
+        <p>Local server, using stdio. The <code>--</code> separates Claude's options from the server command:</p>
+        <pre><code>claude mcp add --transport stdio airtable -- npx -y airtable-mcp-server</code></pre>
+        <p>To share the server with your team, add <code>--scope project</code>. That writes it to <code>.mcp.json</code>. Servers in <code>.mcp.json</code> need approval the first time. Check status with <code>claude mcp list</code> or <code>/mcp</code>.</p>
+      </li>
+      <li>
+        <h3>Install a plugin</h3>
+        <p>Inside a session, add a marketplace, then install a plugin from it:</p>
+        <pre><code>/plugin marketplace add owner/repo
+/plugin install plugin-name@marketplace-name</code></pre>
+        <p>From a shell, install into a project so the team gets it too:</p>
+        <pre><code>claude plugin install formatter@your-org --scope project</code></pre>
+        <p>The name <code>claude-plugins-official</code> is reserved for Anthropic's marketplace. It is available when Claude Code starts.</p>
+      </li>
+    </ol>
+  </div>
+
+  <div role="tabpanel" id="panel-codex" aria-labelledby="tab-codex" data-panel="codex" hidden>
+    <ol class="steps">
+      <li>
+        <h3>Write the instructions</h3>
+        <p>Put project guidance in <code>AGENTS.md</code> at the repo root. Use nested <code>AGENTS.md</code> files for sub-folders. Files closer to the working directory take precedence. Personal defaults go in <code>~/.codex/AGENTS.md</code>.</p>
+      </li>
+      <li>
+        <h3>Add an MCP server</h3>
+        <p>Local server, stdio:</p>
+        <pre><code>codex mcp add context7 -- npx -y @upstash/context7-mcp</code></pre>
+        <p>Remote server, streamable HTTP, then sign in:</p>
+        <pre><code>codex mcp add example --url https://mcp.example.com
+codex mcp login example</code></pre>
+        <p>The result is stored as <code>[mcp_servers.&lt;name&gt;]</code> in <code>~/.codex/config.toml</code>. Use <code>.codex/config.toml</code> inside a trusted project to scope it to that project.</p>
+      </li>
+      <li>
+        <h3>Install a plugin</h3>
+        <p>Add a marketplace from the shell, then install from the plugin browser:</p>
+        <pre><code>codex plugin marketplace add owner/repo
+codex</code></pre>
+        <p>Then type <code>/plugins</code> in the session, choose the plugin, and start a new session before using its skills or tools. The docs do not show a one-line <code>codex plugin install</code> command.</p>
+      </li>
+      <li>
+        <h3>Use or turn off a skill</h3>
+        <p>Turn a skill off in <code>~/.codex/config.toml</code>, using the skill's path:</p>
+        <pre><code>[[skills.config]]
+path = "/path/to/skill/SKILL.md"
+enabled = false</code></pre>
+      </li>
+    </ol>
+  </div>
+
+  <div role="tabpanel" id="panel-grok" aria-labelledby="tab-grok" data-panel="grok" hidden>
+    <ol class="steps">
+      <li>
+        <h3>Install and sign in</h3>
+        <p>Install on macOS or Linux, then start Grok in your project. The install command is the one on the Grok Build overview page; check it there before you run it:</p>
+        <pre><code>curl -fsSL https://x.ai/cli/unified/install.sh | bash
+cd your-project
+grok</code></pre>
+        <p>On first launch Grok opens a browser to sign in. For SSH sessions, use <code>grok login --device-auth</code>. For CI, set <code>XAI_API_KEY</code>. On Windows, use PowerShell or WSL.</p>
+      </li>
+      <li>
+        <h3>Add an MCP server</h3>
+        <p>Local server, stdio. Everything after <code>--</code> is the server command:</p>
+        <pre><code>grok mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem /path/to/dir</code></pre>
+        <p>Remote server over HTTP, with OAuth handled for you:</p>
+        <pre><code>grok mcp add --transport http linear https://mcp.linear.app/mcp</code></pre>
+        <p>Use <code>--scope project</code> to write to <code>.grok/config.toml</code>, which is shared with the repo. Check with <code>grok mcp doctor</code>.</p>
+      </li>
+      <li>
+        <h3>Check what Grok found</h3>
+        <pre><code>grok inspect</code></pre>
+        <p>This lists the rules, skills, plugins, hooks and MCP servers Grok loads for the current folder. Run it after you add anything.</p>
+      </li>
+      <li>
+        <h3>Install a plugin</h3>
+        <p>Use <code>grok plugin list</code> to see installed plugins. The docs list <code>install</code> and <code>marketplace add</code> as subcommands, but their arguments are not on the pages read. Check <code>grok plugin --help</code> on your version. In the interface, <code>/plugins</code> opens a Marketplace tab.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="write">
+  <h2>Write a skill that works in all three</h2>
+  <p class="intro">Keep to the fields that all three tools read: <code>name</code> and <code>description</code>. Put the trigger conditions in the description, because it is what the agent reads first.</p>
+  <pre class="sample"><code>---
+name: release-notes
+description: Write release notes from a git log. Use when the user asks for release notes, a changelog entry, or a summary of changes since a tag. Do not use for commit messages.
+---
+
+# Release notes
+
+1. Run `git log --oneline &lt;last-tag&gt;..HEAD`.
+2. Group changes into features, fixes and breaking changes.
+3. Write one short paragraph per group. Link issue numbers when they appear.</code></pre>
+  <p>Put it at <code>.claude/skills/release-notes/SKILL.md</code> for Claude Code, at <code>.agents/skills/release-notes/SKILL.md</code> for Codex, and at <code>.grok/skills/release-notes/SKILL.md</code> for Grok Build. Copy it to all three only if you want all three to use it. Claude Code lets you add more fields, but the other tools may ignore them.</p>
+</section>
+
+<section id="gaps">
+  <h2>Gaps and uncertainty</h2>
+  <p class="intro">These points were not settled by the pages read on 2026-12-24. Check the linked source before you rely on them.</p>
+  <ul class="gaps">
+    <li><strong>Grok plugin syntax.</strong> <code>grok plugin install</code> and <code>grok plugin marketplace add</code> are listed in the CLI reference, but the arguments were not on the pages read. Community posts mention a <code>--trust</code> flag; it is not confirmed.</li>
+    <li><strong>Grok plugin manifest.</strong> The file name for a Grok plugin manifest is not stated on the pages read.</li>
+    <li><strong>Grok AGENTS.md and hooks.</strong> The Grok project-rules, hooks and headless pages were not read. Whether Grok reads <code>AGENTS.md</code> is unverified.</li>
+    <li><strong>Grok and <code>.claude/skills</code>.</strong> The Grok skills page names <code>.grok/skills</code> and <code>~/.agents/skills</code>. A third-party summary says Grok reads <code>.claude/skills</code> too; the official page does not say so.</li>
+    <li><strong>Codex plugin MCP files.</strong> The Codex build page shows <code>mcp.json</code> for the portable layout and <code>.mcp.json</code> for the compatibility scaffold. Which one the CLI reads is not stated.</li>
+    <li><strong>Codex system skills.</strong> The docs say a project can turn off bundled system skills in its <code>.codex/config.toml</code>. Whether this can be done in the user config is not stated.</li>
+    <li><strong>Codex AGENTS.md details.</strong> Override file names and size limits were not checked. The linked AGENTS.md page was not read.</li>
+    <li><strong>Claude Code instructions.</strong> <code>CLAUDE.md</code> behaviour was not re-read on its own page for this guide. The Claude Code MCP page was read in part; its managed-config page was not.</li>
+    <li><strong>MCP spec version.</strong> The spec site links to a 2026-07-28 version as current. Search results disagreed about the feature lists in older versions, so check the version you target.</li>
+    <li><strong>Transports.</strong> SSE is documented for Claude Code as deprecated. Codex and Grok do not name it. Use HTTP for remote servers unless the server only offers SSE.</li>
+    <li><strong>Plugin safety.</strong> All three tools warn that plugins can run code or hooks. None of this guide's sources gives a full review checklist. Read the source before you install, and prefer plugins you can audit.</li>
+  </ul>
+</section>
+
+<section id="sources">
+  <h2>Sources</h2>
+  <p class="intro">Primary pages first. Some Codex and Grok addresses redirect to newer hosts; the links below are the final pages that were read.</p>
+  <h3>Claude Code</h3>
+  <ul class="links">
+    <li><a href="https://code.claude.com/docs/en/skills" rel="noopener">Skills</a></li>
+    <li><a href="https://code.claude.com/docs/en/mcp" rel="noopener">Connect Claude Code to tools via MCP</a></li>
+    <li><a href="https://code.claude.com/docs/en/plugins" rel="noopener">Plugins</a></li>
+    <li><a href="https://code.claude.com/docs/en/plugin-marketplaces" rel="noopener">Plugin marketplaces</a></li>
+    <li><a href="https://code.claude.com/docs/en/discover-plugins" rel="noopener">Discover plugins</a></li>
+  </ul>
+  <h3>Codex</h3>
+  <ul class="links">
+    <li><a href="https://learn.chatgpt.com/docs/build-skills" rel="noopener">Build skills (formerly developers.openai.com/codex/skills)</a></li>
+    <li><a href="https://learn.chatgpt.com/docs/customization/overview" rel="noopener">Customization overview</a></li>
+    <li><a href="https://learn.chatgpt.com/docs/extend/mcp" rel="noopener">MCP</a></li>
+    <li><a href="https://learn.chatgpt.com/docs/plugins" rel="noopener">Plugins</a></li>
+    <li><a href="https://developers.openai.com/codex/plugins/build" rel="noopener">Build plugins</a></li>
+  </ul>
+  <h3>Grok Build</h3>
+  <ul class="links">
+    <li><a href="https://docs.grok.com/build/overview" rel="noopener">Overview</a></li>
+    <li><a href="https://docs.grok.com/build/features/skills-plugins-marketplaces" rel="noopener">Skills, plugins and marketplaces</a></li>
+    <li><a href="https://docs.grok.com/build/features/mcp-servers" rel="noopener">MCP servers</a></li>
+    <li><a href="https://docs.grok.com/build/cli/reference" rel="noopener">CLI reference</a></li>
+  </ul>
+  <h3>Standards</h3>
+  <ul class="links">
+    <li><a href="https://agentskills.io" rel="noopener">Agent Skills format</a></li>
+    <li><a href="https://modelcontextprotocol.io/specification/latest" rel="noopener">Model Context Protocol specification</a></li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>Local guide. No data is sent or stored. Commands are shown for copying and are not run by this page.</p>
+</footer>
+</body>
+</html>

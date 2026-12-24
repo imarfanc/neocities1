@@ -1,0 +1,12 @@
+schema_version: 1
+name: skills-mcp-plugins-guide
+title: Skills, MCP and plugins
+description: A navigable guide to skills, MCP servers and plugins in Claude Code, Codex and Grok Build, with a side-by-side comparison, setup steps for each tool, and the gaps that the official docs do not settle.
+version: 1.0.0
+status: experimental
+created: '2026-12-24'
+entry: index.html
+icon: svgs/icon.svg
+category: education
+tags: [skills, mcp, plugins, claude-code, codex, grok-build, agents, reference]
+features: [tool-tabs, copy-commands, comparison-table, sources-with-links, verified-gaps, automatic-dark-mode]
