@@ -7,8 +7,8 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="options.js" defer></script>
-  <script src="guide-data.js" defer></script>
-  <script src="guide.js" defer></script>
+  <script src="../../../_shared/vendor/js-yaml/js-yaml.min.js" defer></script>
+  <script src="guide.js" type="module"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -17,6 +17,7 @@
     <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16M6 8.5h1M6 12h1"/></symbol>
     <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></symbol>
     <symbol id="printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 11.5h.1"/></symbol>
     <symbol id="drive" viewBox="0 0 24 24"><path d="M2 15 5 5q.5-1 2-1h10q1.5 0 2 1l3 10M6 16h.1M10 16h.1"/><rect x="2" y="12" width="20" height="8" rx="2.5"/></symbol>
     <symbol id="restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
@@ -47,38 +48,11 @@
       </div>
       <img src="mac.svg" width="420" height="240" alt="">
     </div>
-    <nav class="wrap" aria-label="Guide phases">
-      <button aria-controls="backup" aria-pressed="true">
-        <span class="tile"><svg aria-hidden="true"><use href="#drive"/></svg></span>
-        <span><small>Phase 1</small>Backup</span><span class="tally"></span>
-      </button>
-      <button aria-controls="setup" aria-pressed="false">
-        <span class="tile"><svg aria-hidden="true"><use href="#restart"/></svg></span>
-        <span><small>Phase 2</small>Reset &amp; setup</span><span class="tally"></span>
-      </button>
-      <button aria-controls="personal" aria-pressed="false">
-        <span class="tile"><svg aria-hidden="true"><use href="#person"/></svg></span>
-        <span><small>Phase 3</small>Personal setup</span><span class="tally">Later</span>
-      </button>
-    </nav>
+    <nav class="wrap" aria-label="Guide phases"></nav>
     </div>
     <div class="wrap">
     <noscript>Enable JavaScript to load the checklists. No backup or erase operation runs from this page.</noscript>
-    <section id="backup" aria-labelledby="backup-heading">
-      <div class="heading"><h2 id="backup-heading" tabindex="-1">Back up your Mac</h2><button class="expand"><svg aria-hidden="true"><use href="#expand"/></svg><span>Expand all</span></button></div>
-      <div class="steps"></div>
-      <div class="actions"><button id="continue" class="primary">View reset &amp; setup <svg aria-hidden="true"><use href="#next"/></svg></button></div>
-    </section>
-    <section id="setup" aria-labelledby="setup-heading">
-      <div class="heading"><h2 id="setup-heading" tabindex="-1">Reset &amp; set up your Mac</h2><button class="expand"><svg aria-hidden="true"><use href="#expand"/></svg><span>Expand all</span></button></div>
-      <p class="warning"><strong>Erasing permanently deletes your data.</strong> Verify your backup and disconnect it first. Keep this guide on paper or another device. These checkboxes only record progress; they never control your Mac.</p>
-      <div class="steps"></div>
-      <div class="actions"><button id="back"><svg aria-hidden="true"><use href="#next"/></svg>Back to backup</button></div>
-    </section>
-    <section id="personal" aria-labelledby="personal-heading">
-      <div class="heading"><h2 id="personal-heading" tabindex="-1">Personalized setup</h2></div>
-      <p>Reserved for your personal setup after Welcome or Get Started. No steps yet.</p>
-    </section>
+    <div id="phases"></div>
     <div class="pager">
       <button id="previous"><svg aria-hidden="true"><use href="#next"/></svg><span></span></button>
       <button id="following" class="primary"><span></span><svg aria-hidden="true"><use href="#next"/></svg></button>

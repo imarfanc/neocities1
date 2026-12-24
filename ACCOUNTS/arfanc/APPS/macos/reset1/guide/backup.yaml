@@ -1,0 +1,88 @@
+# Mac Reset Guide, Phase 1: Backup. Phases 2 and 3 are in setup.yaml.
+# Edit either file, save it and reload the page. options.js lists the files in order.
+#
+# Phases, steps and tasks appear in the order below. Phase and step numbers are added for you.
+# A step's content is a list of blocks, in any order:
+#   - text: a paragraph          - tasks: a list with checkboxes
+#   - heading: a subheading      - bullets: a plain list
+#   - links: name: address       - image: a file in screens/, with alt text
+#   - note: a box with its own title and content (helpers: is the same, but isn't printed)
+#
+# Keep sentences in "double quotes", and use **two stars** for bold.
+# Every step needs its own id. Saved progress uses it, so don't change an id once it's in use.
+# Rewording a task clears its saved tick. Moving it within its step doesn't.
+# Keep the guide general. Notes about one particular backup or reset go in runs/.
+# choose_one: true means each tasks list in the step is an alternative, so finishing one is enough.
+# {system} and {verified} are replaced with the values at the top of setup.yaml.
+
+phases:
+  # ── Phase 1 ─────────────────────────────────────────────────────────
+  - id: backup
+    name: Backup
+    title: Back up your Mac
+    icon: drive
+    steps:
+      - id: files
+        title: Review your files and cloud storage
+        content:
+          - tasks:
+              - "Check **Desktop, Documents, Downloads** and Photos for every user. Include local mail and app data."
+              - "Let iCloud and other cloud services finish syncing. Check recent files on another device."
+              - "**Sync isn’t a separate backup.** Download cloud-only files and export original photos for backup."
+          - links:
+              - Copy your iCloud data: https://support.apple.com/en-us/108306
+
+      - id: access
+        title: Make sure you can sign back in
+        content:
+          - tasks:
+              - "Know your Mac administrator password, Apple Account (formerly Apple ID) password and Wi-Fi password. Check that you can receive verification codes without this Mac."
+              - "Confirm you can unlock your password manager on another device. Secure any recovery codes, app licenses and authenticator transfers you’ll need."
+              - "Keep these details somewhere safe **off this Mac**. Never enter passwords in this guide."
+          - links:
+              - Apple Account verification codes: https://support.apple.com/en-us/102660
+
+      - id: drive-ready
+        title: Connect a backup drive
+        content:
+          - tasks:
+              - "Plug the Mac into power. Connect a dedicated external drive with enough free space for everything you need to keep."
+              - "Check its name and capacity. **Stop if asked to erase a drive with files you need.**"
+              - "If you encrypt the backup, store the backup password separately. You’ll need it to restore."
+
+      - id: app-data
+        title: Save app settings and local app data
+        content:
+          - tasks:
+              - "Go through your apps and note which ones keep data **only on this Mac**. Check whether sync is on in each app. If it’s off, erasing the Mac deletes that data."
+              - "Use the app’s own export or backup option if it has one. Save the file to the external drive, not just this Mac."
+              - "No export option? Quit the app, then copy its data. In Finder, choose Go → Go to Folder and look in **~/Library/Application Support**, **~/Library/Containers**, **~/Library/Group Containers** and **~/Library/Preferences**. Copied data may not work in a new setup, so also save anything important in a readable form."
+              - "Note any settings, shortcuts and license details you’d have to enter again."
+
+      - id: copy
+        title: Copy your files to the drive
+        content:
+          - tasks:
+              - "Save your work. Make a separate copy of **everything you need** on external storage."
+              - "Keep the disk connected until it’s done."
+          - text: "**Copy, don’t move.** Keep the originals on your Mac until you’ve verified the backup."
+          - text: "A manual file copy won’t recreate your user account or settings."
+          - links:
+              - Mac backup options: https://support.apple.com/en-us/102307
+          - helpers:
+              title: Optional folder helpers
+              content:
+                - text: "For extra copies of ordinary files, not a complete Mac backup. Review the scripts first. Nothing runs here. Choose your own source and destination in Terminal."
+                - links:
+                    - Instructions and limits: helpers/README.md
+                    - Inventory: helpers/inventory.zsh.txt
+                    - Copy folder: helpers/copy-folder.zsh.txt
+                    - Verify copy: helpers/verify-folder.zsh.txt
+
+      - id: verified
+        title: Verify your backup and eject the drive
+        content:
+          - tasks:
+              - "Check the latest successful backup date and time on the external disk."
+              - "Browse the backup for recent and irreplaceable files. Test restoring a disposable sample and open it, or open files directly from a manual copy. **If anything is missing or unreadable, stop.**"
+              - "In Finder, eject the backup disk and unplug it. Print both checklists or open this guide on another device. Erasing the Mac removes browser progress, too."

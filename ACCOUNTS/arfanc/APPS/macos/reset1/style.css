@@ -93,7 +93,7 @@ progress { display: block; width: 100%; height: 10px; margin-top: 9px; appearanc
 progress::-webkit-progress-bar { background: #ffffff38; }
 progress::-webkit-progress-value { background: var(--orange); border-radius: 6px; }
 progress::-moz-progress-bar { background: var(--orange); }
-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 nav button {
   justify-content: start;
   text-align: left;
@@ -130,7 +130,7 @@ h2:focus { outline: none; }
 input[type=checkbox] {
   appearance: none;
   flex: none;
-  margin: 20px 0 0;
+  margin: 0;
   width: var(--box);
   height: var(--box);
   background: var(--surface);
@@ -138,10 +138,18 @@ input[type=checkbox] {
   border-radius: 50%;
   cursor: pointer;
 }
+.step > input[type=checkbox] { margin-top: 20px; }
 input[type=checkbox]:hover { border-color: var(--blue); }
 input[type=checkbox]:checked { border-color: var(--accent); background: var(--accent); }
 input:checked::after { content: ''; display: block; margin: 3px auto; width: 6px; height: 11px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 input:checked + details summary { color: var(--muted); }
+.tasks { padding: 0; list-style: none; }
+.tasks li { padding: 0; }
+.tasks label { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.tasks input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; border-radius: 6px; }
+.tasks input:checked::after { margin: 1px auto; width: 5px; height: 10px; }
+.number { color: var(--blue); font-variant-numeric: tabular-nums; }
+summary .tally { color: var(--muted); letter-spacing: 0; }
 details { flex: 1; min-width: 0; color: var(--muted); }
 details[open] { padding-bottom: 22px; }
 summary {
@@ -164,19 +172,23 @@ summary::after { content: ''; flex: none; width: 8px; height: 8px; border: solid
 summary:hover { color: var(--blue); }
 details :is(ul, ol, p) { margin: 0 0 14px; max-width: 70ch; }
 details summary + * { margin-top: -4px; }
-#personal p { color: var(--muted); padding: 0 var(--pad) var(--pad); }
-#setup details :is(ul, ol, p) { max-width: none; }
+section .intro { color: var(--muted); padding: 0 var(--pad) var(--pad); }
+details:has(figure) :is(ul, ol, p) { max-width: none; }
 figure { float: right; width: 42%; margin: 0 0 14px 28px; break-inside: avoid; }
 figure img { display: block; width: 100%; height: auto; border-radius: 12px; }
 figcaption { color: var(--muted); text-align: center; font-size: 13px; margin-top: 6px; }
-#setup h3 { clear: both; }
+details > h3 { clear: both; }
 .note { padding: 16px 20px; margin-block: 4px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .note h3 { margin-top: 0; }
 .note > :last-child { margin-bottom: 0; }
 .helpers { padding: 16px 20px; margin-top: 16px; background: var(--surface); border-radius: 12px; }
 .helpers h3 { margin-top: 0; }
 .helpers a[download]::after { content: none; }
-details :is(ul, ol) { padding-left: 20px; }
+.run { padding: 0 var(--pad) var(--pad); color: var(--muted); }
+.run > h3 { margin-top: 0; }
+.run :is(p, ul) { margin: 0 0 14px; max-width: 70ch; }
+.run ul { padding-left: 20px; }
+details :is(ul, ol):not(.tasks) { padding-left: 20px; }
 li { padding-left: 4px; }
 li + li { margin-top: 8px; }
 li::marker { color: var(--blue); font-weight: 600; }
@@ -190,8 +202,8 @@ a::after { content: ' ↗'; }
 .actions { border-top: 1px solid var(--line); padding: 20px var(--pad); }
 .primary { margin-left: auto; padding: 12px 22px; font-size: 16px; color: white; background: var(--accent); }
 .primary:hover { background: #0b45a6; }
-#back { margin-left: -12px; color: var(--blue); }
-#back svg { transform: rotate(180deg); }
+.back { margin-left: -12px; color: var(--blue); }
+.back svg { transform: rotate(180deg); }
 footer { padding: 12px var(--pad) 36px; gap: 6px; color: var(--muted); font-size: 14px; }
 footer button { margin: 0 -12px 0 auto; white-space: nowrap; }
 dialog { padding: 0; color: inherit; background: var(--surface); border: 0; border-radius: 18px; box-shadow: 0 20px 60px #0a1c4559; width: min(490px, 92%); max-height: 82vh; }
@@ -218,12 +230,12 @@ dialog button { font-size: 24px; line-height: 1; }
   .progress { margin-top: 18px; }
   nav { gap: 5px; }
   nav button { flex-direction: column; align-items: start; gap: 4px; padding: 11px; border-radius: 12px 12px 0 0; font-size: 15px; }
-  .tally { margin: auto 0 0; font-size: 13px; }
+  nav .tally { margin: auto 0 0; font-size: 13px; }
   section { padding-top: 12px; }
   .heading { padding-block: 6px 12px; }
   h2 { font-size: 22px; }
   summary { font-size: 17px; line-height: 24px; padding-block: 18px; }
-  input[type=checkbox] { margin-top: 18px; }
+  .step > input[type=checkbox] { margin-top: 18px; }
   /* Let instructions use the space below the checkbox. */
   details > :not(summary) { margin-left: calc(-1 * (var(--box) + var(--gap))); }
   details > a { display: block; padding: 5px 0; }
@@ -252,8 +264,10 @@ dialog button { font-size: 24px; line-height: 1; }
   .compact h2 { font-size: 20px; }
   .compact .warning { margin-bottom: 10px; padding-block: 10px; font-size: 14px; }
   .compact summary { padding-block: 10px; font-size: 16px; line-height: 22px; }
-  .compact input[type=checkbox] { margin-top: 10px; }
+  .compact .step > input[type=checkbox] { margin-top: 10px; }
+  .compact .tasks input[type=checkbox] { width: 18px; height: 18px; margin-top: 1px; }
   .compact input:checked::after { margin: 2px auto; width: 5px; height: 10px; }
+  .compact .tasks input:checked::after { margin: 1px auto; height: 9px; }
   .compact details { font-size: 14px; line-height: 1.45; }
   .compact details[open] { padding-bottom: 12px; }
   .compact details :is(p, ul, ol) { margin-bottom: 6px; }
@@ -283,8 +297,10 @@ dialog button { font-size: 24px; line-height: 1; }
   .sidebar nav { display: block; }
   .sidebar nav > button { width: 100%; min-height: 40px; margin-top: 8px; padding: 6px 12px; border-radius: 10px; background: none; color: white; font-size: 16px; }
   .sidebar nav > button:hover { background: #ffffff1c; }
-  .sidebar nav > button:last-child[aria-pressed=true] { background: var(--page); color: var(--ink); }
-  .sidebar nav small { display: none; }
+  .sidebar nav > .empty[aria-pressed=true] { background: var(--page); color: var(--ink); }
+  .sidebar nav small { font-size: 12px; color: #dbe8ff; }
+  .sidebar nav > .empty[aria-pressed=true] small { color: var(--muted); }
+  .sidebar .index .number { color: inherit; }
   .sidebar .index { display: block; margin: 0; padding: 0; list-style: none; }
   .sidebar .index li { margin: 0; padding: 0; }
   .sidebar .index button { width: 100%; min-height: 36px; gap: 10px; padding: 6px 12px; border-radius: 10px; background: none; font-size: 15px; font-weight: 500; line-height: 1.35; letter-spacing: 0; }
@@ -302,7 +318,7 @@ dialog button { font-size: 24px; line-height: 1; }
   .sidebar .step summary { padding-block: 14px; font-size: 28px; font-weight: 700; line-height: 34px; letter-spacing: -.025em; cursor: default; }
   .sidebar .step summary::after { display: none; }
   .sidebar .step summary:hover { color: inherit; }
-  .sidebar .step input[type=checkbox] { margin-top: 19px; }
+  .sidebar .step > input[type=checkbox] { margin-top: 19px; }
   .sidebar .step .note, .sidebar .step .helpers { background: var(--open); }
   .sidebar .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; padding: 20px var(--pad); border-top: 1px solid var(--line); }
   .sidebar .pager button { text-align: left; }
@@ -319,18 +335,20 @@ dialog button { font-size: 24px; line-height: 1; }
 @media print {
   :root { background: var(--surface); --pad: 0; }
   body { font-size: 11pt; }
-  header, .hero, nav, .expand, .actions, footer, dialog, summary::after { display: none; }
+  header, .hero, nav, .expand, .actions, footer, dialog, .tally, summary::after { display: none; }
   .wrap { width: 100%; }
   .top { background: none; }
   section, section[hidden] { display: block; box-shadow: none; border: 0; }
-  #personal, .helpers { display: none; }
+  section.empty, .helpers { display: none; }
   figure { width: 33%; margin-left: 12px; }
   figcaption { font-size: 8pt; }
   section + section { break-before: page; }
   .step, .step:has([open]) { break-inside: avoid; background: none; border-radius: 0; }
   .heading { padding: 0 0 12px; }
   summary { padding: 10px 0; font-size: 12pt; }
-  input[type=checkbox] { margin-top: 12px; }
+  .step > input[type=checkbox] { margin-top: 12px; }
+  .tasks input[type=checkbox] { width: 14px; height: 14px; margin-top: 1px; border-radius: 3px; }
+  .tasks input:checked::after { margin: 0 auto; width: 4px; height: 8px; }
   details, details a, .warning { font-size: 10pt; line-height: 1.35; }
   input:checked + details summary { color: inherit; }
   details[open] { padding-bottom: 10px; }

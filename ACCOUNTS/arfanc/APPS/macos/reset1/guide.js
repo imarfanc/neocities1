@@ -1,3 +1,5 @@
+import { renderGuide } from './render.js';
+
 const key = options.progressKey;
 const appearance = { dark: options.defaultDark, compact: options.defaultCompact, sidebar: options.defaultSidebar };
 try {
@@ -17,33 +19,53 @@ for (const mode of Object.keys(appearance)) {
   button.addEventListener('click', () => {
     appearance[mode] = !appearance[mode];
     apply();
-    updateSidebar();
     try {
       localStorage.setItem(options.appearanceKey, JSON.stringify(appearance));
     } catch { /* Preferences still work in memory. */ }
+    updateSidebar();
   });
 }
 
-document.querySelector('#system').textContent = options.system;
-for (const [phase, steps] of Object.entries(guideData)) {
-  document.querySelector(`#${phase} .steps`).innerHTML = steps.map(({ id, title, content }) => `
-    <div class="step">
-      <input type="checkbox" id="${id}" aria-labelledby="${id}-title">
-      <details>
-        <summary id="${id}-title">${title}</summary>
-        ${content}
-      </details>
-    </div>`).join('');
+async function load(file, optional = false) {
+  const response = await fetch(file, { cache: 'no-cache' });
+  if (optional && response.status === 404) return null;
+  if (!response.ok) throw new Error(`${file} couldn’t be loaded.`);
+  let part;
+  try {
+    part = jsyaml.load(await response.text(), { schema: jsyaml.CORE_SCHEMA });
+  } catch (error) {
+    throw new Error(`${file} has a YAML error: ${error.message}`);
+  }
+  return part;
+}
+
+try {
+  const files = await Promise.all(options.files.map(async file => {
+    const part = await load(file);
+    if (!Array.isArray(part?.phases)) throw new Error(`${file} needs a list of phases.`);
+    return part;
+  }));
+  // Run notes stay on this Mac, so the published site won't have them. Skip any that are missing.
+  const runs = (await Promise.all(options.notes.map(file => load(file, true)))).filter(run => run !== null);
+  const guide = Object.assign({}, ...files, { phases: files.flatMap(file => file.phases) });
+  const { nav, sections } = renderGuide(guide, runs, [...document.querySelectorAll('[id]')].map(node => node.id));
+  document.querySelector('#system').textContent = guide.system;
+  document.querySelector('nav').innerHTML = nav;
+  document.querySelector('#phases').innerHTML = sections;
+} catch (error) {
+  document.querySelector('#phases').textContent = `The guide couldn’t be shown. ${error.message}`;
+  throw error;
 }
 
 const phases = [...document.querySelectorAll('section')];
 const tabs = [...document.querySelectorAll('nav button')];
-const boxes = [...document.querySelectorAll('.step input')];
+const boxes = [...document.querySelectorAll('.step > input')];
+const tasks = [...document.querySelectorAll('[data-task]')];
 const progress = document.querySelector('#overall');
 const dialog = document.querySelector('dialog');
 const links = document.querySelector('#links');
 const steps = [...document.querySelectorAll('.step')];
-const stops = [...steps, document.querySelector('#personal')];  // Everything the sidebar can show.
+const stops = phases.flatMap(phase => phase.querySelector('.step') ? steps.filter(step => phase.contains(step)) : [phase]);  // Everything the sidebar can show.
 const wide = matchMedia('screen and (min-width: 761px)');  // Matches the sidebar rules in style.css.
 let active = 0;
 let current = null;
@@ -55,10 +77,20 @@ function temporaryProgress() {
 function save() {
   const done = boxes.filter(box => box.checked).map(box => box.id);
   try {
-    localStorage.setItem(key, JSON.stringify({ active, done }));
+    localStorage.setItem(key, JSON.stringify({ active, done, tasks: tasks.filter(task => task.checked).map(task => task.dataset.task) }));
   } catch {
     temporaryProgress();
   }
+}
+
+// Count a step's tasks. When its lists are alternatives, count the one that's furthest along.
+function taskCount(step) {
+  const lists = 'chooseOne' in step.dataset ? [...step.querySelectorAll('.tasks')] : [];
+  if (!lists.length) lists.push(step);
+  return lists.map(list => ({
+    checked: list.querySelectorAll('[data-task]:checked').length,
+    total: list.querySelectorAll('[data-task]').length,
+  })).reduce((best, count) => count.checked > best.checked ? count : best);
 }
 
 function updateProgress() {
@@ -66,15 +98,17 @@ function updateProgress() {
   progress.value = boxes.filter(box => box.checked).length;
   document.querySelector('#count').textContent = `${progress.value} of ${progress.max} steps`;
   phases.forEach((phase, index) => {
-    const total = phase.querySelectorAll('input').length;
+    const total = phase.querySelectorAll('.step > input').length;
     if (!total) return;
-    const checked = phase.querySelectorAll('input:checked').length;
+    const checked = phase.querySelectorAll('.step > input:checked').length;
     tabs[index].querySelector('.tally').textContent = `${checked} / ${total}`;
   });
   for (const step of steps) {
-    const done = step.querySelector('input').checked;
+    const done = step.querySelector(':scope > input').checked;
     entries.get(step).classList.toggle('done', done);
     entries.get(step).querySelector('.state').textContent = done ? ' (done)' : '';
+    const { checked, total } = taskCount(step);
+    step.querySelector('.tally').textContent = total ? `${checked} / ${total}` : '';
   }
 }
 
@@ -96,7 +130,7 @@ function goToPhase(index) {
 
 // Sidebar view: phases and steps are listed on the left, with one step at a time on the right.
 // It shows the same step elements as the other views, so progress is always shared.
-const titleOf = stop => stop.querySelector('summary, h2').textContent;
+const titleOf = stop => stop.querySelector('.title, h2').textContent;
 const entries = new Map();
 phases.forEach((phase, index) => {
   const own = steps.filter(step => phase.contains(step));
@@ -107,7 +141,9 @@ phases.forEach((phase, index) => {
     const button = document.createElement('button');
     const state = document.createElement('span');
     state.className = 'state';
-    button.append(titleOf(step), state);
+    const label = document.createElement('span');
+    label.append(...step.querySelector('.title').cloneNode(true).childNodes);
+    button.append(label, state);
     button.addEventListener('click', () => showStop(step));
     const item = document.createElement('li');
     item.append(button);
@@ -122,7 +158,7 @@ function updateSidebar() {
   const phase = phases[active];
   if (!current || !phase.contains(current)) {
     const own = steps.filter(step => phase.contains(step));
-    current = own.find(step => !step.querySelector('input').checked) ?? own[0] ?? phase;
+    current = own.find(step => !step.querySelector(':scope > input').checked) ?? own[0] ?? phase;
   }
   for (const [step, button] of entries) {
     step.classList.toggle('current', step === current);
@@ -159,7 +195,7 @@ for (const step of steps) {
 
 function openNextSteps() {
   for (const phase of phases) {
-    const next = phase.querySelector('input:not(:checked) + details');
+    const next = phase.querySelector('.step > input:not(:checked) + details');
     phase.querySelectorAll('details').forEach(item => item.open = item === next);
   }
 }
@@ -169,6 +205,9 @@ try {
   if (Number.isInteger(state?.active) && phases[state.active]) active = state.active;
   if (Array.isArray(state?.done)) {
     boxes.forEach(box => box.checked = state.done.includes(box.id));
+  }
+  if (Array.isArray(state?.tasks)) {
+    tasks.forEach(task => task.checked = state.tasks.includes(task.dataset.task));
   }
 } catch {
   temporaryProgress();
@@ -180,6 +219,19 @@ updateSidebar();
 
 for (const box of boxes) {
   box.addEventListener('change', () => {
+    updateProgress();
+    save();
+  });
+}
+
+// Finishing the tasks ticks their step, and unticking one reopens it. A step can still be ticked by itself.
+for (const task of tasks) {
+  task.addEventListener('change', () => {
+    const step = task.closest('.step');
+    const { checked, total } = taskCount(step);
+    const box = step.querySelector(':scope > input');
+    if (checked === total) box.checked = true;
+    else if (!task.checked) box.checked = false;  // Ticking a task never reopens a step marked done by hand.
     updateProgress();
     save();
   });
@@ -208,18 +260,17 @@ phases.forEach((phase, index) => {
   heading.textContent = phase.querySelector('h2').textContent;
   links.append(heading);
   for (const source of phase.querySelectorAll('a[href^="https://support.apple.com/"]')) {
-    source.target = '_blank';
-    source.rel = 'noopener noreferrer';
     links.append(source.cloneNode(true));
   }
 });
 
-document.querySelector('#continue').addEventListener('click', () => goToPhase(1));
-document.querySelector('#back').addEventListener('click', () => goToPhase(0));
+for (const button of document.querySelectorAll('[data-phase]')) {
+  button.addEventListener('click', () => goToPhase(Number(button.dataset.phase)));
+}
 document.querySelector('#sources').addEventListener('click', () => dialog.showModal());
 document.querySelector('#clear').addEventListener('click', () => {
   if (!confirm('Clear all checklist progress in this browser? This only resets the guide.')) return;
-  boxes.forEach(box => box.checked = false);
+  [...boxes, ...tasks].forEach(box => box.checked = false);
   updateProgress();
   openNextSteps();
   current = null;

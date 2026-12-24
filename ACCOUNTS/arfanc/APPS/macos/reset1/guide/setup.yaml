@@ -1,0 +1,128 @@
+# Mac Reset Guide, Phases 2 and 3: Reset & setup, and Personal setup.
+# Phase 1 and the editing instructions are in backup.yaml.
+
+system: macOS Golden Gate 27.3.1
+verified: December 23, 2026
+
+phases:
+  # ── Phase 2 ─────────────────────────────────────────────────────────
+  - id: setup
+    name: Reset & setup
+    title: Reset & set up your Mac
+    icon: restart
+    warning: "**Erasing permanently deletes your data.** Verify your backup and disconnect it first. Keep this guide on paper or another device. These checkboxes only record progress; they never control your Mac."
+    steps:
+      - id: method
+        title: Check your Mac and choose a reset method
+        content:
+          - image: method.svg
+            alt: About This Mac showing an Apple M4 chip and the macOS version.
+          - text: "Open **Apple menu → About This Mac**. Look for “Chip” with an Apple chip name. This guide is for Apple silicon running **{system}**, the latest public release checked {verified}."
+          - tasks:
+              - "If the Mac was repaired or you’re unsure, check System Settings → General → About → Parts & Service, if shown. Finish pending repairs first."
+              - "Choose **Erase All Content and Settings** to keep your installed macOS. It doesn’t upgrade your Mac. Use Recovery only if this option is unavailable."
+              - "Keep power and internet connected. For a work or school Mac, check with IT before proceeding."
+          - links:
+              - Latest macOS version: https://support.apple.com/en-us/109033
+              - Golden Gate 27.3.1 release: https://support.apple.com/en-us/150285
+              - Identify Apple silicon: https://support.apple.com/en-us/116943
+              - Check for unfinished repairs: https://support.apple.com/en-us/123128
+
+      - id: erased
+        title: Erase your Mac using one method
+        choose_one: true
+        content:
+          - text: "**Proceed only with a verified, disconnected backup.** Use one route, not both. Enter credentials only on your Mac."
+          - heading: Erase Assistant · recommended
+          - image: erase.svg
+            alt: General settings, with Erase All Content and Settings under Transfer or Reset.
+          - tasks:
+              - "Open Apple menu → System Settings → General → **Transfer or Reset**. Choose Erase All Content and Settings."
+              - "Enter your administrator password, review what will be removed and enter your Apple Account password if asked. Confirm the final erase only when ready."
+              - "After restart, reconnect input devices and join Wi-Fi or Ethernet for activation if prompted. Wait for Setup Assistant. **Skip Recovery.**"
+          - links:
+              - Erase All Content and Settings: https://support.apple.com/en-us/102664
+          - heading: Recovery · only if Erase Assistant is unavailable
+          - image: recovery.svg
+            alt: Apple silicon startup options with Options selected beside Macintosh HD.
+          - tasks:
+              - "If possible, sign out of iCloud and iMessage first. Shut down. Connect a wired keyboard and mouse if needed."
+              - "Hold the power button until “Loading startup options” appears. Release it, choose **Options → Continue** and authenticate if prompted."
+              - "Open Disk Utility. Locate **Internal → Macintosh HD**. Never select an external disk. If you see extra volumes, can’t identify the startup volume or have any doubts, stop and check Apple’s instructions."
+              - "For the standard layout, select Macintosh HD → Erase. Use the name Macintosh HD and format **APFS**. Choose Erase Volume Group if offered, otherwise Erase. Follow the Apple Account and confirmation prompts."
+              - "After restart, choose your language and connect to the internet to activate. Select Exit to Recovery Utilities → **Reinstall macOS**. Install on Macintosh HD, not the Data volume. Allow all restarts. Recovery may offer an earlier version after an upgrade."
+          - links:
+              - Manual preparation: https://support.apple.com/en-us/102773
+              - Start Recovery: https://support.apple.com/en-us/102518
+              - Erase on Apple silicon: https://support.apple.com/en-us/102506
+              - Reinstall macOS: https://support.apple.com/en-us/102655
+
+      - id: migration
+        title: Start Setup Assistant and choose how to set up
+        choose_one: true
+        content:
+          - image: migration.svg
+            alt: Setup Assistant with choices for a new setup, a transfer or a nearby device.
+          - text: "Continue only if you’re keeping the Mac. For a new owner, shut down at Setup Assistant. Otherwise, select your language, region and keyboard as prompted. Screen order can vary."
+          - text: "Choose one:"
+          - tasks:
+              - "**Fresh start:** choose to set up as new. Keep the backup disconnected."
+          - tasks:
+              - "**Transfer:** reconnect your backup disk at the transfer prompt. Choose the option for a Mac, Time Machine or startup disk. Select the backup, date, accounts and files to bring over."
+          - tasks:
+              - "You can also follow the prompts to set up with a nearby iPhone or iPad if offered."
+          - links:
+              - Setup Assistant in macOS 27: https://support.apple.com/guide/macbook-air/set-up-your-mac-apd831707cb3/2026/mac/27
+              - Transfer from Time Machine: https://support.apple.com/en-us/102551
+
+      - id: accessibility
+        title: Choose accessibility options and connect to a network
+        content:
+          - image: accessibility.svg
+            alt: Accessibility choices for vision, hearing, mobility, speech and cognition.
+          - tasks:
+              - "At **Accessibility**, choose any vision, hearing, mobility, speech or cognitive support you need. Choose Not Now to skip this screen."
+              - "Select Wi-Fi and enter its password, or connect Ethernet and choose Other Network Options if prompted."
+              - "Allow required updates and review Data & Privacy when shown."
+
+      - id: account
+        title: Choose your Mac account name and password
+        content:
+          - image: account.svg
+            alt: Example computer account for Alex Chen with the short account name alex.
+          - tasks:
+              - "When creating a computer account, enter your **Full Name** (for example, Alex Chen). If you transferred an account, follow its login prompts instead of creating a duplicate."
+              - "Check the suggested **Account Name** or user name before continuing. A short name without spaces, like **alex**, gives you a home folder like **/Users/alex**. It’s harder to change later."
+              - "Set and verify a strong Mac login password. This local account is separate from your Apple Account. If you add a hint, don’t reveal the password."
+          - links:
+              - Account names and home folders: https://support.apple.com/en-us/102547
+
+      - id: privacy
+        title: Sign in and review privacy settings
+        content:
+          - image: privacy.svg
+            alt: Apple Account sign-in with a field for email or phone number and an option to set up later.
+          - tasks:
+              - "Sign in to your Apple Account for iCloud and Apple services, verify with a trusted device or number, or choose Set Up Later if available. Review the terms before accepting."
+              - "Review Location Services, analytics sharing, Screen Time and automatic updates as offered. Choose Customize Settings if you want to review defaults individually."
+              - "If FileVault appears, choose how to recover access. Store any recovery key securely off the Mac. Set up Touch ID if supported and desired."
+
+      - id: welcome
+        title: Choose Siri settings and finish at Welcome
+        content:
+          - image: welcome.svg
+            alt: Final Welcome screen with Get Started.
+          - tasks:
+              - "If offered, turn on **Siri** and follow the voice prompts, or skip it. Decide separately whether to share audio to improve Siri and Dictation."
+              - "Review Apple Intelligence, Apple Pay and appearance options if shown. Availability varies by Mac, language and region."
+              - "At the final **Welcome** screen, choose **Get Started** if shown. This completes Phase 2."
+          - links:
+              - Siri on Mac: https://support.apple.com/guide/mac-help/mchl6b029310/mac
+
+  # ── Phase 3 ─────────────────────────────────────────────────────────
+  - id: personal
+    name: Personal setup
+    title: Personalized setup
+    icon: person
+    text: "Reserved for your personal setup after Welcome or Get Started. No steps yet."
+    steps: []

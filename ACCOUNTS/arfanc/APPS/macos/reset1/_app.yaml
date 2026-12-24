@@ -2,7 +2,7 @@ schema_version: 1
 name: reset1
 title: Mac Reset Guide
 description: A manual checklist for backing up a Mac, resetting it and completing Setup Assistant on Apple silicon with macOS Golden Gate 27.3.1.
-version: 1.4.0
+version: 1.6.0
 status: experimental
 created: '2026-12-23'
 entry: index.html
@@ -13,4 +13,4 @@ storage:
   type: localStorage
   key: arfanc-macos-reset1-v1
   version: 1
-features: [local-progress, printable-guide, apple-sources, illustrated-setup, dark-mode, compact-mode, sidebar-view, optional-backup-helpers]
+features: [local-progress, yaml-content, task-checkboxes, printable-guide, apple-sources, illustrated-setup, dark-mode, compact-mode, sidebar-view, optional-backup-helpers, run-notes]
