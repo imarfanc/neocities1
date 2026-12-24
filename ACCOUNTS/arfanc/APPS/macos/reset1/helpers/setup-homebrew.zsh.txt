@@ -1,0 +1,23 @@
+#!/bin/zsh
+# Adapted from arfanreset2's install-homebrew.zsh for Apple Silicon.
+set -euo pipefail
+
+brew=/opt/homebrew/bin/brew
+if [[ ! -x "$brew" ]]; then
+  installer=$(/usr/bin/curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
+  /bin/bash -c "$installer"
+fi
+
+if [[ ! -x "$brew" ]]; then
+  print -u2 'Homebrew was not found at /opt/homebrew/bin/brew.'
+  exit 1
+fi
+
+profile="$HOME/.zprofile"
+line='eval "$(/opt/homebrew/bin/brew shellenv zsh)"'
+if [[ ! -f "$profile" ]] || ! /usr/bin/grep -qxF "$line" "$profile"; then
+  printf '\n%s\n' "$line" >> "$profile"
+fi
+
+"$brew" --version
+print 'Open a new Terminal window to use brew on your PATH.'

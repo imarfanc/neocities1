@@ -1,0 +1,28 @@
+#!/bin/zsh
+set -euo pipefail
+export LC_ALL=C
+
+if /usr/bin/xcode-select -p >/dev/null 2>&1; then
+  printf 'Developer tools already configured at %s\n' "$(/usr/bin/xcode-select -p)"
+  exit 0
+fi
+
+marker=/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
+if [[ ! -e "$marker" ]]; then
+  /usr/bin/touch "$marker"
+  trap '/bin/rm -f "$marker"' EXIT
+fi
+
+updates=$(/usr/sbin/softwareupdate --list)
+label=$(printf '%s\n' "$updates" |
+  /usr/bin/sed -n 's/^.*Label: \(Command Line Tools for Xcode.*\)$/\1/p' |
+  /usr/bin/sort -V | /usr/bin/tail -1)
+
+if [[ -z "$label" ]]; then
+  printf 'Software Update did not list Command Line Tools. Try xcode-select --install.\n' >&2
+  exit 1
+fi
+
+printf 'Installing %s\n' "$label"
+/usr/bin/sudo /usr/sbin/softwareupdate --install "$label" --verbose
+printf 'Developer tools configured at %s\n' "$(/usr/bin/xcode-select -p)"

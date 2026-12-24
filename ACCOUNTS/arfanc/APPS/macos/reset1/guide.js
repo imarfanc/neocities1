@@ -287,3 +287,18 @@ window.addEventListener('beforeprint', () => {
 window.addEventListener('afterprint', () => {
   collapsed.forEach(step => step.open = false);
 });
+
+for (const button of document.querySelectorAll('[data-copy-script]')) {
+  const status = button.parentElement.querySelector('[role="status"]');
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    try {
+      const response = await fetch(button.dataset.copyScript);
+      if (!response.ok) throw new Error('Could not load script');
+      await navigator.clipboard.writeText(await response.text());
+      status.textContent = 'Script copied.';
+    } catch {
+      status.textContent = 'Copy unavailable. Open View script to copy it manually.';
+    }
+  });
+}

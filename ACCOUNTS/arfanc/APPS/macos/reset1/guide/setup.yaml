@@ -124,5 +124,20 @@ phases:
     name: Personal setup
     title: Personalized setup
     icon: person
-    text: "Reserved for your personal setup after Welcome or Get Started. No steps yet."
-    steps: []
+    text: Begin after Welcome or Get Started, once you reach the desktop.
+    steps:
+      - id: install-xcode-tools
+        title: Install Xcode Command Line Tools
+        content:
+          - text: The script uses Apple Software Update. Terminal may ask for your administrator password.
+          - installer: setup-xcode.zsh
+  - id: homebrew
+    name: Homebrew
+    title: Homebrew setup
+    icon: person
+    steps:
+      - id: install-homebrew
+        title: Install Homebrew
+        content:
+          - text: Install Command Line Tools first. This uses Homebrew’s official installer and adds brew to your login shell.
+          - installer: setup-homebrew.zsh

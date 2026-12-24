@@ -48,6 +48,19 @@ export function renderGuide(guide, runs = [], pageIds = []) {
         const extra = script ? ` download="${escape(address.split('/').pop().replace(/\.txt$/, ''))}"` : ' target="_blank" rel="noopener noreferrer"';
         return `<a href="${escape(address)}"${extra}>${escape(name)}${script ? ' ↓' : ''}</a>`;
       }).join('\n'),
+      installer: name => {
+        if (typeof name !== 'string' || !/^[a-z0-9-]+\.zsh$/.test(name)) {
+          throw new Error(`${place}: installer needs a .zsh filename.`);
+        }
+        const url = `helpers/${name}.txt`;
+        return `<div class="helpers">
+          <p>Download the script, then run <code>zsh ~/Downloads/${name}</code> in Terminal.</p>
+          <a href="${url}" target="_blank" rel="noopener">View script</a>
+          <button type="button" data-copy-script="${url}">Copy script</button>
+          <a href="${url}" download="${name}">Download script</a>
+          <span role="status"></span>
+        </div>`;
+      },
       image: (value, block) => `<figure>
         <img src="screens/${escape(value)}" width="400" height="250" alt="${escape(block.alt ?? '')}">
         <figcaption>Illustration · Not an exact screenshot</figcaption>
