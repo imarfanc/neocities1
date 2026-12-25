@@ -12,8 +12,8 @@
 <div class="hero">
 <div><small>APPLE SILICON &nbsp; / &nbsp; 25 DEC 2026</small>
 <h1>Unreal Engine<br>on Mac<span>.</span></h1>
-<p>Epic Games Launcher is ready. Sign in to download Unreal Engine 5.9.</p>
-<a class="go" href="#setup">Continue setup ↓</a></div>
+<p>Unreal Engine 5.9.0 is installed. The Mac editor files are verified. First launch is still pending.</p>
+<a class="go" href="#setup">View installation ↓</a></div>
 <svg viewBox="0 0 480 390" role="img" aria-label="Isometric level with stepped platforms, a glowing portal and a wireframe ground grid">
 <defs>
 <pattern id="grid" width="72" height="36" patternUnits="userSpaceOnUse"><path d="M0 18 36 0 72 18 36 36Z" fill="none" stroke="#365060"/></pattern>
@@ -28,21 +28,24 @@
 <path d="M135 219l72 -36v-36l72 -36" stroke="#ffca79" stroke-dasharray="6 5" stroke-width="3" fill="none"/>
 <circle cx="135" cy="219" r="6" fill="#ffca79"/>
 </svg></div>
-<ol class="steps"><li>01 &nbsp; Launcher installed</li><li>02 &nbsp; Sign in to Epic</li><li>03 &nbsp; Install &amp; verify</li></ol>
+<ol class="steps"><li>01 &nbsp; Launcher installed</li><li>02 &nbsp; License accepted</li><li>03 &nbsp; Files verified</li></ol>
 <section id="setup"><div><small>01 / SETUP</small><h2>From launcher to engine</h2><a href="https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available">Epic’s 5.9 announcement ↗</a></div>
 <div>
-<h3>What’s on this Mac</h3>
+<h3>Verified installation</h3>
+<p>Epic listed Unreal Engine under completed downloads. In <code>/Users/Shared/Epic Games/UE_5.9/</code>, the file <code>Engine/Build/Build.version</code> confirms <b>5.9.0</b>, build 61469031 on the 5.9 release branch.</p>
+<p>The editor is at <code>/Users/Shared/Epic Games/UE_5.9/Engine/Binaries/Mac/UnrealEditor.app</code>. Its executable contains both arm64 and x86_64 code. We checked the files without launching the editor. Startup and shader compilation remain untested.</p>
+<h3>How we installed it</h3>
 <p>No existing engine or launcher was found. We downloaded the <a href="https://www.unrealengine.com/download">official Mac installer</a>, mounted it read-only and confirmed the launcher includes arm64. The strict signature check flagged Finder metadata on the disk image. Standard deep verification passed and Gatekeeper accepted Epic’s notarized app.</p>
-<p>We copied the app to <code>/Applications/Epic Games Launcher.app</code>, ejected the image and verified the copy. On opening, the launcher updated from 20.3.3 to <b>20.3.13</b>. Gatekeeper accepted the update. Setup reached Epic sign-in. No engine version or editor location has been verified as installed.</p>
+<p>We copied the app to <code>/Applications/Epic Games Launcher.app</code>, ejected the image and verified the copy. On opening, the launcher updated from 20.3.3 to <b>20.3.13</b>. Gatekeeper accepted the update.</p>
+<p>After sign-in, the active launcher was Epic’s preview build <b>0.139.0</b> in <code>~/Applications/Epic Games Launcher.app</code>. Its Develop tab offered the stable Mac release of Unreal Engine. The preview label applies to this launcher.</p>
+<p>We selected <b>Develop → Tools → Unreal Engine → Install</b>. After the account holder accepted the license, Epic started downloading 5.9.0. The Downloads panel showed 17.3 GB to transfer and 47.5 GB to write. We removed the separate Fab and Quixel Bridge downloads from the queue.</p>
 <h3>Check the toolchain</h3>
 <p>The M4 Pro meets Epic’s processor recommendation. Its 24 GB of unified memory falls between the 16 GB minimum and 32 GB recommendation. The initial check showed 283 GiB free. Check the space required for your selected components before downloading and allow extra space for shaders and projects.</p>
 <p>macOS 27.3 is newer than Epic’s recommended Sequoia 15. Compatibility with this exact combination remains untested. Only Command Line Tools were found. Plan for full Xcode and the Metal toolchain before opening the editor. Epic recommends Xcode 26.1.1 and flags 26.4 as incompatible. Check that the chosen Xcode runs on your macOS version first.</p>
 <p><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/macos-development-requirements-for-unreal-engine">Mac requirements ↗</a> · <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes">5.9 platform notes ↗</a></p>
-<h3>Next steps in Epic Games Launcher</h3>
-<ol><li>Sign in with your Epic account. Review any agreements yourself.</li>
-<li>Choose <b>Unreal Engine → Library</b>. Click <b>+</b> beside Engine Versions if there’s no tile. Select the latest stable 5.9 patch available for Mac. Skip Preview builds.</li>
-<li>Click <b>Install</b>. Check the destination and Options before confirming. A typical location is <code>/Users/Shared/Epic Games/UE_5.9/</code>. The launcher shows the actual destination.</li>
-<li>After download, use the engine tile’s menu to <b>Verify</b> the files. Record the version shown on the tile. You can stop here without opening Unreal Editor.</li></ol>
+<h3>How to check an installation</h3>
+<p>In the preview launcher, check <b>Downloads</b> for completion and <b>Develop → Tools → Unreal Engine</b> for the installed version. In the classic launcher, open <b>Unreal Engine → Library</b> and use the engine tile’s menu to verify the files.</p>
+<p>To check the version without starting the editor, open the installation folder in Finder and read <code>Engine/Build/Build.version</code> in a text editor. The first three version fields give the major, minor and patch numbers.</p>
 <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine">Epic’s installation guide ↗</a></div></section>
 <section id="files"><div><small>02 / FILES</small><h2>Inside a project</h2><p>Use ⇧⌘G in Finder to visit the project folder.</p></div>
 <div><h3>Ready on this Mac</h3><p><code>~/Documents/Unreal Engine Projects/</code> exists. Choose it as the parent folder when creating a project later. The example below shows a possible layout. No project was created.</p>
@@ -72,7 +75,7 @@
 <div><h3>Official and experimental</h3>
 <p>Epic ships <b>Unreal MCP</b> in 5.9. Epic describes the plugin as enabled by default and experimental. The Model Context Protocol lets a connected client use exposed tools, including tools that change actors and Blueprints. Available actions depend on registered toolsets and the client.</p>
 <p>The built-in Unreal Assistant can connect supported agents to the editor. A separate community bridge is third-party software with its own permissions and compatibility limits. It isn’t required for Epic’s integration.</p>
-<p>No MCP tools were installed, configured or connected during this setup. No additional permissions were granted. You can ask a chat assistant for guidance without connecting it to the editor.</p>
+<p>The engine includes Epic’s plugin. We did not enable MCP, connect a client or install a separate bridge. No additional permissions were granted. You can ask a chat assistant for guidance without connecting it to the editor.</p>
 <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor">Epic’s Unreal MCP guide ↗</a></div></section>
 </main><footer><a href="../blender-mac/">← Blender on Mac</a><a href="#">Back to top ↑</a></footer>
 </body></html>
