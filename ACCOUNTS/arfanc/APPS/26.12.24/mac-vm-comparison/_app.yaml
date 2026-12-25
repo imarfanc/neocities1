@@ -1,0 +1,10 @@
+schema_version: 1
+name: mac-vm-comparison
+title: Mac VM comparison
+description: Compare four free Mac virtual machine apps by release recency and agent integration.
+version: 1.0.0
+status: active
+created: '2026-12-24'
+entry: index.html
+category: education
+tags: [macos, virtualization, mcp, ai]
