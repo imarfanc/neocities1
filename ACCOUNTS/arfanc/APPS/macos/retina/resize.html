@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resize macOS windows and ChatGPT panes precisely</title>
+<link rel="stylesheet" href="guide.css">
+<nav><b>macOS / Display guide</b><a href="index.html">← Points and pixels</a></nav>
+<main>
+<header>
+<div><small>02 / Window geometry</small>
+<h1>Size the window.<br>Then the pane.</h1>
+<p>Start with a fixed outer frame. Then measure from a fixed edge to the divider. That gives you a setup you can reproduce in ChatGPT or another Mac app.</p></div>
+<div class="stage">
+<output>← 1,200 pt →</output>
+<div class="window" style="--w:37.5%"><aside><span class="dots"></span>Chats<div class="line"></div><div class="line"></div></aside>
+<article style="border-left:5px solid var(--orange)">Conversation<div class="line"></div><div class="line"></div></article></div>
+<b style="color:var(--mint)">450 pt</b> + <b>750 pt</b> remaining
+</div>
+</header>
+<section>
+<small>01 / Outer frame</small>
+<h2>Set an exact starting size</h2>
+<p>Keep the window on one display, exit full screen and untile it. Drag a corner for a rough fit. For a repeatable size, open Script Editor, create an AppleScript document and paste this example. Bring the intended ChatGPT window to the front of its app first.</p>
+<pre>tell application "ChatGPT" to activate
+delay 0.5
+tell application "System Events"
+    tell process "ChatGPT"
+        set targetWindow to front window
+        set size of targetWindow to {1200, 800}
+        delay 0.3
+        return size of targetWindow
+    end tell
+end tell</pre>
+<div class="cols">
+<div><h3>Run and read back</h3><p>Press ⌘R. The Result pane shows the actual width and height in points. Change the pair to fit your display. For another app, substitute its application and process names. For ChatGPT in a browser, this sizes the whole browser window.</p></div>
+<div><h3>If the size won’t stick</h3><p>Check the app’s minimum size and available desktop space. Some windows reject scripted resizing. If macOS asks, review Automation and Accessibility under System Settings → Privacy &amp; Security. Only grant control to a tool you trust.</p></div>
+</div>
+</section>
+<section>
+<small>02 / Inner divider</small>
+<h2>Calculate the drag distance</h2>
+<p>In ChatGPT, show the sidebar and hover over its inside edge. If a resize cursor appears, drag the divider. If the app only offers hide and show, you may have no independent width control. The window script cannot set a pane’s width.</p>
+<p>Press ⇧⌘4 and drag around the pane, from the outer edge to the divider. Open the original capture in Preview and press ⌘I to read its pixel width. Keep the same boundaries on every pass.</p>
+<div class="controls">
+<label>Measured px <input type="number" id="pixels" min="1" value="482"></label>
+<label>Target pt <input type="number" id="target" min="1" step="any" value="450"></label>
+<select id="side" aria-label="Pane location"><option>Left pane</option><option>Right pane</option></select>
+<select id="factor" aria-label="Capture scale"><option value="2">2×</option><option value="1">1×</option></select>
+</div>
+<div class="stage">
+<div style="text-align:left">Current<div id="before" style="height:20px;background:var(--mint);margin:6px 0 12px"></div>
+Target<div id="after" style="height:20px;background:var(--orange);margin:6px 0 24px"></div></div>
+<output id="move" for="pixels target side factor"></output>
+<p id="math"></p>
+</div>
+</section>
+<section>
+<small>03 / Verify</small>
+<h2>Measure again, then save the numbers</h2>
+<p>Recapture the pane and enter the new width above. If you see 894 px instead of 900 px at 2×, widen it by 3 pt. Repeat until the difference is zero or the app snaps to its nearest allowed size.</p>
+<p>Record the app, display, window size, pane side and measured width. For example, “ChatGPT · 2× · 1200 × 800 pt · left pane 450 pt (900 px).” Keep zoom and other panels consistent. For a horizontal divider, use height instead and move down to enlarge a top pane.</p>
+</section>
+</main>
+<footer><a href="https://support.apple.com/en-gb/102646">Mac screenshots ↗</a><a href="https://developer.apple.com/library/archive/documentation/LanguagesUtilities/Conceptual/MacAutomationScriptingGuide/AutomatetheUserInterface.html">Apple UI scripting ↗</a><a href="index.html">Points and pixels →</a></footer>
+<script>
+const get = id => document.getElementById(id);
+function calculate() {
+  const scale = Number(get('factor').value);
+  const current = get('pixels').valueAsNumber / scale;
+  const goal = get('target').valueAsNumber;
+  const left = get('side').selectedIndex === 0;
+  const valid = get('pixels').validity.valid && current > 0 && goal > 0;
+  for (const [id, width] of [['before', current], ['after', goal]]) {
+    const bar = get(id);
+    bar.style.width = valid ? 100 * width / Math.max(current, goal) + '%' : '0';
+    bar.style.marginLeft = left ? '0' : 'auto';
+  }
+  const delta = goal - current;
+  const direction = (delta > 0) === left ? 'right →' : 'left ←';
+  get('move').textContent = !valid ? 'Enter a positive pixel count and target width.' :
+    delta === 0 ? 'On target' : 'Move the divider ' + Math.abs(delta) + ' pt ' + direction;
+  get('math').textContent = valid ? 'Current: ' + current + ' pt · Target: ' + goal * scale + ' px' : '';
+}
+document.addEventListener('input', calculate);
+calculate();
+</script>
+</html>

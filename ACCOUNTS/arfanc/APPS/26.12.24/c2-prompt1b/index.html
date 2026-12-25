@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>c2 prompt1b · Orchestrator</title>
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<header>
+<a href="../../../index.html" aria-label="All apps" title="All apps"><img src="svgs/apps.svg" alt=""></a>
+<h1>c2 prompt1b</h1>
+<a class="original" href="../c2-prompt1/">Original layout</a>
+<button id="copy"><img src="svgs/copy.svg" alt="">Copy prompt</button>
+</header>
+<nav aria-label="Workspace view"><button aria-pressed="true" data-pane="settings">Sessions</button><button aria-pressed="false" data-pane="preview">Preview</button></nav>
+<main>
+<aside>
+<div class="bar"><h2>Prompt settings</h2><output id="count"></output><button id="reset">Reset</button></div>
+<div id="sessions">
+<label><input type="checkbox" id="rexSetup" checked><i class="tick" aria-hidden="true"></i>Rex setup</label>
+<fieldset id="sessionTree"><legend>Rex setup</legend>
+<label><input type="checkbox" value="github-shell" checked><i class="tick" aria-hidden="true"></i>empty shell<em title="~/Documents/GitHub">GitHub</em></label>
+<label><input type="checkbox" value="github" checked><i class="tick" aria-hidden="true"></i>freehand<em title="~/Documents/GitHub">GitHub</em></label>
+<label><input type="checkbox" value="servers" checked><i class="tick" aria-hidden="true"></i>Servers</label><fieldset id="projects"><legend>Server projects</legend></fieldset>
+<label><input type="checkbox" value="agents" checked><i class="tick" aria-hidden="true"></i>Agents</label><fieldset id="workers"><legend>Agents</legend></fieldset>
+<label><input type="checkbox" value="scratch" checked><i class="tick" aria-hidden="true"></i>Scratch</label>
+</fieldset>
+</div>
+<a class="mobile" href="../c2-prompt1/">Original layout</a>
+</aside>
+<article>
+<div class="bar"><h2>Live prompt</h2><output id="length"></output><button id="select">Select all text</button></div>
+<div class="paper">
+<pre tabindex="0"></pre>
+</div>
+<footer>Paste into the chat you want to coordinate your coding agents in Rex Terminal.</footer>
+</article>
+</main>
+<small role="status"></small>
+<script src="data/options.js"></script>
+<script src="data/prompt.js"></script>
+<script src="desk.js"></script>
+</body>
+</html>

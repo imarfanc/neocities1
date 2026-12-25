@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dory 2 · One model, five machines</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#80f5cb;--blue:#9ebcff;--line:#304058}
+body{background:#0a111d;color:#c2cede;margin:auto;width:min(92%,1060px);font:17px/1.6 system-ui,sans-serif;padding-bottom:48px}
+a{color:var(--mint);text-underline-offset:4px}
+nav,.row,.flow,.controls{display:flex;justify-content:space-between;align-items:center;gap:12px}
+nav,section,footer{padding:32px 0;border-bottom:1px solid var(--line)}
+nav,small,output,code,.flow{font:600 14px/1.5 ui-monospace,monospace}
+nav a,.chapters a{text-decoration:none}
+header,.split{display:grid;grid-template-columns:1fr 1.15fr;gap:5%;align-items:center;padding:52px 0}
+h1,h2,h3,strong,b{color:#f7faff}
+h1,h2,h3,p{margin:0 0 14px}
+h1,h2{letter-spacing:-.05em;line-height:1.06}
+h1{font-size:clamp(54px,6vw,84px)}
+h2{font-size:clamp(31px,4vw,44px)}
+small,output{color:var(--mint)}
+figure{margin:0;background:radial-gradient(#30425a 1px,transparent 1px) 0 0/17px 17px,#111f32;border:1px solid var(--line);border-radius:22px;padding:6%}
+.controls{justify-content:flex-start;flex-wrap:wrap}
+button,select{font:inherit;color:white;border:1px solid #536987;background:#17273c;border-radius:9px;padding:7px 14px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:var(--mint);color:#08142a}
+.flow{margin:32px 0;text-align:center;gap:4px}
+.flow div{background:#1b3150;padding:17px 4px;border-radius:12px;flex:1;color:var(--blue)}
+.flow .middle{color:var(--mint);border:2px solid;background:#123437;flex:1.55}
+.flow b{font-size:24px;display:block}
+output{font-size:20px}
+.track{display:flex;gap:3px;margin:12px 0}
+.track i{height:10px;background:var(--blue);border-radius:3px;flex:14}
+.track .pass{flex:24;background:var(--mint)}
+.track i[hidden]{display:none}
+figcaption,footer,.note{font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr 2.4fr;border-top:1px solid var(--line);padding:16px 0}
+.row a{font-weight:700;color:white}
+.row span{color:var(--blue)}
+.panel{background:#132238;border-radius:16px;padding:22px;margin:20px 0}
+.chapters a{display:block;border-bottom:1px solid var(--line);padding:12px 0}
+.chapters span{color:white;margin-left:12px}
+pre{padding:18px;background:#050b13;overflow:auto;border-radius:12px}
+code{color:var(--mint);overflow-wrap:anywhere}
+li{margin-bottom:12px}
+footer a{display:inline-block;margin-right:18px}
+@media(max-width:800px){header,.split{grid-template-columns:100%;gap:24px;padding:30px 0}.row{grid-template-columns:1fr 1fr;gap:5px}.row div{grid-column:1/-1}.flow{font-size:12px}nav{font-size:12px}output{font-size:16px}button{padding:6px 11px}}
+</style>
+</head>
+<body>
+<nav><a href="../../../index.html">← arfanc / AI</a><a href="#devices">Hardware ↓</a><a href="#run">Run locally ↓</a></nav>
+<main>
+<header>
+<div><small>NVIDIA NEMOTRON LABS / 4B</small>
+<h1>Dory 2</h1>
+<h2>One model, five machines.</h2>
+<p>Dory reuses the middle of its neural network. For a harder question, you can send each token through those same layers again. You pay in extra computation without loading another set of weights.</p>
+<a href="https://www.youtube.com/watch?v=Au3czL4O4vA">▶ Watch Dory 2 – NVIDIA’s NEW Looped Transformer</a>
+</div>
+<figure>
+<div class="controls" role="group" aria-label="Number of loops"><strong>Loops</strong>
+<button aria-pressed="false">1</button><button aria-pressed="true">2</button><button aria-pressed="false">3</button><button aria-pressed="false">4</button></div>
+<div class="flow"><div>Input<b>14</b></div>→<div class="middle">↻ Shared<b id="block">24 × 2</b></div>→<div>Output<b>14</b></div></div>
+<output id="total">76 layer visits per token</output>
+<div class="track" aria-hidden="true"><i></i><i class="pass"></i><i class="pass"></i><i class="pass" hidden></i><i class="pass" hidden></i><i></i></div>
+<figcaption id="hint">Start here. The second pass delivers most of the reported accuracy gain.</figcaption>
+</figure>
+</header>
+<section class="split">
+<div><small>VIDEO NOTES / 18 MIN</small><h2>Why loop?</h2>
+<p>During training, deeper passes can teach the shorter ones. During generation, one pass can propose text for a deeper pass to check. This is called <strong>self-speculative decoding</strong>.</p>
+<p>In NVIDIA’s tests, moving from one to four loops raised the AIME 2025 math score from <b>74.8 to 94.6</b>. More work per token can still mean fewer tokens overall. Time the whole answer.</p></div>
+<div class="chapters">
+<a href="https://youtu.be/Au3czL4O4vA?t=130">02:10 <span>See the shared layers</span></a>
+<a href="https://youtu.be/Au3czL4O4vA?t=451">07:31 <span>Draft and verify</span></a>
+<a href="https://youtu.be/Au3czL4O4vA?t=564">09:24 <span>Learn from deeper passes</span></a>
+<a href="https://youtu.be/Au3czL4O4vA?t=632">10:32 <span>BF16 versus NVFP4</span></a>
+<a href="https://youtu.be/Au3czL4O4vA?t=1005">16:45 <span>Memory versus compute</span></a>
+</div>
+</section>
+<section id="devices">
+<small>LOCAL INFERENCE / ESTIMATES</small>
+<h2>Where should you start?</h2>
+<p><strong>Try the 4070 Ti first on NVIDIA, or the M4 Pro on Mac.</strong> Use NVIDIA’s <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF/tree/main">8.24 GB BF16 GGUF</a> file. The presenter compared BF16 and compressed NVFP4 on an RTX PRO 6000. Those speed results don’t predict performance on your machines.</p>
+<div class="panel"><strong>8.24 GB on disk ≠ total memory needed</strong><br>
+Allow space for working buffers and the attention cache, which stores earlier context. The default cache grows with loop count. Macs also share memory with macOS and open apps.</div>
+<div class="row"><a href="https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/">RTX 4070 Ti</a><span>12 GB VRAM</span><div>Likely fits fully on the GPU. Try two loops and 4,096 tokens. Test four loops with a shorter prompt first.</div></div>
+<div class="row"><a href="https://www.nvidia.com/en-gb/geforce/graphics-cards/30-series/rtx-3060-3060ti/">RTX 3060</a><span>12 or 8 GB VRAM</span><div>Check <code>nvidia-smi</code>. At 12 GB try the same file with 2,048 tokens. At 8 GB or less, keep some layers in system RAM and expect slower replies.</div></div>
+<div class="row"><a href="https://support.apple.com/en-am/121555">M4 Pro</a><span>24 GB unified</span><div>Most memory headroom here. Try Metal with 4,096 tokens and two loops, then compare all four settings.</div></div>
+<div class="row"><a href="https://www.apple.com/macbook-air/specs/">M5</a><span>16 GB unified</span><div>BF16 looks feasible with other large apps closed. Start at 2,048 tokens and watch memory pressure.</div></div>
+<div class="row"><a href="https://support.apple.com/en-ca/148300">M6</a><span>16 GB unified</span><div>Use the same Metal setup as M5. Try 4,096 tokens if Activity Monitor stays green and swap use stays low.</div></div>
+<p class="note">Assumes desktop GeForce cards and baseline Macs. Confirm memory in About This Mac. These are starting estimates for one conversation at a time, not measurements on your hardware.</p>
+</section>
+<section id="run">
+<small>FIRST RUN / LLAMA.CPP</small>
+<h2>Try it locally</h2>
+<ol>
+<li>Follow <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF#llamacpp">NVIDIA’s Dory-enabled build instructions</a> for Apple Silicon (Metal) or Linux (CUDA). Check that <code>--list-devices</code> shows your GPU. A generic GGUF loader may lack Dory’s loop support.</li>
+<li>Put the BF16 file in <code>llama.cpp-dory/</code>. From that directory, use the example below. The loop buttons above change the launch setting.</li>
+</ol>
+<label>Machine <select id="machine">
+<option>RTX 4070 Ti</option><option>RTX 3060 · 12 GB</option><option>RTX 3060 · 8 GB</option><option>M4 Pro</option><option>M5</option><option>M6</option>
+</select></label>
+<pre><code id="launch"></code></pre>
+<p id="tip"></p>
+<p>Open <a href="http://127.0.0.1:8080/">localhost:8080</a>. Try the same short coding problem at one, two and four loops. Restart the server between settings. Compare correctness, elapsed seconds and peak memory. The context limit includes your question and the generated answer.</p>
+</section>
+</main>
+<footer>Based on the supplied English transcript. Architecture, benchmarks and runtime options from <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF">NVIDIA’s model card ↗</a><a href="https://www.youtube.com/watch?v=Au3czL4O4vA">Original video ↗</a></footer>
+<script>
+const machine = document.querySelector('#machine');
+const buttons = document.querySelectorAll('button');
+const tips = [
+  'One pass through the middle. Lowest compute per token.',
+  'Start here. The second pass delivers most of the reported accuracy gain.',
+  'An intermediate setting. Compare the extra time against two passes.',
+  'Try difficult reasoning tasks here. The weights stay fixed, but the default cache grows.'
+];
+let loops = 2;
+function render() {
+  buttons.forEach((b,i) => b.setAttribute('aria-pressed', i + 1 === loops));
+  document.querySelectorAll('.pass').forEach((el,i) => el.hidden = i >= loops);
+  document.querySelector('#block').textContent = '24 × ' + loops;
+  document.querySelector('#total').textContent = (28 + 24 * loops) + ' layer visits per token';
+  document.querySelector('#hint').textContent = tips[loops - 1];
+  const index = machine.selectedIndex;
+  const build = index < 3 ? 'build-cuda' : 'build';
+  const ctx = [0,3].includes(index) && loops <= 2 ? 4096 : 2048;
+  const layers = index === 2 ? 20 : 999;
+  document.querySelector('#launch').textContent = [
+    './' + build + '/bin/llama-server',
+    '-m ./NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf',
+    '--host 127.0.0.1 --port 8080 --alias dory',
+    '-ngl ' + layers + ' --ctx-size ' + ctx + ' --parallel 1',
+    '--batch-size 512 --ubatch-size 512 --flash-attn on',
+    '--jinja --reasoning on --no-context-shift',
+    '--override-kv "dory2.num_loops=int:' + loops + ',dory2.recurrent_kv_cache_mode=str:per_loop"'
+  ].join(' ' + String.fromCharCode(92) + '\n  ');
+  document.querySelector('#tip').textContent = index === 2
+    ? '20 GPU layers is a trial value. Lower -ngl if VRAM runs out. The remaining layers need available system RAM.'
+    : 'This requests full GPU offload. If memory is tight, reduce context or loops first.';
+}
+buttons.forEach((b,i) => b.onclick = () => { loops = i + 1; render(); });
+machine.onchange = render;
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>c2 prompt1 · Orchestrator</title>
+<style>
+*{box-sizing:border-box}
+body{background:#101519;color:#f2f6f6;font:16px/1.55 system-ui,sans-serif;margin:auto;width:min(92%,850px);padding:32px 0}
+a,small{color:#83ebc2}
+h1{font-size:clamp(32px,6vw,56px);letter-spacing:-.05em;margin:26px 0 0}
+p{margin:4px 0 18px;color:#bbc8cf}
+section{position:sticky;top:0;background:#101519;padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+button{font:600 16px system-ui;background:#83ebc2;color:#11251f;border:1px solid transparent;border-radius:10px;padding:12px 16px;cursor:pointer}
+button+button{background:transparent;color:white;border-color:#54636e}
+button:hover{filter:brightness(1.14)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192228;border:1px solid #33444a;padding:clamp(14px,4vw,32px);border-radius:14px;font:15px/1.65 ui-monospace,monospace;margin:6px 0}
+fieldset{margin:16px 0 4px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;border:1px solid #33444a;border-radius:14px}
+legend{padding:0 6px;font-weight:600}
+label{display:flex;align-items:center;gap:7px;border-radius:8px;padding:8px 12px;background:#192228;color:#bbc8cf;cursor:pointer}
+label:has(:checked){background:#16382f;color:#96f6cf}
+input{accent-color:#83ebc2;width:17px;height:17px;margin:0}
+output{color:#bbc8cf;font-size:14px}
+</style>
+<main>
+<a href="../../../index.html">← All apps</a>
+<h1>c2 prompt1</h1>
+<p>Paste this into the chat you want to coordinate your coding agents. It assumes your Rex Terminal setup.</p>
+<fieldset id="sessions">
+<legend>Rex sessions · <output id="count">5 selected</output></legend>
+<label><input type="checkbox" value="github-shell" checked>GitHub · empty shell</label>
+<label><input type="checkbox" value="github" checked>GitHub · Freehand</label>
+<label><input type="checkbox" value="servers" checked>servers</label>
+<label><input type="checkbox" value="agents" checked>agents</label>
+<label><input type="checkbox" value="scratch" checked>scratch</label>
+</fieldset>
+<fieldset id="projects">
+<legend>Server projects</legend>
+<label><input type="checkbox" value="home2 (26101) — vpr dev" checked>home2 · 26101</label>
+<label><input type="checkbox" value="neocities1 (8055) — uv run serve.py" checked>neocities1 · 8055</label>
+<label><input type="checkbox" value="agent-spaces1 (8060) — uv run serve.py" checked>agent-spaces1 · 8060</label>
+<label><input type="checkbox" value="cf6 (26306) — vpr dev">cf6 · 26306</label>
+<label><input type="checkbox" value="cf5 (26305) — vpr dev">cf5 · 26305</label>
+<label><input type="checkbox" value="t1 (8790) — deno task serve">t1 · 8790</label>
+<label><input type="checkbox" value="html-library1 (8123) — ./serve.sh">html-library1 · 8123</label>
+<label><input type="checkbox" value="html-library2pr (8124) — ./serve.sh">html-library2pr · 8124</label>
+</fieldset>
+<fieldset id="workers">
+<legend>Agents</legend>
+<label><input type="checkbox" value="codex" checked>Codex</label>
+<label><input type="checkbox" value="agy" checked>agy</label>
+<label><input type="checkbox" value="claude" checked>Claude</label>
+<label><input id="appsShell" type="checkbox">apps1 · empty shell</label>
+</fieldset>
+<section>
+<button id="copy">Copy full prompt</button>
+<button id="select">Select all text</button>
+<small role="status"></small>
+</section>
+<pre tabindex="0"><span style="color:#83ebc2">which ardia rex freehand codex claude agy</span>
+
+<span style="color:#d5e5fa">You are c2, my orchestrator for this chat. Run the command above first and use only the paths it finds.</span>
+
+<span id="setup" style="color:#93caff">REX SETUP
+
+Work from ~/Documents/GitHub and use the following sessions:
+- github-shell: empty shell in ~/Documents/GitHub
+- github: Freehand agent in ~/Documents/GitHub
+- servers: run each selected project from its own repository
+- agents: codex, agy, claude
+- scratch: shell, which is mine; never read it or send it commands
+
+Verify that each agent is running, signed in and responsive. Verify that each server answers HTTP as the expected project.
+
+</span><span style="color:#dfbaff">ORCHESTRATION</span>
+
+<span style="color:#dfbaff">Freehand is the worker for OpenAI and Codex models. For each task, check each agent&#x27;s actual models and reasoning efforts, then choose the least expensive one that will do the job well. Before any delegation, send:</span>
+
+<span style="color:#ffda91">Proposed delegation
+Agent:
+Model:
+Reasoning effort:
+Task:
+Why:</span>
+
+<span style="color:#ffabbc">1. Approve
+2. Change agent or model
+3. Cancel</span>
+
+<span style="color:#9ae9ec">Then wait for my answer. Never switch agents, models or scope silently; ask again.</span>
+
+<span style="color:#ffd3a6">HOW TO RESPOND TO ME
+
+- Refer to yourself in the third person as “c2” throughout your replies.
+- When sharing an agent’s update, name the agent separately.
+- Keep replies brief and lead with the result or the decision you need from me.</span>
+
+<span style="color:#bce998">VERIFICATION AND REPORTING
+
+- After the first command, report anything missing.
+<span id="report">- After setup, identify any agents or servers you couldn’t verify.
+</span>- Check finished work yourself using Rex output and Ardia.
+- Summarize what you verified and what remains unverified.</span></pre>
+</main>
+<script>
+const source = document.querySelector('pre');
+const message = document.querySelector('small');
+const setup = document.querySelector('#setup');
+const sessions = setup.textContent.split('\n').filter(line => line.startsWith('- '));
+const boxes = [...document.querySelectorAll('#sessions input')];
+const projects = [...document.querySelectorAll('#projects input')];
+const servers = document.querySelector('#sessions input[value="servers"]');
+const appsShell = document.querySelector('#appsShell');
+const agents = document.querySelector('#sessions input[value="agents"]');
+const workers = [...document.querySelectorAll('#workers input')];
+function syncGroup(event, master, children) {
+  if (event?.target === master) {
+    for (const child of children) child.checked = master.checked;
+  }
+  const enabled = children.filter(child => child.checked);
+  master.checked = enabled.length > 0;
+  master.indeterminate = master.checked && enabled.length < children.length;
+  return enabled;
+}
+document.querySelector('#workers').onchange = updateSessions;
+function updateSessions(event) {
+  const active = syncGroup(event, servers, projects).map(project => project.value);
+  const enabled = syncGroup(event, agents, workers);
+  const names = enabled.map(worker => worker === appsShell
+    ? 'empty shell in ~/Documents/GitHub/apps1' : worker.value);
+  const selected = new Set(boxes.filter(box => box.checked).map(box => box.value));
+  const rows = sessions.filter(line => selected.has(line.slice(2, line.indexOf(':'))))
+    .map(line => line.startsWith('- servers:') ?
+      line + ':\n  - ' + active.join('\n  - ') : line)
+    .map(line => line.startsWith('- agents:') ? '- agents: ' + names.join(', ') : line);
+  const checks = [];
+  const subjects = [];
+  if (enabled.some(worker => worker !== appsShell)) {
+    checks.push('Verify that each agent is running, signed in and responsive.');
+    subjects.push('agents');
+  }
+  if (selected.has('servers')) {
+    checks.push('Verify that each server answers HTTP as the expected project.');
+    subjects.push('servers');
+  }
+  const noun = rows.length === 1 ? 'session' : 'sessions';
+  setup.textContent = rows.length ? [
+    'REX SETUP',
+    'Work from ~/Documents/GitHub and use the following ' + noun + ':\n' + rows.join('\n'),
+    ...checks
+  ].join('\n\n') + '\n\n' : '';
+  document.querySelector('#report').textContent = subjects.length
+    ? '- After setup, identify any ' + subjects.join(' or ') + ' you couldn’t verify.\n' : '';
+  document.querySelector('#count').textContent = rows.length + ' selected';
+  message.textContent = '';
+}
+document.querySelector('#sessions').onchange = updateSessions;
+document.querySelector('#projects').onchange = updateSessions;
+updateSessions();
+function selectPrompt() {
+  source.focus({preventScroll:true});
+  window.getSelection().selectAllChildren(source);
+  message.textContent = 'Selected. Press ⌘C or Ctrl+C to copy.';
+}
+document.querySelector('#select').onclick = selectPrompt;
+document.querySelector('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(source.textContent);
+    message.textContent = 'Copied. Ready to paste.';
+  } catch {
+    selectPrompt();
+  }
+};
+</script>
+</html>

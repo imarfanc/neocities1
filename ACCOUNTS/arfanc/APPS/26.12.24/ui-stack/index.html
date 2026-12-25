@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing a React UI stack · Themes and components</title>
+<style>
+:root{--bg:#f6f5fd;--card:white;--ink:#211f36;--muted:#625f78;--primary:#6139ce;--soft:#e8e3ff;--border:#dcd9ed}
+[data-theme=forest]{--bg:#f2f6ee;--card:#fffffa;--ink:#172f28;--muted:#4c6559;--primary:#146749;--soft:#d3edda;--border:#c9dbcc}
+[data-theme=night]{color-scheme:dark;--bg:#101521;--card:#1b2334;--ink:#f2f4ff;--muted:#bbc6df;--primary:#92ceff;--soft:#273e59;--border:#39455d}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1120px;padding:0 5vw 60px;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+nav,fieldset,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{padding:20px 0;border-bottom:1px solid var(--border)}
+a{color:var(--primary);text-underline-offset:4px}
+nav a{font-weight:700;text-decoration:none}
+fieldset{margin:0;padding:0;border:0;font-size:14px}
+button{cursor:pointer;padding:8px 12px;background:var(--card);border:1px solid var(--border);border-radius:30px;color:inherit;font:inherit;font-weight:600}
+button[aria-pressed=true],button:hover{background:var(--primary);color:var(--card)}
+header,.pair{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;align-items:center;padding:48px 0}
+h1,h2,h3,p{margin:0 0 12px}
+h1,h2{letter-spacing:-.05em;line-height:1.04}
+h1{font-size:clamp(44px,5vw,68px);margin:14px 0 22px}
+h2{font-size:clamp(30px,3vw,42px);margin-bottom:22px}
+h3{font-size:19px}
+small,.tag{color:var(--primary);font:700 13px ui-monospace,monospace;letter-spacing:.06em}
+figure{margin:0;background:radial-gradient(var(--border) 1px,transparent 1px) 0 0/12px 12px,var(--soft);padding:32px 7%;border-radius:24px}
+article,aside{padding:20px;background:var(--card);border:1px solid var(--border);border-radius:16px}
+aside{box-shadow:0 10px 22px #12123312}
+label{display:flex;gap:10px;align-items:center;padding:10px 0;font-size:15px}
+input{width:18px;height:18px;accent-color:var(--primary)}
+input:checked+span{text-decoration:line-through;color:var(--muted)}
+progress{accent-color:var(--primary);width:100%;margin:12px 0}
+figcaption{text-align:center;font-size:14px;margin-top:16px}
+section{padding:36px 0;border-top:1px solid var(--border)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+article p,td{font-size:16px;color:var(--muted)}
+article p:last-child{margin:0}
+.tag{display:inline-block;margin-bottom:10px}
+table{border-collapse:collapse;text-align:left}
+th,td{padding:14px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{width:32%}
+code{font-size:.92em;color:var(--primary);overflow-wrap:anywhere}
+pre{padding:16px;border-radius:12px;background:var(--soft);white-space:pre-wrap}
+@media(max-width:780px){header,.pair,.grid{grid-template-columns:1fr;gap:18px}header,.pair{padding:28px 0}body{font-size:16px}th,td{font-size:14px;padding:12px 4px}fieldset{gap:5px}}
+</style>
+</head>
+<body>
+<nav><a href="../../../index.html">← arfanc / Apps</a>
+<fieldset aria-label="Page theme"><b>Try a theme</b>
+<button data-mode="iris" aria-pressed="true">Iris</button>
+<button data-mode="forest" aria-pressed="false">Forest</button>
+<button data-mode="night" aria-pressed="false">Night</button></fieldset></nav>
+<main>
+<header>
+<div><small>REACT / A QUICK GUIDE</small>
+<h1>One look.<br>Several themes.</h1>
+<p>For your project, I’d use <strong>React + TypeScript 7</strong> with <strong>shadcn/ui, Base UI and Tailwind CSS</strong>. Keep your theme values in one custom CSS file.</p>
+<p>That gives you a direct route for many components shared on X (Twitter) and one place to adjust their look.</p></div>
+<figure>
+<aside>
+<div class="row"><strong>Launch checklist</strong><small id="count">1 / 3</small></div>
+<progress aria-label="Tasks complete" value="1" max="3"></progress>
+<label><input type="checkbox" checked><span>Pick a theme</span></label>
+<label><input type="checkbox"><span>Add a component</span></label>
+<label><input type="checkbox"><span>Check every theme</span></label>
+</aside>
+<figcaption>Tick a task, then switch themes above.<br>Same component, different colors.</figcaption>
+</figure>
+</header>
+<section>
+<h2>Who does what?</h2>
+<div class="grid">
+<article><span class="tag">01 / BUILD</span><h3><a href="https://react.dev/learn">React</a></h3><p>Build a screen from reusable pieces called components. When you tick a task, React can update the count and progress bar together.</p></article>
+<article><span class="tag">02 / CHECK</span><h3><a href="https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/">TypeScript 7</a></h3><p>JavaScript with type checks. It can catch a text value where the progress bar expects a number. Version 7’s native compiler makes checking large projects faster.</p></article>
+<article><span class="tag">03 / BEHAVIOR</span><h3><a href="https://base-ui.com/react/overview/quick-start">Base UI</a></h3><p>Unstyled React components. A dialog comes with keyboard and focus handling, leaving you free to design its appearance.</p></article>
+<article><span class="tag">04 / READY TO EDIT</span><h3><a href="https://ui.shadcn.com/docs">shadcn/ui</a></h3><p>A collection of styled components and a tool that copies their source into your project. You can edit every detail. New projects default to <a href="https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default">Base UI</a>.</p></article>
+<article><span class="tag">05 / STYLE</span><h3><a href="https://tailwindcss.com/docs/styling-with-utility-classes">Tailwind CSS</a></h3><p>Small CSS classes you combine in your markup. For example, <code>flex gap-2</code> lines items up with consistent spacing.</p></article>
+<article><span class="tag">06 / PERSONALIZE</span><h3><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties">Custom CSS</a></h3><p>Style rules you write yourself. Give a color a name like <code>--primary</code> and change it once per theme. This page uses that trick.</p></article>
+<article><span class="tag">ALTERNATIVE / CLASSES</span><h3><a href="https://daisyui.com/docs/themes/">daisyUI</a></h3><p>A Tailwind plugin with ready-made styles and themes. Add <code>btn btn-primary</code> to an ordinary button for a quick, consistent result.</p></article>
+<article><span class="tag">ALTERNATIVE / FULL KIT</span><h3><a href="https://ant.design/components/overview/">Ant Design</a></h3><p>A library of polished React components. Its tables, forms and date pickers save time when building data-heavy apps.</p></article>
+</div>
+</section>
+<section>
+<h2>Can you use all eight?</h2>
+<p><strong>Yes.</strong> But shadcn/ui, daisyUI and Ant Design each have opinions about how a button should look. Their colors, spacing and states won’t sync automatically. Pick one main kit so you don’t have to maintain three sets of theme rules.</p>
+<table aria-label="Useful combinations">
+<tr><th>shadcn/ui + Tailwind + Base UI</th><td>Best fit here. Base UI handles interactions, Tailwind styles them, and shadcn/ui supplies editable components that combine both.</td></tr>
+<tr><th>Ant Design + <a href="https://ant.design/docs/react/customize-theme">custom themes</a></th><td>Set <code>colorPrimary</code> and <code>borderRadius</code> in <code>ConfigProvider</code> to restyle Ant components together. Great for dashboards.</td></tr>
+<tr><th>Base UI + custom CSS</th><td>Skip shadcn/ui for complete visual freedom. You keep the interaction logic but design every state, including focus and disabled styles.</td></tr>
+<tr><th>daisyUI + Tailwind</th><td>Fast for prototypes. Switch built-in themes with <code>data-theme</code> and adjust individual layouts with Tailwind.</td></tr>
+</table>
+</section>
+<section>
+<h2>From a post to your project</h2>
+<p><b>1. Check the command.</b> <code>npx</code> runs a package. Look for <code>shadcn … add</code> and a compatible source. Another installer may expect a different framework. Review the author and code before running anything.</p>
+<p><b>2. Preview the changes.</b> In an initialized shadcn project, try this official button example. For a shared component, replace <code>button</code> with its trusted registry URL. A registry is a catalog the installer can read.</p>
+<pre><code>npx shadcn@latest add button --dry-run</code></pre>
+<p>Check dependencies and file replacements. If the preview looks right, rerun without <code>--dry-run</code>. Some components expect Radix instead of Base UI, or use Next.js features. Check imports before swapping parts.</p>
+<p><b>3. Match your themes.</b> Replace fixed colors like <code>bg-blue-600</code> with <code>bg-primary</code>. Define <code>--primary</code> and <code>--primary-foreground</code> for each theme. Reuse one button style and check hover, focus and contrast in all three themes.</p>
+<a href="https://ui.shadcn.com/docs/cli">CLI reference ↗</a> · <a href="https://ui.shadcn.com/docs/theming">Theme variables ↗</a>
+</section>
+</main>
+<script>
+const modes = document.querySelectorAll('button[data-mode]');
+for (const mode of modes) {
+  mode.onclick = () => {
+    document.documentElement.dataset.theme = mode.dataset.mode;
+    for (const option of modes) option.setAttribute('aria-pressed', option === mode);
+  };
+}
+const tasks = document.querySelectorAll('input');
+function update() {
+  const done = document.querySelectorAll('input:checked').length;
+  document.querySelector('progress').value = done;
+  document.querySelector('#count').textContent = done + ' / ' + tasks.length;
+}
+for (const task of tasks) task.onchange = update;
+update();
+</script>
+</body>
+</html>

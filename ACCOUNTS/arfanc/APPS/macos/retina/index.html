@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>macOS points, pixels and 2× Retina scaling</title>
+<link rel="stylesheet" href="guide.css">
+<nav><b>macOS / Display guide</b><a href="resize.html">Resize precisely →</a></nav>
+<main>
+<header>
+<div><small>01 / Retina scaling</small>
+<h1>Points to<br>pixels at 2×</h1>
+<p>macOS lays out a window in <strong>points (pt)</strong>. A screenshot records it in <strong>pixels (px)</strong>. At 2×, each point spans two pixels across and two pixels down.</p></div>
+<div class="diagram">
+<div>1 pt wide<div class="square">1 pt²</div>1 pt tall</div>
+<div>2×<br>→</div>
+<div>2 px wide<div class="square grid"><i>1</i><i>2</i><i>3</i><i>4</i></div>2 px tall</div>
+</div>
+</header>
+<section>
+<small>Try it / Sidebar width</small>
+<h2>How wide is that sidebar?</h2>
+<p>A sidebar about <b>241 pt</b> wide measures about <b>482 px</b> in a 2× screenshot. Set it to <b>450 pt</b> and you get exactly <b>900 px</b>.</p>
+<div class="controls">
+<button data-size="241">241 pt</button><button data-size="450">450 pt</button>
+<input aria-label="Sidebar width in points" type="range" min="180" max="540" value="241" id="widthPt">
+<select id="scale" aria-label="Screenshot scale"><option value="2">2× Retina</option><option value="1">1×</option></select>
+</div>
+<div class="stage" id="stage">
+<div class="ruler" id="measure"></div>
+<div class="window" aria-hidden="true"><aside><span class="dots"></span><b>Sidebar</b><div class="line"></div><div class="line"></div></aside>
+<article><b>Content</b><div class="line"></div><div class="line"></div><div class="line"></div></article></div>
+<output id="result" for="widthPt scale"></output>
+</div>
+<p>Model of a 900 pt window. Switch scales and watch the pixel count change while the sidebar keeps its share of the window.</p>
+</section>
+<section class="cols">
+<div><h2>Twice the width.<br>Twice the height.</h2>
+<p>A 450 × 300 pt pane becomes 900 × 600 px. Each square point covers a 2 × 2 block, so the image contains four pixels per square point.</p></div>
+<div><small>Reading a screenshot</small>
+<p>Divide each pixel measurement by the capture scale. For example, 482 ÷ 2 = 241 pt.</p>
+<p>Use the original file. Compare its width with a known width in points to check the scale. Cropping shadows out matters, and resizing the image changes the ratio. Display scaling can also resample the image before it reaches the physical screen.</p></div>
+</section>
+</main>
+<footer><a href="https://developer.apple.com/library/archive/documentation/GraphicsAnimation/Conceptual/HighResolutionOSX/Explained/Explained.html">Apple’s high-resolution guide ↗</a><a href="resize.html">Next · Resize windows and panes →</a></footer>
+<script>
+const slider = document.querySelector('#widthPt');
+const factor = document.querySelector('#scale');
+function draw() {
+  const pt = Number(slider.value);
+  document.querySelector('#stage').style.setProperty('--w', pt / 9 + '%');
+  document.querySelector('#measure').textContent = pt + ' pt';
+  document.querySelector('#result').textContent = pt + ' pt × ' + factor.value + ' = ' + pt * factor.value + ' px';
+  document.querySelectorAll('button').forEach(button => {
+    button.setAttribute('aria-pressed', button.dataset.size === slider.value);
+    button.onclick = () => { slider.value = button.dataset.size; draw(); };
+  });
+}
+slider.oninput = factor.onchange = draw;
+draw();
+</script>
+</html>
