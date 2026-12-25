@@ -1,0 +1,10 @@
+schema_version: 1
+name: unreal-engine-mac
+title: Unreal Engine on Mac
+description: Check Mac requirements, install Unreal Engine through Epic and explore a project folder.
+version: 1.0.0
+status: active
+created: '2026-12-25'
+entry: index.html
+category: education
+tags: [macos, unreal-engine, 3d, mcp]

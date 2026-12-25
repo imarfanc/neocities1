@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unreal Engine on Mac · Mac field notes</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header><a href="#">◇ Mac field notes</a><nav><a href="#setup">Setup</a><a href="#files">Files</a><a href="#mcp">MCP</a></nav></header>
+<main>
+<div class="hero">
+<div><small>APPLE SILICON &nbsp; / &nbsp; 25 DEC 2026</small>
+<h1>Unreal Engine<br>on Mac<span>.</span></h1>
+<p>Epic Games Launcher is ready. Sign in to download Unreal Engine 5.9.</p>
+<a class="go" href="#setup">Continue setup ↓</a></div>
+<svg viewBox="0 0 480 390" role="img" aria-label="Isometric level with stepped platforms, a glowing portal and a wireframe ground grid">
+<defs>
+<pattern id="grid" width="72" height="36" patternUnits="userSpaceOnUse"><path d="M0 18 36 0 72 18 36 36Z" fill="none" stroke="#365060"/></pattern>
+<linearGradient id="light" x2="0" y2="1"><stop stop-color="#78f7cf"/><stop offset="1" stop-color="#24597b"/></linearGradient>
+<g id="step"><path fill="#83b4cb" d="M0 0 72 -36 144 0 72 36Z"/><path fill="#476087" d="M0 0v36l72 36V36Z"/><path fill="#243b58" d="M72 36v36l72 -36V0Z"/></g>
+</defs>
+<path fill="url(#grid)" d="M0 72h480v318H0z"/>
+<path fill="#20364c" d="M36 234 252 126 432 216v36L216 360 36 270Z"/>
+<path fill="#385675" d="M36 234 252 126 432 216 216 324Z"/>
+<use href="#step" x="72" y="216"/><use href="#step" x="144" y="144"/><use href="#step" x="216" y="72"/>
+<path fill="url(#light)" stroke="#abffe4" stroke-width="6" d="M264 84V19l54 27v65Z"/>
+<path d="M135 219l72 -36v-36l72 -36" stroke="#ffca79" stroke-dasharray="6 5" stroke-width="3" fill="none"/>
+<circle cx="135" cy="219" r="6" fill="#ffca79"/>
+</svg></div>
+<ol class="steps"><li>01 &nbsp; Launcher installed</li><li>02 &nbsp; Sign in to Epic</li><li>03 &nbsp; Install &amp; verify</li></ol>
+<section id="setup"><div><small>01 / SETUP</small><h2>From launcher to engine</h2><a href="https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available">Epic’s 5.9 announcement ↗</a></div>
+<div>
+<h3>What’s on this Mac</h3>
+<p>No existing engine or launcher was found. We downloaded the <a href="https://www.unrealengine.com/download">official Mac installer</a>, mounted it read-only and confirmed the launcher includes arm64. The strict signature check flagged Finder metadata on the disk image. Standard deep verification passed and Gatekeeper accepted Epic’s notarized app.</p>
+<p>We copied the app to <code>/Applications/Epic Games Launcher.app</code>, ejected the image and verified the copy. On opening, the launcher updated from 20.3.3 to <b>20.3.13</b>. Gatekeeper accepted the update. Setup reached Epic sign-in. No engine version or editor location has been verified as installed.</p>
+<h3>Check the toolchain</h3>
+<p>The M4 Pro meets Epic’s processor recommendation. Its 24 GB of unified memory falls between the 16 GB minimum and 32 GB recommendation. The initial check showed 283 GiB free. Check the space required for your selected components before downloading and allow extra space for shaders and projects.</p>
+<p>macOS 27.3 is newer than Epic’s recommended Sequoia 15. Compatibility with this exact combination remains untested. Only Command Line Tools were found. Plan for full Xcode and the Metal toolchain before opening the editor. Epic recommends Xcode 26.1.1 and flags 26.4 as incompatible. Check that the chosen Xcode runs on your macOS version first.</p>
+<p><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/macos-development-requirements-for-unreal-engine">Mac requirements ↗</a> · <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes">5.9 platform notes ↗</a></p>
+<h3>Next steps in Epic Games Launcher</h3>
+<ol><li>Sign in with your Epic account. Review any agreements yourself.</li>
+<li>Choose <b>Unreal Engine → Library</b>. Click <b>+</b> beside Engine Versions if there’s no tile. Select the latest stable 5.9 patch available for Mac. Skip Preview builds.</li>
+<li>Click <b>Install</b>. Check the destination and Options before confirming. A typical location is <code>/Users/Shared/Epic Games/UE_5.9/</code>. The launcher shows the actual destination.</li>
+<li>After download, use the engine tile’s menu to <b>Verify</b> the files. Record the version shown on the tile. You can stop here without opening Unreal Editor.</li></ol>
+<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine">Epic’s installation guide ↗</a></div></section>
+<section id="files"><div><small>02 / FILES</small><h2>Inside a project</h2><p>Use ⇧⌘G in Finder to visit the project folder.</p></div>
+<div><h3>Ready on this Mac</h3><p><code>~/Documents/Unreal Engine Projects/</code> exists. Choose it as the parent folder when creating a project later. The example below shows a possible layout. No project was created.</p>
+<pre><b>Unreal Engine Projects/</b>
+└── Island/
+    ├── Island.uproject
+    ├── Content/
+    │   ├── Maps/
+    │   │   └── Coast.umap
+    │   └── Props/
+    │       └── Rock.uasset
+    ├── Config/
+    ├── Source/
+    ├── Plugins/
+    <i>├── Binaries/
+    ├── Intermediate/
+    ├── DerivedDataCache/
+    └── Saved/</i></pre>
+<h3>Keep these together</h3>
+<p><b>.uproject</b> describes the project, engine association and modules. <b>Content</b> holds levels, Blueprints, textures and other assets. <b>Config</b> holds project defaults. Back up the folder as a unit. A descriptor alone won’t restore the scene.</p>
+<p><b>Source</b> contains C++ code and build rules. Blueprint-only projects may omit it. <b>Plugins</b> can hold project-specific extensions and their assets. Preserve any binaries supplied without source.</p>
+<h3>Generated over time</h3>
+<p><b>Binaries</b> holds compiled modules. <b>Intermediate</b> contains build work files. <b>DerivedDataCache</b> can store processed assets. <b>Saved</b> may contain logs, local settings, autosaves and recovery files. Check it before cleanup.</p>
+<p><b>Expected after editor use, unverified here.</b> Look for project settings under <code>Saved/Config/MacEditor/</code>. User settings may appear under <code>~/Library/Preferences/Unreal Engine/</code>. Shared cache data can live outside the project under <code>~/Library/Application Support/Epic/</code>. The Zen cache location varies by configuration. Check the editor’s Output Log for <code>LogDerivedDataCache</code> and <code>LogZenService</code> to locate it.</p>
+<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-directory-structure">Directory reference ↗</a></div></section>
+<section id="mcp"><div><small>03 / AUTOMATION</small><h2>What can an agent do?</h2></div>
+<div><h3>Official and experimental</h3>
+<p>Epic ships <b>Unreal MCP</b> in 5.9. Epic describes the plugin as enabled by default and experimental. The Model Context Protocol lets a connected client use exposed tools, including tools that change actors and Blueprints. Available actions depend on registered toolsets and the client.</p>
+<p>The built-in Unreal Assistant can connect supported agents to the editor. A separate community bridge is third-party software with its own permissions and compatibility limits. It isn’t required for Epic’s integration.</p>
+<p>No MCP tools were installed, configured or connected during this setup. No additional permissions were granted. You can ask a chat assistant for guidance without connecting it to the editor.</p>
+<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor">Epic’s Unreal MCP guide ↗</a></div></section>
+</main><footer><a href="../blender-mac/">← Blender on Mac</a><a href="#">Back to top ↑</a></footer>
+</body></html>
