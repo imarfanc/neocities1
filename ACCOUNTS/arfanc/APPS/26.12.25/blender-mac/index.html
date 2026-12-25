@@ -10,7 +10,7 @@
 </head>
 <body>
 <header><a href="#" class="brand"><img src="cube.svg" width="25" alt="">Mac field notes</a>
-<nav><a href="#install">Install</a><a href="#scene">First scene</a><a href="#chat">ChatGPT</a><a href="#mcp">MCP setup</a></nav></header>
+<nav><a href="#install">Install</a><a href="#files">Files</a><a href="#scene">First scene</a><a href="#chat">ChatGPT</a><a href="#mcp">MCP setup</a></nav></header>
 <main>
 <div class="hero">
 <div><small>APPLE SILICON &nbsp; / &nbsp; BLENDER 5.3.1</small>
@@ -43,6 +43,10 @@
 <div class="answer"><b>Is MCP automatic?</b><span>No. ChatGPT can guide you from screenshots right away. To let an assistant inspect or edit a live scene through MCP, you’ll need a separate connection.</span></div>
 <section id="install"><div><small>01 / SETUP</small><h2>Install &amp; run</h2><a href="https://download.blender.org/release/Blender5.3/">5.3 release archive ↗</a></div>
 <div>
+<h3>Installed on the M4 Pro · 25 December 2026</h3>
+<p><strong>Blender 5.3.1</strong> launched from <code>/Applications/Blender.app</code>. The version command below confirmed the build. No previous installation was found.</p>
+<p>In Rex, we downloaded <a href="https://download.blender.org/release/Blender5.3/blender-5.3.1-macos-arm64.dmg">the Apple silicon disk image</a> with curl and matched its SHA-256 against <a href="https://download.blender.org/release/Blender5.3/blender-5.3.1.sha256">Blender’s checksum</a>. We mounted it read-only with hdiutil, checked the signature with codesign and confirmed Gatekeeper approval with spctl.</p>
+<p>We copied the app with ditto, ejected the image and repeated both checks in Applications. Gatekeeper accepted Stichting Blender Foundation’s notarized Developer ID. We launched the app with macOS security settings unchanged.</p>
 <h3>Get the stable Mac build</h3>
 <p>Choose <strong>macOS · Apple Silicon</strong> on the download page. The current release is 5.3.1 as of December 25, 2026. If a newer stable build is listed, use that. Skip experimental builds for everyday work.</p>
 <h3>Move Blender to Applications</h3>
@@ -52,6 +56,30 @@
 <p>To check the installed version without opening another window, run the executable inside the app bundle.</p>
 <div class="copy"><code>/Applications/Blender.app/Contents/MacOS/Blender --version</code></div>
 <a href="https://docs.blender.org/manual/en/latest/advanced/command_line/launch/macos.html">Blender’s Mac terminal guide ↗</a>
+</div></section>
+<section id="files"><div><small>01 / FILES</small><h2>Where files live</h2><a href="#scene">Try the first scene ↓</a></div>
+<div style="min-width:0;overflow-wrap:anywhere">
+<h3>Save your first project</h3>
+<p>Blender can save anywhere you have write access. On this Mac, <code>~/Documents/Blender Projects/</code> is ready. In Finder press ⇧⌘G and paste that path. The tilde stands for your home folder. No projects were moved.</p>
+<p>For the blocks exercise, create a Blocks folder and use <strong>File → Save As</strong> to save Blocks.blend inside it. Everything below the top folder is an example.</p>
+<pre style="overflow:auto;background:#282621;color:#fff3df;padding:1.25em;border-radius:12px;line-height:1.65"><strong style="color:#ffb389">Blender Projects/</strong>
+└── Blocks/
+    ├── Blocks.blend
+    ├── Blocks.blend1
+    ├── textures/
+    │   └── wood.png
+    ├── assets/
+    │   └── props.blend
+    └── renders/
+        └── blocks.png</pre>
+<h3>What travels with the scene?</h3>
+<p>A <code>.blend</code> file stores data blocks for scenes, objects, meshes, materials, cameras and animation. Several objects can share a mesh or material. With Save Versions enabled, saving again keeps the previous save beside it as <code>.blend1</code>. To recover it, duplicate that backup and rename the copy <code>Recovered.blend</code>.</p>
+<p>Textures and linked assets can live outside the file. Use <strong>File → External Data → Make Paths Relative</strong> after saving. A path like <code>//textures/wood.png</code> starts beside Blocks.blend. Move the whole Blocks folder together. For a single file, choose <strong>Pack Resources</strong> in the same menu and save again. Keep any unsupported files and external libraries alongside it.</p>
+<h3>Keep renders in their own folder</h3>
+<p>For a still, choose <strong>Image → Save As</strong> in Render Result and save to renders/blocks.png. For animation, set Output Properties → Output to <code>//renders/</code> before rendering.</p>
+<h3>Blender’s own files</h3>
+<p><strong>Verified on this Mac.</strong> Bundled scripts, Python and data files live in <code>/Applications/Blender.app/Contents/Resources/5.3/</code>. After first launch, <code>~/Library/Application Support/Blender/5.3/config/</code> existed and was empty.</p>
+<p><strong>Created as needed.</strong> Saving preferences can add <code>userpref.blend</code> there. Saving a custom startup scene adds <code>startup.blend</code>. Neither file was present at the initial check.</p>
 </div></section>
 <section id="scene"><div><small>02 / PRACTICE</small><h2>First scene</h2><a href="#">Compare the three stages ↑</a></div>
 <div><h3>Build the stack</h3>
