@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blender on Mac · First scene and AI setup</title>
+<link rel="icon" href="cube.svg">
+<link rel="stylesheet" href="guide.css">
+<script defer src="guide.js"></script>
+</head>
+<body>
+<header><a href="#" class="brand"><img src="cube.svg" width="25" alt="">Mac field notes</a>
+<nav><a href="#install">Install</a><a href="#scene">First scene</a><a href="#chat">ChatGPT</a><a href="#mcp">MCP setup</a></nav></header>
+<main>
+<div class="hero">
+<div><small>APPLE SILICON &nbsp; / &nbsp; BLENDER 5.3.1</small>
+<h1>Blender<br>on Mac<span>.</span></h1>
+<p>Install Blender, turn the default cube into a stack of blocks, then try the same project with ChatGPT.</p>
+<a class="cta" href="https://www.blender.org/download/">Download Blender <span>↗</span></a>
+<a class="jump" href="#mcp">Do I need MCP? ↓</a></div>
+<figure>
+<svg viewBox="0 0 540 350" role="img" aria-label="Illustrated preview of the modeling exercise">
+<defs>
+<pattern id="grid" width="84" height="42" patternUnits="userSpaceOnUse"><path d="M0 0L84 42M84 0L0 42" stroke="#525064" stroke-width=".8"/></pattern>
+<radialGradient id="shade"><stop stop-color="#0b0816"/><stop offset="1" stop-color="#0b0816" stop-opacity="0"/></radialGradient>
+<linearGradient id="top" x2=".8" y2="1"><stop stop-color="#ffe2a4"/><stop offset="1" stop-color="#ff9843"/></linearGradient>
+<linearGradient id="front" x2="0" y2="1"><stop stop-color="#ff8736"/><stop offset="1" stop-color="#fb5321"/></linearGradient>
+<linearGradient id="side" x2=".4" y2="1"><stop stop-color="#ef5318"/><stop offset="1" stop-color="#a92a23"/></linearGradient>
+<g id="block" stroke-linejoin="round" stroke-width="1">
+<path fill="url(#front)" stroke="#ff8c49" d="M-112 0 0 56V104L-112 48Z"/>
+<path fill="url(#side)" stroke="#ff7739" d="M112 0 0 56V104L112 48Z"/>
+<path fill="url(#top)" stroke="#ffd696" d="M-112 0 0-56 112 0 0 56Z"/>
+</g></defs>
+<rect width="540" height="350" fill="url(#grid)"/>
+<path d="M0 93 540 363" stroke="#ba5262"/><path d="M0 363 540 93" stroke="#589b85"/>
+<ellipse cx="277" cy="265" rx="185" ry="92" fill="url(#shade)"/>
+<g id="model" transform="translate(270 215)"><use href="#block"/><use href="#block" y="-64"/><use href="#block" y="-128"/></g>
+<g transform="translate(486 48)" stroke-width="2"><path d="M0 0V-24" stroke="#77afff"/><path d="M0 0 22 11" stroke="#ff7d88"/><path d="M0 0 -22 11" stroke="#66dfae"/>
+<circle cy="-24" r="5" fill="#77afff"/><circle cx="22" cy="11" r="5" fill="#ff7d88"/><circle cx="-22" cy="11" r="5" fill="#66dfae"/></g>
+</svg>
+<figcaption><span>Scene preview</span><div role="group" aria-label="Preview modeling stages"><button data-stage="0" aria-pressed="false">Cube</button><button data-stage="1" aria-pressed="false">Slab</button><button data-stage="2" aria-pressed="true">Stack</button></div></figcaption>
+</figure></div>
+<div class="answer"><b>Is MCP automatic?</b><span>No. ChatGPT can guide you from screenshots right away. To let an assistant inspect or edit a live scene through MCP, you’ll need a separate connection.</span></div>
+<section id="install"><div><small>01 / SETUP</small><h2>Install &amp; run</h2><a href="https://download.blender.org/release/Blender5.3/">5.3 release archive ↗</a></div>
+<div>
+<h3>Get the stable Mac build</h3>
+<p>Choose <strong>macOS · Apple Silicon</strong> on the download page. The current release is 5.3.1 as of December 25, 2026. If a newer stable build is listed, use that. Skip experimental builds for everyday work.</p>
+<h3>Move Blender to Applications</h3>
+<p>Open the downloaded <code>.dmg</code>, drag Blender into Applications and eject the disk image. Launch Blender from Applications, confirm Open if macOS asks, accept the default keymap and choose <b>General</b> under New File.</p>
+<h3>Launch from Rex next time</h3>
+<div class="copy"><code>open -a Blender</code></div>
+<p>To check the installed version without opening another window, run the executable inside the app bundle.</p>
+<div class="copy"><code>/Applications/Blender.app/Contents/MacOS/Blender --version</code></div>
+<a href="https://docs.blender.org/manual/en/latest/advanced/command_line/launch/macos.html">Blender’s Mac terminal guide ↗</a>
+</div></section>
+<section id="scene"><div><small>02 / PRACTICE</small><h2>First scene</h2><a href="#">Compare the three stages ↑</a></div>
+<div><h3>Build the stack</h3>
+<p>Use the default General scene. Keep the camera and light. The illustration uses orange to show the shapes. Blender starts with a gray cube.</p>
+<ol>
+<li><b>Frame the cube.</b> Click the cube, then choose View → Frame Selected in the 3D Viewport. Drag the axis gizmo at the top right to orbit. Scroll to zoom.</li>
+<li><b>Flatten it.</b> With the pointer over the viewport in Object Mode, press <kbd>S</kbd> <kbd>Z</kbd> <kbd>0.3</kbd> <kbd>Return</kbd> in sequence. This scales only the height to 30%.</li>
+<li><b>Stack it.</b> Press <kbd>Shift D</kbd> <kbd>Z</kbd> <kbd>0.8</kbd> <kbd>Return</kbd> to duplicate and raise the slab. Repeat that sequence once. You should see three blocks with equal gaps.</li>
+<li><b>Add color.</b> Select one slab and open Material Properties. Edit the shared material’s Base Color to orange. Use Material Preview to see it. If a slab has no material, assign the same material from the dropdown.</li>
+<li><b>Save and render.</b> Choose File → Save As and name it <code>Stack.blend</code>. Choose View → Cameras → Active Camera to check framing, then Render → Render Image. In the render window, choose Image → Save As to export a PNG.</li>
+</ol>
+<details><summary>What if a block moves the wrong way?</summary><p>Press Escape during a transform to cancel it. If you already confirmed it, use Edit → Undo. Check that the viewport says Object Mode and only one slab is selected. The Z key locks the operation to the vertical axis.</p></details>
+</div></section>
+<section id="chat"><div><small>03 / GUIDED MODE</small><h2>Use ChatGPT</h2><p>No add-on needed</p></div>
+<div><h3>Start with a screenshot</h3>
+<p>Capture the Blender window with <kbd>⌘ Shift 4</kbd> then Space and click the window. Attach the image to ChatGPT with the Outliner and viewport visible. Crop out private details. Try this prompt.</p>
+<div class="copy prompt"><span>I’m using Blender 5.3 on a Mac without a number pad. Look at this screenshot. Help me center the stack in the camera and soften the shadows. Give me one menu action at a time and tell me what I should see.</span></div>
+<h3>Ask for a script when you want repeatable edits</h3>
+<p>Save a separate copy first. Ask for a short Blender Python script and an explanation. Review it before pasting into the Scripting workspace’s Text Editor → New → Run Script. Python has access to your computer. Skip code you don’t understand.</p>
+<div class="copy prompt"><span>Write a Blender 5.3 bpy script to add one area light above the selected object. Name it Stack Softbox. Explain each line, avoid file and network access, and leave existing objects intact.</span></div>
+</div></section>
+<section id="mcp"><div><small>04 / DIRECT CONTROL</small><h2>Connect MCP</h2><p>Optional · Local Codex workflow</p></div>
+<div><h3>Choose the client first</h3>
+<p>Model Context Protocol (MCP) gives an assistant tools to work with your scene. For local control on this Mac, use Codex with your ChatGPT sign-in. Configuring Codex won’t add those tools to a regular ChatGPT conversation.</p>
+<details><summary>Can I connect directly in ChatGPT?</summary><p>Where your plan and workspace permit custom apps, ChatGPT needs a compatible HTTPS MCP endpoint or a supported Secure MCP Tunnel. A local command alone won’t work. A developer would need to provide a compatible service with access controls. Never publish the Blender add-on’s raw socket.</p><a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI connection options ↗</a></details>
+<h3>Set up one matching add-on and server</h3>
+<p>These steps use the <a href="https://github.com/ahujasid/mcp-for-blender">community MCP for Blender project ↗</a>. Review it before installing. <a href="https://www.blender.org/lab/mcp-server/">Blender Lab ↗</a> offers a separate integration with its own instructions. Keep the two sets of components separate.</p>
+<aside><strong>Protect your files.</strong> A connected assistant can run Python with Blender’s permissions. Use a VM or an isolated account without sensitive data, keep backups and start with a disposable scene. Asking for read-only behavior is not a security boundary.</aside>
+<h3>1. Check the prerequisites in Rex</h3>
+<p>Launch Blender once, then quit it. Check that both uvx (part of uv) and Codex are available before proceeding.</p>
+<div class="copy"><code>uvx --version &amp;&amp; codex --version</code></div>
+<p>Missing one? Follow the <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> or <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> install guide, then open a fresh shell.</p>
+<h3>2. Run the community setup once</h3>
+<div class="copy"><code>uvx mcp-for-blender setup</code></div>
+<p>Select only Codex when prompted. This downloads and runs third-party software, adds the server to your Codex configuration and installs the Blender add-on. Review the proposed changes before confirming.</p>
+<h3>3. Reopen Blender and restart Codex</h3>
+<p>In Blender, press <kbd>N</kbd> over the viewport. Open MCP for Blender and check that the server is running. Click Start MCP Server if necessary. Keep Blender open. In Rex, check for a blender entry.</p>
+<div class="copy"><code>codex mcp list</code></div>
+<p>Start a new Codex session in a trusted project folder. Sign in with ChatGPT if prompted. A listed server only confirms configuration. Test the connection by comparing the response to the Outliner.</p>
+<div class="copy prompt"><span>Use Blender MCP to list the objects in the open scene and identify the active camera. Do not modify anything. If the connection fails, report the error instead of guessing.</span></div>
+<details><summary>What if Codex can’t see Blender?</summary><p>Check Edit → Preferences → Add-ons for MCP for Blender. Enable it, check the viewport panel, and quit any second client using the same bridge. Confirm that Codex can find uvx, then restart the session. See the project’s manual setup if the wizard missed your Blender version.</p></details>
+<p>When finished, stop the server in the sidebar. Disable the add-on in Preferences if you don’t want it starting with Blender. To remove the Codex registration for this setup, run <code>codex mcp remove blender</code>.</p>
+</div></section>
+</main>
+<footer>Mac field notes · December 2026 <a href="#">Back to top ↑</a></footer>
+</body></html>

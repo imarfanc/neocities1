@@ -1,0 +1,10 @@
+schema_version: 1
+name: blender-mac
+title: Blender on Mac
+description: Install Blender on Apple Silicon, model a stack of blocks and connect Codex or work with ChatGPT.
+version: 1.0.0
+status: active
+created: '2026-12-25'
+entry: index.html
+category: education
+tags: [macos, blender, 3d, chatgpt, mcp]
