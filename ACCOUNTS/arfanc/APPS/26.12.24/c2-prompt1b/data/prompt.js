@@ -17,6 +17,8 @@ Use element references from the latest snapshot. Close only tabs you opened.
 ` },
   { label: "Rex CLI", id: "rex-cli", color: "var(--rex)", text: `Use the Rex CLI directly. List sessions with rex ls --json.
 
+For shell work, use an interactive, persistent shell in a tab in the Sol 2 Rex session. Use the Rex CLI directly to manage the session and send commands. Leave the tab open at a usable shell prompt when the command finishes.
+
 For an approved delegation, replace SESSION with the target session, BLOCK_ID with the agent’s verified pane ID and PROMPT with the task.
 rex block ls -s SESSION --json
 rex send -b BLOCK_ID --submit "PROMPT"
