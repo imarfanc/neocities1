@@ -9,11 +9,10 @@ h1{font-size:26px}
 h2{font-size:19px}
 a,button{color:var(--royal);font-weight:600;font-size:14px;text-underline-offset:4px}
 header a:first-child{display:flex}
-.original{margin-left:auto}
 button{font-family:inherit;border:0;background:none;cursor:pointer;padding:8px 10px;border-radius:7px;gap:9px}
 button:hover{background:#898cda33}
 :focus-visible{outline:3px solid #ed8620;outline-offset:2px}
-#copy{background:var(--royal);color:white;padding:12px 19px;font-size:16px}
+#copy{margin-left:auto;background:var(--royal);color:white;padding:12px 19px;font-size:16px}
 #copy:hover{background:#282bb0}
 main{display:grid;grid-template-columns:clamp(320px,29vw,410px) minmax(0,1fr);grid-template-rows:100%;flex:1;min-height:0}
 aside,article{display:flex;flex-direction:column;min-height:0}
@@ -39,19 +38,17 @@ pre>span{position:relative}
 pre>span:not(:empty):before{content:"";position:absolute;left:-16px;top:2px;height:1em;border-left:3px solid currentColor}
 footer{padding:12px 24px;border-top:1px solid #414766}
 small:not(:empty){position:fixed;right:22px;top:68px;color:white;background:#156249;border:1px solid #82cbbb;box-shadow:0 6px 18px #10153a25;padding:10px 16px;border-radius:7px}
-nav,.mobile{display:none}
+nav{display:none}
 @media(max-width:760px){
 header{padding:12px;gap:10px}
 h1{font-size:20px}
 header img{width:23px}
-#copy{margin-left:auto;font-size:14px;padding:10px}
-.original{display:none}
+#copy{font-size:14px;padding:10px}
 nav{display:flex;padding:5px 12px;background:white}
 nav button{flex:1;justify-content:center}
 nav [aria-pressed=true]{background:#e3e7fa}
 main{grid-template-columns:100%}
 body:not([data-view=preview]) article,body[data-view=preview] aside{display:none}
-.mobile{display:block;padding:10px 22px}
 .bar{padding:8px 12px;gap:7px;min-height:50px}
 h2{font-size:16px}
 output{font-size:12px}
@@ -65,7 +62,7 @@ pre{font-size:14px}
 #setup,#sessions,#sessions em,#count{color:var(--session)}
 aside{background:#182039;color:white}
 aside .bar{border-color:#414766}
-aside button,aside a{color:var(--lavender)}
+aside button{color:var(--lavender)}
 fieldset{border-color:#40506d}
 fieldset label:before{background:#40506d}
 label{position:relative}
